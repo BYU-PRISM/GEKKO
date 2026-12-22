@@ -1,0 +1,36 @@
+[package]
+name = "gekko-rust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Rust interface to the APMonitor optimization suite with the modeling features of Python GEKKO"
+license = "MIT"
+repository = "https://github.com/BYU-PRISM/GEKKO"
+readme = "README.md"
+keywords = ["optimization", "mpc", "nonlinear", "dae", "apmonitor"]
+categories = ["science", "mathematics"]
+# Sources, tests and documents only. No executable and no solver source is packaged.
+include = ["src/**", "examples/**", "tests/**", "docs/**", "tools/**", "README.md", "LICENSE", "PARITY.toml"]
+
+[lib]
+name = "gekko"
+path = "src/lib.rs"
+
+[[example]]
+name = "remote"
+required-features = ["remote"]
+
+[features]
+default = []
+# https for remote solves on an APMonitor server
+remote = ["dep:ureq"]
+# client of the GEKKO support agent: WebSocket over TLS. tungstenite selects no
+# provider for rustls, so the feature also turns on ureq, which brings one.
+support = ["dep:tungstenite", "dep:ureq"]
+
+[dependencies]
+ureq = { version = "3", optional = true }
+tungstenite = { version = "0.29", optional = true, default-features = false, features = ["handshake", "rustls-tls-webpki-roots"] }
+
+[lints.rust]
+unsafe_code = "deny"

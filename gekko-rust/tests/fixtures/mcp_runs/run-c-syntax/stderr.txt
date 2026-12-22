@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "model.py", line 7
+    m.Equation(x + y == )
+                        ^
+SyntaxError: invalid syntax

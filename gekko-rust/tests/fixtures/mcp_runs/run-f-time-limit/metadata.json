@@ -1,0 +1,27 @@
+{
+  "duration_seconds": 1.25,
+  "models": [
+    {
+      "bundle_subdir": "models/0",
+      "files": [
+        "expected.json",
+        "measurements.dbs",
+        "options.json",
+        "results.json",
+        "simulation.apm",
+        "simulation.csv",
+        "simulation.info"
+      ],
+      "index": 0,
+      "materialization": {
+        "notes": [],
+        "success": true
+      },
+      "model_name": "simulation"
+    }
+  ],
+  "run_id": "run-f-time-limit",
+  "script_path": null,
+  "started_at": "2026-01-31T12:00:00+00:00",
+  "status": "runtime_error"
+}

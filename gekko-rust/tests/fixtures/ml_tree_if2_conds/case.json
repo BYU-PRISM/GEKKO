@@ -1,0 +1,73 @@
+{
+ "model": {
+  "format": "gekko-ml",
+  "version": 1,
+  "type": "decision_tree",
+  "tree": {
+   "children_left": [
+    1,
+    -1,
+    3,
+    -1,
+    -1
+   ],
+   "children_right": [
+    2,
+    -1,
+    4,
+    -1,
+    -1
+   ],
+   "feature": [
+    0,
+    -2,
+    1,
+    -2,
+    -2
+   ],
+   "threshold": [
+    0.5,
+    -2.0,
+    1.25,
+    -2.0,
+    -2.0
+   ],
+   "value": [
+    1.125,
+    1.5,
+    0.75,
+    -0.75,
+    2.25
+   ],
+   "n_node_samples": [
+    20,
+    6,
+    14,
+    3,
+    11
+   ]
+  },
+  "ifo": 2,
+  "eps": 0.001
+ },
+ "inputs": [
+  0.9,
+  0.3
+ ],
+ "call": "conds",
+ "args": {},
+ "outputs": 4,
+ "output_names": [
+  "v21",
+  "v22",
+  "v23",
+  "v24"
+ ],
+ "numpy": [
+  -0.75,
+  0.0,
+  1.0,
+  0.0
+ ],
+ "numpy_difference": 2.565000001286677e-08
+}

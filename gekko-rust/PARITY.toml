@@ -1,0 +1,794 @@
+# Parity of gekko-rust with Python GEKKO.
+# status: ported (same behaviour), adapted (same purpose, different form: see docs/DIFFERENCES.md),
+#         not-ported (see the note).
+
+[[item]]
+section = "core"
+python = "GEKKO(remote, server, name)"
+rust = "Gekko::new, Gekko::named, Gekko::builder"
+status = "ported"
+test = "tests/golden.rs, tests/remote.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.Const"
+rust = "Gekko::constant"
+status = "ported"
+test = "tests/golden.rs (expressions)"
+
+[[item]]
+section = "core"
+python = "GEKKO.Param"
+rust = "Gekko::param"
+status = "ported"
+test = "tests/golden.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.FV"
+rust = "Gekko::fv"
+status = "ported"
+test = "tests/golden.rs (estimation, mpc)"
+
+[[item]]
+section = "core"
+python = "GEKKO.MV"
+rust = "Gekko::mv"
+status = "ported"
+test = "tests/golden.rs (mpc)"
+
+[[item]]
+section = "core"
+python = "GEKKO.Var"
+rust = "Gekko::var"
+status = "ported"
+test = "tests/golden.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.SV"
+rust = "Gekko::sv"
+status = "ported"
+test = "tests/golden.rs (mpc)"
+
+[[item]]
+section = "core"
+python = "GEKKO.CV"
+rust = "Gekko::cv"
+status = "ported"
+test = "tests/golden.rs (mpc)"
+
+[[item]]
+section = "core"
+python = "GEKKO.Intermediate"
+rust = "Gekko::intermediate, Gekko::intermediate_named"
+status = "ported"
+test = "tests/golden.rs (expressions)"
+
+[[item]]
+section = "core"
+python = "GEKKO.Array"
+rust = "Gekko::array, Gekko::array2"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.Equation"
+rust = "Gekko::equation, Gekko::equation_text"
+status = "ported"
+test = "tests/golden.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.Equations"
+rust = "Gekko::equations"
+status = "ported"
+test = "tests/e2e.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.Obj"
+rust = "Gekko::obj"
+status = "ported"
+test = "tests/e2e.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.Minimize"
+rust = "Gekko::minimize"
+status = "ported"
+test = "tests/golden.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.Maximize"
+rust = "Gekko::maximize"
+status = "ported"
+test = "tests/golden.rs (expressions)"
+
+[[item]]
+section = "core"
+python = "GEKKO.Raw"
+rust = "Gekko::raw"
+status = "ported"
+test = "tests/golden.rs (expressions)"
+
+[[item]]
+section = "core"
+python = "GEKKO.Connection"
+rust = "Gekko::connection, Connection"
+status = "ported"
+test = "tests/golden.rs (connections)"
+
+[[item]]
+section = "core"
+python = "GEKKO.fix, fix_initial, fix_final"
+rust = "Gekko::fix, fix_initial, fix_final"
+status = "ported"
+test = "tests/golden.rs (connections)"
+
+[[item]]
+section = "core"
+python = "GEKKO.free, free_initial, free_final"
+rust = "Gekko::free, free_initial, free_final"
+status = "ported"
+test = "tests/golden.rs (connections)"
+
+[[item]]
+section = "core"
+python = "GEKKO.time"
+rust = "Gekko::set_time, Gekko::time"
+status = "ported"
+test = "tests/golden.rs (simulation)"
+
+[[item]]
+section = "core"
+python = "GEKKO.solve(disp, debug)"
+rust = "Gekko::solve, Gekko::write_files, Gekko::run, SolveArgs"
+status = "ported"
+test = "tests/solve.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.solve(GUI=True), GEKKO.GUI"
+rust = "Gekko::gui, gui::Gui"
+status = "adapted"
+test = "tests/gui.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.open_folder"
+rust = "Gekko::open_folder"
+status = "ported"
+test = "not run in tests (opens a window)"
+
+[[item]]
+section = "core"
+python = "GEKKO.clear, cleanup, clear_data"
+rust = "Gekko::clear, cleanup, clear_data"
+status = "ported"
+test = "tests/debug.rs"
+
+[[item]]
+section = "core"
+python = "GEKKO.get_names"
+rust = ""
+status = "not-ported"
+note = "reads script variable names; use Init::named"
+
+[[item]]
+section = "core"
+python = "GEKKO.abs acos acosh asin asinh atan atanh cos cosh erf erfc exp log log10 sin sinh sqrt tan tanh sigmoid"
+rust = "Operand methods of the same names"
+status = "ported"
+test = "tests/golden.rs (expressions)"
+
+[[item]]
+section = "core"
+python = "operators + - * / ** unary -"
+rust = "operators, Operand::pow"
+status = "ported"
+test = "tests/golden.rs (expressions)"
+
+[[item]]
+section = "core"
+python = "comparisons == <= >= < >"
+rust = "Operand::eq, le, ge, lt, gt"
+status = "adapted"
+test = "tests/golden.rs (expressions)"
+
+[[item]]
+section = "core"
+python = "GKVariable.dt"
+rust = "Var::dt, Sv::dt, Cv::dt"
+status = "ported"
+test = "tests/golden.rs (simulation)"
+
+[[item]]
+section = "core"
+python = "x.value, x.value[i], assignment"
+rust = "m[x].value, Value::set, Value::set_at"
+status = "adapted"
+test = "tests/solve.rs (cycles)"
+
+[[item]]
+section = "core"
+python = "x.value = expression"
+rust = ""
+status = "not-ported"
+note = "symbolic initial value"
+
+[[item]]
+section = "core"
+python = "GK_FV.meas, GK_CV.meas"
+rust = "Gekko::meas"
+status = "ported"
+test = "tests/solve.rs (cycles)"
+
+[[item]]
+section = "core"
+python = "EquationObj"
+rust = "EquationId, Gekko::equation_str"
+status = "ported"
+test = "unit tests"
+
+[[item]]
+section = "objects"
+python = "GEKKO.abs2, abs3"
+rust = "Gekko::abs2, abs3"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.sign2, sign3"
+rust = "Gekko::sign2, sign3"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.max2, max3, min2, min3"
+rust = "Gekko::max2, max3, min2, min3"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.if2, if3"
+rust = "Gekko::if2, if3"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.sos1"
+rust = "Gekko::sos1"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.sum"
+rust = "Gekko::sum"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.vsum"
+rust = "Gekko::vsum"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.integral"
+rust = "Gekko::integral"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.periodic"
+rust = "Gekko::periodic"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.cov"
+rust = "Gekko::cov, Gekko::cov_matrix"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.pwl"
+rust = "Gekko::pwl"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.cspline"
+rust = "Gekko::cspline"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.bspline"
+rust = "Gekko::bspline, Bspline"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.arx"
+rust = "Gekko::arx, Gekko::arx_with, ArxModel"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.delay"
+rust = "Gekko::delay"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.state_space"
+rust = "Gekko::state_space, StateSpace"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.axb"
+rust = "Gekko::axb, Gekko::axb_with, Axb"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.qobj"
+rust = "Gekko::qobj, Gekko::qobj_with, Qobj"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "objects"
+python = "GEKKO.sysid"
+rust = "Gekko::sysid, SysidOptions, Sysid"
+status = "ported"
+test = "tests/objects.rs"
+
+[[item]]
+section = "options"
+python = "GKGlobalOptions (m.options.*)"
+rust = "Options (m.options.*)"
+status = "ported"
+test = "tests/golden.rs, unit tests"
+
+[[item]]
+section = "options"
+python = "SOLVER numbers and names"
+rust = "Solver, Solver::from_number, Solver::from_name"
+status = "ported"
+test = "unit tests"
+
+[[item]]
+section = "options"
+python = "FV, MV, SV, CV options"
+rust = "FvData, MvData, SvData, CvData"
+status = "ported"
+test = "tests/golden.rs, tests/solve.rs"
+
+[[item]]
+section = "options"
+python = "load_JSON, load_results"
+rust = "read back in Gekko::run"
+status = "ported"
+test = "tests/solve.rs"
+
+[[item]]
+section = "options"
+python = "solver_options"
+rust = "Gekko::solver_options, Gekko::solver_option"
+status = "ported"
+test = "tests/golden.rs, tests/rust_apm.rs"
+
+[[item]]
+section = "solve"
+python = "local apm run, PATH, time limit"
+rust = "solve::* (Gekko::solve)"
+status = "ported"
+test = "tests/solve.rs, tests/rust_apm.rs"
+
+[[item]]
+section = "solve"
+python = "GEKKO_APM_EXE, .rust marker, CPOPT report, @refuse"
+rust = "Gekko::find_apm, ApmExe"
+status = "ported"
+test = "tests/rust_apm.rs"
+
+[[item]]
+section = "solve"
+python = "apm.cmd, apm.get_ip, apm.get_file"
+rust = "remote::cmd, remote::get_ip, remote::get_file"
+status = "ported"
+test = "tests/remote.rs"
+
+[[item]]
+section = "solve"
+python = "remote solve"
+rust = "Gekko::solve on a remote model"
+status = "ported"
+test = "tests/remote.rs (stand-in server)"
+
+[[item]]
+section = "solve"
+python = "gk_debug.name_check"
+rust = "Gekko::name_check"
+status = "ported"
+test = "tests/debug.rs"
+
+[[item]]
+section = "solve"
+python = "gk_debug.verify_input_options"
+rust = "Gekko::verify_input_options"
+status = "ported"
+test = "tests/debug.rs"
+
+[[item]]
+section = "solve"
+python = "gk_debug.gk_logic_tree"
+rust = "Gekko::gk_logic_tree"
+status = "ported"
+test = "tests/debug.rs"
+
+[[item]]
+section = "gui"
+python = "gk_gui.GK_GUI, FlaskThread"
+rust = "gui::Gui, gui::GuiOptions"
+status = "adapted"
+test = "tests/gui.rs"
+
+[[item]]
+section = "gui"
+python = "/data, /get_options, /poll"
+rust = "same endpoints and JSON"
+status = "ported"
+test = "tests/gui.rs"
+[[item]]
+section = "chemical"
+python = "chemical.Properties(m)"
+rust = "chemical::Properties::new"
+status = "adapted"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "chemical"
+python = "Properties.compound"
+rust = "Properties::compound"
+status = "ported"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "chemical"
+python = "Properties.thermo"
+rust = "Properties::thermo, Properties::thermo_at, Thermo"
+status = "adapted"
+test = "tests/chemical.rs (all 49 properties solved)"
+
+[[item]]
+section = "chemical"
+python = "chemical.Flowsheet(m, stream_level)"
+rust = "chemical::Flowsheet::new"
+status = "ported"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "chemical"
+python = "Flowsheet.add_obj, dfrac, cxn, cxnl"
+rust = "same names"
+status = "ported"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "chemical"
+python = "Flowsheet.connect, set_phase"
+rust = "same names, Phase"
+status = "adapted"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "chemical"
+python = "Flowsheet.reserve, stream, flash"
+rust = "same names"
+status = "ported"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "chemical"
+python = "Flowsheet.flash_column"
+rust = "Flowsheet::flash_column"
+status = "ported"
+test = "tests/chemical.rs (files compared; the executable cannot solve it)"
+
+[[item]]
+section = "chemical"
+python = "Flowsheet.mass, massflow, massflows, molarflows"
+rust = "same names and *_with"
+status = "adapted"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "chemical"
+python = "Flowsheet.mixer, pid, pump, reactor, recovery, splitter, stream_lag"
+rust = "same names"
+status = "ported"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "chemical"
+python = "Flowsheet.stage"
+rust = "Flowsheet::stage"
+status = "ported"
+test = "tests/chemical.rs (option 2 solved; option 1 files compared)"
+
+[[item]]
+section = "chemical"
+python = "Flowsheet.vessel"
+rust = "Flowsheet::vessel -> VesselObj"
+status = "adapted"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "chemical"
+python = "ReserveObj ... VesselObj (15 classes)"
+rust = "same names (PIDObj is PidObj)"
+status = "ported"
+test = "tests/chemical.rs"
+
+[[item]]
+section = "extension"
+python = "solver_extension, m.options.SOLVER_EXTENSION"
+rust = "Gekko::solve with options.solver_extension (Off, Ampl, Nl)"
+status = "adapted"
+test = "tests/extension.rs"
+
+[[item]]
+section = "extension"
+python = "solve_with_converter"
+rust = "extension::solve_with_converter"
+status = "ported"
+test = "tests/extension.rs"
+
+[[item]]
+section = "extension"
+python = "GKConverter (can_convert, convert, add_*, store, handle_status)"
+rust = "extension::Converter"
+status = "ported"
+test = "tests/extension.rs"
+
+[[item]]
+section = "extension"
+python = "AMPLConverter, generate_ampl_file"
+rust = "extension::AmplConverter, Gekko::generate_ampl_file, Gekko::ampl_statements"
+status = "ported"
+test = "tests/extension.rs (text compared with Python; solve with a stand-in for ampl only)"
+
+[[item]]
+section = "extension"
+python = "PyomoConverter"
+rust = "extension::NlConverter, Gekko::generate_nl_file, Gekko::nl_text"
+status = "adapted"
+test = "tests/extension.rs (hand-checked files and a stand-in solver; no real solver was run)"
+
+[[item]]
+section = "extension"
+python = "create_amplpy_object, create_pyomo_object"
+rust = ""
+status = "not-ported"
+note = "return objects of the Python libraries"
+
+[[item]]
+section = "extension"
+python = "OutputRedirector"
+rust = ""
+status = "not-ported"
+note = "solver output is in output.txt and Gekko::output"
+
+[[item]]
+section = "brain"
+python = "brain.Brain(m, remote, bfgs, explicit)"
+rust = "brain::Brain, brain::BrainBuilder"
+status = "ported"
+test = "tests/brain.rs"
+
+[[item]]
+section = "brain"
+python = "Brain.input_layer, layer, output_layer"
+rust = "Brain::input_layer, layer(Layer), output_layer, output_layer_with"
+status = "ported"
+test = "tests/brain.rs (19 networks, every activation)"
+
+[[item]]
+section = "brain"
+python = "Brain.think, Brain.learn"
+rust = "Brain::think, learn(.., Learn), prepare_think, prepare_learn, result"
+status = "ported"
+test = "tests/brain.rs"
+
+[[item]]
+section = "brain"
+python = "Brain.shake, random starting weights"
+rust = "Brain::shake, brain::Rng, Brain::seed, Brain::set_weights"
+status = "adapted"
+test = "tests/brain.rs (by properties; not NumPy's numbers)"
+
+[[item]]
+section = "ml"
+python = "ML.Gekko_GPR, Gekko_GPR_Kernel"
+rust = "ml::GekkoGpr, ml::Kernel"
+status = "adapted"
+test = "tests/ml.rs"
+
+[[item]]
+section = "ml"
+python = "ML.Gekko_SVR"
+rust = "ml::GekkoSvr"
+status = "adapted"
+test = "tests/ml.rs"
+
+[[item]]
+section = "ml"
+python = "ML.Gekko_NN_Sklearn, GekkoDense_sk"
+rust = "ml::GekkoNnSklearn, ml::DenseLayer"
+status = "adapted"
+test = "tests/ml.rs"
+
+[[item]]
+section = "ml"
+python = "ML.Gekko_NN_TF, GekkoDense_tf"
+rust = "ml::GekkoNnTf, ml::DenseLayer"
+status = "adapted"
+test = "tests/ml.rs"
+
+[[item]]
+section = "ml"
+python = "ML.Gekko_Scaled_Model"
+rust = "ml::GekkoScaledModel, ml::Scaler"
+status = "adapted"
+test = "tests/ml.rs"
+
+[[item]]
+section = "ml"
+python = "ML.Gekko_LinearRegression"
+rust = "ml::GekkoLinearRegression"
+status = "adapted"
+test = "tests/ml.rs"
+
+[[item]]
+section = "ml"
+python = "ML.Gekko_DecisionTree, Gekko_RandomForest, Gekko_GradientBooster, Gekko_LinearTree"
+rust = "ml::GekkoDecisionTree, GekkoRandomForest, GekkoGradientBooster, GekkoLinearTree"
+status = "adapted"
+test = "tests/ml.rs"
+
+[[item]]
+section = "ml"
+python = "ML.Delta, Bootstrap, Conformist"
+rust = "ml::Delta, ml::Bootstrap, ml::Conformist"
+status = "adapted"
+test = "tests/ml.rs (Student's t not compared with SciPy)"
+
+[[item]]
+section = "ml"
+python = "reading a trained Python object"
+rust = "ml::MlModel, JSON schema v1, tools/export_sklearn.py"
+status = "adapted"
+test = "tests/ml.rs (stand-in objects; the exporter was not run with scikit-learn)"
+
+[[item]]
+section = "ml"
+python = "Gekko_GPR.gpflow_to_sklearn"
+rust = ""
+status = "not-ported"
+note = "needs gpflow; export the scikit-learn model it returns"
+
+[[item]]
+section = "mcp"
+python = "gk_mcp: parse_dbs_text, parse_info_text, extract_model_sections, find_artifact_file, artifact_paths, bundle_io_paths"
+rust = "mcp: same names"
+status = "ported"
+test = "tests/mcp.rs (calls recorded from Python)"
+
+[[item]]
+section = "mcp"
+python = "gk_mcp: resolve_analysis_target, iter_log_texts, list_run_summaries, list_runs, runs_root, new_run_id, write_json"
+rust = "mcp: same names (write_json is write_json_file, dumps)"
+status = "ported"
+test = "tests/mcp.rs"
+
+[[item]]
+section = "mcp"
+python = "gk_mcp: create_model, materialize_model, bundle_model"
+rust = "mcp: same names"
+status = "ported"
+test = "tests/mcp.rs"
+
+[[item]]
+section = "mcp"
+python = "gk_mcp: get_options, summarize_results, get_degrees_of_freedom, diagnose_model, suggest_tuning_changes"
+rust = "mcp: same names, taking a Source"
+status = "ported"
+test = "tests/mcp.rs"
+
+[[item]]
+section = "mcp"
+python = "gk_mcp.ModelMCP, attach_model"
+rust = "mcp::ModelMcp, mcp::attach_model"
+status = "ported"
+test = "tests/mcp.rs"
+
+[[item]]
+section = "mcp"
+python = "gk_mcp: save_model_script, scaffold_model_script"
+rust = "mcp: same names (Rust templates)"
+status = "adapted"
+test = "tests/mcp.rs (the templates write Python's model files)"
+
+[[item]]
+section = "mcp"
+python = "gk_mcp: check_python_syntax, execute_script, run_python_script, main"
+rust = "mcp: check_rust_source, execute_program, run_model_program, main"
+status = "adapted"
+test = "tests/mcp.rs (no Python text to compare; tested on a small cargo package)"
+
+[[item]]
+section = "mcp"
+python = "gk_mcp: pushd, prepend_sys_path, _discover_models"
+rust = ""
+status = "not-ported"
+note = "a Rust model is a program, not a script run in the same process"
+
+[[item]]
+section = "apm2gekko"
+python = "utilities/apm2gekko.convertAPM"
+rust = "apm2gekko::convert_apm, apm2gekko::to_rust_source, apm2gekko::main"
+status = "adapted"
+test = "tests/apm2gekko.rs"
+
+[[item]]
+section = "apm2gekko"
+python = "(none)"
+rust = "Gekko::from_apm, Gekko::from_apm_text, Gekko::load_apm_text"
+status = "adapted"
+test = "tests/apm2gekko.rs (161 model files read and written back the same)"
+
+[[item]]
+section = "support"
+python = "support.agent, ask, history, _build_context"
+rust = "support::Agent (feature support)"
+status = "ported"
+test = "tests/support.rs (recorded conversations; the real server was not contacted)"
+
+[[item]]
+section = "support"
+python = "support.agent._msg"
+rust = "support::WebSocketTransport"
+status = "adapted"
+test = "tests/support.rs (no retry without the certificate check)"
+
+[[item]]
+section = "support"
+python = "support.agent.is_notebook, notebook display"
+rust = ""
+status = "not-ported"
+note = "no notebook"
+

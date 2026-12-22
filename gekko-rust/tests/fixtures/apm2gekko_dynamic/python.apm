@@ -1,0 +1,25 @@
+Model
+Constants
+	k = 0.5
+End Constants
+Parameters
+	u = 2
+End Parameters
+Variables
+	x = 0
+	y = 1, >= 0
+	int_n = 2, <= 10, >= 0
+End Variables
+Intermediates
+	rate=((k)*((u-x)))
+	half=((rate)/(2))
+End Intermediates
+Equations
+	$x=rate
+	(((2)*($y))+y)=(exp((-x))+((sqrt(u))/((1+((x)^(2))))))
+	int_n=((2+cos(0))-1)
+	($y+$x)<=((half)*(100))
+	minimize ((((((y-1))^(2))+log(u))+((sin(x))*(tan(x))))+log10((u+10)))
+End Equations
+
+End Model

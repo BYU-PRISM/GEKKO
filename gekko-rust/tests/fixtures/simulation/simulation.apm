@@ -1,0 +1,13 @@
+Model
+Parameters
+	p1 = 0.3
+	u
+End Parameters
+Variables
+	y = 5.0
+End Variables
+Equations
+	$y=((((-p1))*(y))+u)
+End Equations
+
+End Model

@@ -1,0 +1,3 @@
+dense, Ax=b
+2 ! m = number of rows of A and b size 
+2 ! n = number of cols of A and x size 

@@ -1,0 +1,115 @@
+Model
+Parameters
+	p1 = 101325.0
+	p2 = 300.0
+	p3 = 1.0
+	p4 = 0.5
+	p5 = 0.5
+	p6 = 3.0
+	p7 = 0.25
+End Parameters
+Variables
+	v1 = 20.0
+	v2 = 101325.0
+	v3 = 300.0
+	v4 = 1.0
+	v5 = 0.5
+	v6 = 0.5
+	v7 = 1.0
+	v8 = 101325.0
+	v9 = 300.0
+	v10 = 1.0
+	v11 = 0.5
+	v12 = 0.5
+	v13 = 30.0
+	v14 = 14.0
+	v15 = 101325.0
+	v16 = 300.0
+	v17 = 1.0
+	v18 = 0.5
+	v19 = 0.5
+	v20 = 1.0
+	v21 = 101325.0
+	v22 = 300.0
+	v23 = 1.0
+	v24 = 0.5
+	v25 = 0.5
+	v26 = 0.5
+End Variables
+Equations
+	v6=(1-(0+v5))
+	v7=((2)*(v1))
+	v12=(1-(0+v11))
+	v19=(1-(0+v18))
+	v20=44.0
+	v25=(1-(0+v24))
+	v26=((3)*(p7))
+End Equations
+Connections
+	p1=reserve2.P
+	p2=reserve2.T
+	reserve2.sfrc=0
+	reserve2.lfrc=1
+	reserve2.vfrc=0
+	p3=reserve2.n
+	p4=reserve2.x[1]
+	reserve2.*=mass1.acc.*
+	v1=mass1.m
+	v2=reserve3.P
+	v3=reserve3.T
+	reserve3.sfrc=0
+	reserve3.lfrc=1
+	reserve3.vfrc=0
+	v4=reserve3.n
+	v5=reserve3.x[1]
+	reserve3.*=mass4.acc.*
+	v7=mass4.m
+	v8=feed5.P
+	v9=feed5.T
+	feed5.sfrc=0
+	feed5.lfrc=1
+	feed5.vfrc=0
+	v10=feed5.ndot
+	v11=feed5.x[1]
+	feed5.*=massflow6.stream.*
+	p6=massflow6.mdot
+	v15=feed7.P
+	v16=feed7.T
+	feed7.sfrc=0
+	feed7.lfrc=1
+	feed7.vfrc=0
+	v17=feed7.ndot
+	v18=feed7.x[1]
+	feed7.*=massflows8.stream.*
+	v20=massflows8.mdot
+	v13=massflows8.mdoti[1]
+	v14=massflows8.mdoti[2]
+	v21=feed9.P
+	v22=feed9.T
+	feed9.sfrc=0
+	feed9.lfrc=1
+	feed9.vfrc=0
+	v23=feed9.ndot
+	v24=feed9.x[1]
+	feed9.*=molarflows10.stream.*
+	p7=molarflows10.ndoti[1]
+	v26=molarflows10.ndoti[2]
+End Connections
+Objects
+	mass1=Mass
+	reserve2=Reserve
+	reserve3=Reserve
+	mass4=Mass
+	feed5=Feed
+	massflow6=Massflow
+	feed7=Feed
+	massflows8=Massflows
+	feed9=Feed
+	molarflows10=Molarflows
+End Objects
+Compounds
+  propane
+  water
+End Compounds
+
+End Model

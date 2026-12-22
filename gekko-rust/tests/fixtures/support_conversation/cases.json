@@ -1,0 +1,1754 @@
+{
+ "conversations": [
+  {
+   "context_size": null,
+   "steps": [
+    {
+     "question": "How do I set an upper bound?",
+     "chunks": [
+      "Use ",
+      "the `ub` ",
+      "argument: ",
+      "`m.Var(ub=5)`."
+     ],
+     "sent": [
+      "### New Question: How do I set an upper bound?"
+     ],
+     "printed": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "answer": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: next"
+    },
+    {
+     "question": "And a lower bound?",
+     "chunks": [
+      "`lb`",
+      "."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: And a lower bound?"
+     ],
+     "printed": "`lb`.",
+     "answer": "`lb`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: next"
+    },
+    {
+     "question": "What does IMODE=6 do?\nPlease be brief.",
+     "chunks": [
+      "It is ",
+      "MPC.\n",
+      "",
+      "Simultaneous\n\ncontrol."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: What does IMODE=6 do?\nPlease be brief."
+     ],
+     "printed": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "answer": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: next"
+    },
+    {
+     "question": "Units: \u00b0C or K? \u2603",
+     "chunks": [
+      "Either \u2014 ",
+      "be consistent. ",
+      "\ud83d\ude00"
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: Units: \u00b0C or K? \u2603"
+     ],
+     "printed": "Either \u2014 be consistent. \ud83d\ude00",
+     "answer": "Either \u2014 be consistent. \ud83d\ude00",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: next"
+    },
+    {
+     "question": "",
+     "chunks": [],
+     "sent": [
+      "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: "
+     ],
+     "printed": "",
+     "answer": "",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: next"
+    },
+    {
+     "question": "### New Question: a question with the markers",
+     "chunks": [
+      "One part only"
+     ],
+     "sent": [
+      "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: ### New Question: a question with the markers"
+     ],
+     "printed": "One part only",
+     "answer": "One part only",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ],
+      [
+       "### New Question: a question with the markers",
+       "One part only"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### Prior Question for Context: ### New Question: a question with the markers ### Prior Answer for Context: One part only\n\n### New Question: next"
+    }
+   ]
+  },
+  {
+   "context_size": 1,
+   "steps": [
+    {
+     "question": "How do I set an upper bound?",
+     "chunks": [
+      "Use ",
+      "the `ub` ",
+      "argument: ",
+      "`m.Var(ub=5)`."
+     ],
+     "sent": [
+      "### New Question: How do I set an upper bound?"
+     ],
+     "printed": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "answer": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: next"
+    },
+    {
+     "question": "And a lower bound?",
+     "chunks": [
+      "`lb`",
+      "."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: And a lower bound?"
+     ],
+     "printed": "`lb`.",
+     "answer": "`lb`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: next"
+    },
+    {
+     "question": "What does IMODE=6 do?\nPlease be brief.",
+     "chunks": [
+      "It is ",
+      "MPC.\n",
+      "",
+      "Simultaneous\n\ncontrol."
+     ],
+     "sent": [
+      "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: What does IMODE=6 do?\nPlease be brief."
+     ],
+     "printed": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "answer": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: next"
+    },
+    {
+     "question": "Units: \u00b0C or K? \u2603",
+     "chunks": [
+      "Either \u2014 ",
+      "be consistent. ",
+      "\ud83d\ude00"
+     ],
+     "sent": [
+      "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: Units: \u00b0C or K? \u2603"
+     ],
+     "printed": "Either \u2014 be consistent. \ud83d\ude00",
+     "answer": "Either \u2014 be consistent. \ud83d\ude00",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: next"
+    },
+    {
+     "question": "",
+     "chunks": [],
+     "sent": [
+      "### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: "
+     ],
+     "printed": "",
+     "answer": "",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: next"
+    },
+    {
+     "question": "### New Question: a question with the markers",
+     "chunks": [
+      "One part only"
+     ],
+     "sent": [
+      "### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: ### New Question: a question with the markers"
+     ],
+     "printed": "One part only",
+     "answer": "One part only",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ],
+      [
+       "### New Question: a question with the markers",
+       "One part only"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: ### New Question: a question with the markers ### Prior Answer for Context: One part only\n\n### New Question: next"
+    }
+   ]
+  },
+  {
+   "context_size": 2,
+   "steps": [
+    {
+     "question": "How do I set an upper bound?",
+     "chunks": [
+      "Use ",
+      "the `ub` ",
+      "argument: ",
+      "`m.Var(ub=5)`."
+     ],
+     "sent": [
+      "### New Question: How do I set an upper bound?"
+     ],
+     "printed": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "answer": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: next"
+    },
+    {
+     "question": "And a lower bound?",
+     "chunks": [
+      "`lb`",
+      "."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: And a lower bound?"
+     ],
+     "printed": "`lb`.",
+     "answer": "`lb`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: next"
+    },
+    {
+     "question": "What does IMODE=6 do?\nPlease be brief.",
+     "chunks": [
+      "It is ",
+      "MPC.\n",
+      "",
+      "Simultaneous\n\ncontrol."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: What does IMODE=6 do?\nPlease be brief."
+     ],
+     "printed": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "answer": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: next"
+    },
+    {
+     "question": "Units: \u00b0C or K? \u2603",
+     "chunks": [
+      "Either \u2014 ",
+      "be consistent. ",
+      "\ud83d\ude00"
+     ],
+     "sent": [
+      "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: Units: \u00b0C or K? \u2603"
+     ],
+     "printed": "Either \u2014 be consistent. \ud83d\ude00",
+     "answer": "Either \u2014 be consistent. \ud83d\ude00",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: next"
+    },
+    {
+     "question": "",
+     "chunks": [],
+     "sent": [
+      "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: "
+     ],
+     "printed": "",
+     "answer": "",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: next"
+    },
+    {
+     "question": "### New Question: a question with the markers",
+     "chunks": [
+      "One part only"
+     ],
+     "sent": [
+      "### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: ### New Question: a question with the markers"
+     ],
+     "printed": "One part only",
+     "answer": "One part only",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ],
+      [
+       "### New Question: a question with the markers",
+       "One part only"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context:  ### Prior Answer for Context: \n\n### Prior Question for Context: ### New Question: a question with the markers ### Prior Answer for Context: One part only\n\n### New Question: next"
+    }
+   ]
+  },
+  {
+   "context_size": 3,
+   "steps": [
+    {
+     "question": "How do I set an upper bound?",
+     "chunks": [
+      "Use ",
+      "the `ub` ",
+      "argument: ",
+      "`m.Var(ub=5)`."
+     ],
+     "sent": [
+      "### New Question: How do I set an upper bound?"
+     ],
+     "printed": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "answer": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: next"
+    },
+    {
+     "question": "And a lower bound?",
+     "chunks": [
+      "`lb`",
+      "."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: And a lower bound?"
+     ],
+     "printed": "`lb`.",
+     "answer": "`lb`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: next"
+    },
+    {
+     "question": "What does IMODE=6 do?\nPlease be brief.",
+     "chunks": [
+      "It is ",
+      "MPC.\n",
+      "",
+      "Simultaneous\n\ncontrol."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: What does IMODE=6 do?\nPlease be brief."
+     ],
+     "printed": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "answer": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: next"
+    },
+    {
+     "question": "Units: \u00b0C or K? \u2603",
+     "chunks": [
+      "Either \u2014 ",
+      "be consistent. ",
+      "\ud83d\ude00"
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: Units: \u00b0C or K? \u2603"
+     ],
+     "printed": "Either \u2014 be consistent. \ud83d\ude00",
+     "answer": "Either \u2014 be consistent. \ud83d\ude00",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: next"
+    },
+    {
+     "question": "",
+     "chunks": [],
+     "sent": [
+      "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: "
+     ],
+     "printed": "",
+     "answer": "",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: next"
+    },
+    {
+     "question": "### New Question: a question with the markers",
+     "chunks": [
+      "One part only"
+     ],
+     "sent": [
+      "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: ### New Question: a question with the markers"
+     ],
+     "printed": "One part only",
+     "answer": "One part only",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ],
+      [
+       "### New Question: a question with the markers",
+       "One part only"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### Prior Question for Context: ### New Question: a question with the markers ### Prior Answer for Context: One part only\n\n### New Question: next"
+    }
+   ]
+  },
+  {
+   "context_size": 4,
+   "steps": [
+    {
+     "question": "How do I set an upper bound?",
+     "chunks": [
+      "Use ",
+      "the `ub` ",
+      "argument: ",
+      "`m.Var(ub=5)`."
+     ],
+     "sent": [
+      "### New Question: How do I set an upper bound?"
+     ],
+     "printed": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "answer": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: next"
+    },
+    {
+     "question": "And a lower bound?",
+     "chunks": [
+      "`lb`",
+      "."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: And a lower bound?"
+     ],
+     "printed": "`lb`.",
+     "answer": "`lb`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: next"
+    },
+    {
+     "question": "What does IMODE=6 do?\nPlease be brief.",
+     "chunks": [
+      "It is ",
+      "MPC.\n",
+      "",
+      "Simultaneous\n\ncontrol."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: What does IMODE=6 do?\nPlease be brief."
+     ],
+     "printed": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "answer": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: next"
+    },
+    {
+     "question": "Units: \u00b0C or K? \u2603",
+     "chunks": [
+      "Either \u2014 ",
+      "be consistent. ",
+      "\ud83d\ude00"
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: Units: \u00b0C or K? \u2603"
+     ],
+     "printed": "Either \u2014 be consistent. \ud83d\ude00",
+     "answer": "Either \u2014 be consistent. \ud83d\ude00",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: next"
+    },
+    {
+     "question": "",
+     "chunks": [],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: "
+     ],
+     "printed": "",
+     "answer": "",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: next"
+    },
+    {
+     "question": "### New Question: a question with the markers",
+     "chunks": [
+      "One part only"
+     ],
+     "sent": [
+      "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: ### New Question: a question with the markers"
+     ],
+     "printed": "One part only",
+     "answer": "One part only",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ],
+      [
+       "### New Question: a question with the markers",
+       "One part only"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### Prior Question for Context: ### New Question: a question with the markers ### Prior Answer for Context: One part only\n\n### New Question: next"
+    }
+   ]
+  },
+  {
+   "context_size": 10,
+   "steps": [
+    {
+     "question": "How do I set an upper bound?",
+     "chunks": [
+      "Use ",
+      "the `ub` ",
+      "argument: ",
+      "`m.Var(ub=5)`."
+     ],
+     "sent": [
+      "### New Question: How do I set an upper bound?"
+     ],
+     "printed": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "answer": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: next"
+    },
+    {
+     "question": "And a lower bound?",
+     "chunks": [
+      "`lb`",
+      "."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: And a lower bound?"
+     ],
+     "printed": "`lb`.",
+     "answer": "`lb`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: next"
+    },
+    {
+     "question": "What does IMODE=6 do?\nPlease be brief.",
+     "chunks": [
+      "It is ",
+      "MPC.\n",
+      "",
+      "Simultaneous\n\ncontrol."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: What does IMODE=6 do?\nPlease be brief."
+     ],
+     "printed": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "answer": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: next"
+    },
+    {
+     "question": "Units: \u00b0C or K? \u2603",
+     "chunks": [
+      "Either \u2014 ",
+      "be consistent. ",
+      "\ud83d\ude00"
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: Units: \u00b0C or K? \u2603"
+     ],
+     "printed": "Either \u2014 be consistent. \ud83d\ude00",
+     "answer": "Either \u2014 be consistent. \ud83d\ude00",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: next"
+    },
+    {
+     "question": "",
+     "chunks": [],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: "
+     ],
+     "printed": "",
+     "answer": "",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: next"
+    },
+    {
+     "question": "### New Question: a question with the markers",
+     "chunks": [
+      "One part only"
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: ### New Question: a question with the markers"
+     ],
+     "printed": "One part only",
+     "answer": "One part only",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ],
+      [
+       "### New Question: a question with the markers",
+       "One part only"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### Prior Question for Context: ### New Question: a question with the markers ### Prior Answer for Context: One part only\n\n### New Question: next"
+    }
+   ]
+  },
+  {
+   "context_size": 0,
+   "steps": [
+    {
+     "question": "How do I set an upper bound?",
+     "chunks": [
+      "Use ",
+      "the `ub` ",
+      "argument: ",
+      "`m.Var(ub=5)`."
+     ],
+     "sent": [
+      "### New Question: How do I set an upper bound?"
+     ],
+     "printed": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "answer": "Use the `ub` argument: `m.Var(ub=5)`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: next"
+    },
+    {
+     "question": "And a lower bound?",
+     "chunks": [
+      "`lb`",
+      "."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: And a lower bound?"
+     ],
+     "printed": "`lb`.",
+     "answer": "`lb`.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: next"
+    },
+    {
+     "question": "What does IMODE=6 do?\nPlease be brief.",
+     "chunks": [
+      "It is ",
+      "MPC.\n",
+      "",
+      "Simultaneous\n\ncontrol."
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: What does IMODE=6 do?\nPlease be brief."
+     ],
+     "printed": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "answer": "It is MPC.\nSimultaneous\n\ncontrol.",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: next"
+    },
+    {
+     "question": "Units: \u00b0C or K? \u2603",
+     "chunks": [
+      "Either \u2014 ",
+      "be consistent. ",
+      "\ud83d\ude00"
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: Units: \u00b0C or K? \u2603"
+     ],
+     "printed": "Either \u2014 be consistent. \ud83d\ude00",
+     "answer": "Either \u2014 be consistent. \ud83d\ude00",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: next"
+    },
+    {
+     "question": "",
+     "chunks": [],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: "
+     ],
+     "printed": "",
+     "answer": "",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: next"
+    },
+    {
+     "question": "### New Question: a question with the markers",
+     "chunks": [
+      "One part only"
+     ],
+     "sent": [
+      "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: ### New Question: a question with the markers"
+     ],
+     "printed": "One part only",
+     "answer": "One part only",
+     "context": [
+      [
+       "How do I set an upper bound?",
+       "Use the `ub` argument: `m.Var(ub=5)`."
+      ],
+      [
+       "And a lower bound?",
+       "`lb`."
+      ],
+      [
+       "What does IMODE=6 do?\nPlease be brief.",
+       "It is MPC.\nSimultaneous\n\ncontrol."
+      ],
+      [
+       "Units: \u00b0C or K? \u2603",
+       "Either \u2014 be consistent. \ud83d\ude00"
+      ],
+      [
+       "",
+       ""
+      ],
+      [
+       "### New Question: a question with the markers",
+       "One part only"
+      ]
+     ],
+     "connects": [
+      {
+       "uri": "wss://hedengren.net/gekko",
+       "unverified": false
+      }
+     ],
+     "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### Prior Question for Context: ### New Question: a question with the markers ### Prior Answer for Context: One part only\n\n### New Question: next"
+    }
+   ]
+  }
+ ],
+ "python_retry_without_verification": {
+  "context_size": null,
+  "steps": [
+   {
+    "question": "How do I set an upper bound?",
+    "chunks": [
+     "Use ",
+     "the `ub` ",
+     "argument: ",
+     "`m.Var(ub=5)`."
+    ],
+    "sent": [
+     "### New Question: How do I set an upper bound?"
+    ],
+    "printed": "Use the `ub` argument: `m.Var(ub=5)`.",
+    "answer": "Use the `ub` argument: `m.Var(ub=5)`.",
+    "context": [
+     [
+      "How do I set an upper bound?",
+      "Use the `ub` argument: `m.Var(ub=5)`."
+     ]
+    ],
+    "connects": [
+     {
+      "uri": "wss://hedengren.net/gekko",
+      "unverified": false
+     }
+    ],
+    "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: next"
+   },
+   {
+    "question": "And a lower bound?",
+    "chunks": [
+     "`lb`",
+     "."
+    ],
+    "sent": [
+     "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### New Question: And a lower bound?"
+    ],
+    "printed": "`lb`.",
+    "answer": "`lb`.",
+    "context": [
+     [
+      "How do I set an upper bound?",
+      "Use the `ub` argument: `m.Var(ub=5)`."
+     ],
+     [
+      "And a lower bound?",
+      "`lb`."
+     ]
+    ],
+    "connects": [
+     {
+      "uri": "wss://hedengren.net/gekko",
+      "unverified": false
+     },
+     {
+      "uri": "wss://hedengren.net/gekko",
+      "unverified": true
+     }
+    ],
+    "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: next"
+   },
+   {
+    "question": "What does IMODE=6 do?\nPlease be brief.",
+    "chunks": [
+     "It is ",
+     "MPC.\n",
+     "",
+     "Simultaneous\n\ncontrol."
+    ],
+    "sent": [
+     "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### New Question: What does IMODE=6 do?\nPlease be brief."
+    ],
+    "printed": "It is MPC.\nSimultaneous\n\ncontrol.",
+    "answer": "It is MPC.\nSimultaneous\n\ncontrol.",
+    "context": [
+     [
+      "How do I set an upper bound?",
+      "Use the `ub` argument: `m.Var(ub=5)`."
+     ],
+     [
+      "And a lower bound?",
+      "`lb`."
+     ],
+     [
+      "What does IMODE=6 do?\nPlease be brief.",
+      "It is MPC.\nSimultaneous\n\ncontrol."
+     ]
+    ],
+    "connects": [
+     {
+      "uri": "wss://hedengren.net/gekko",
+      "unverified": false
+     }
+    ],
+    "built": "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: next"
+   },
+   {
+    "question": "Units: \u00b0C or K? \u2603",
+    "chunks": [
+     "Either \u2014 ",
+     "be consistent. ",
+     "\ud83d\ude00"
+    ],
+    "sent": [
+     "### Prior Question for Context: How do I set an upper bound? ### Prior Answer for Context: Use the `ub` argument: `m.Var(ub=5)`.\n\n### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### New Question: Units: \u00b0C or K? \u2603"
+    ],
+    "printed": "Either \u2014 be consistent. \ud83d\ude00",
+    "answer": "Either \u2014 be consistent. \ud83d\ude00",
+    "context": [
+     [
+      "How do I set an upper bound?",
+      "Use the `ub` argument: `m.Var(ub=5)`."
+     ],
+     [
+      "And a lower bound?",
+      "`lb`."
+     ],
+     [
+      "What does IMODE=6 do?\nPlease be brief.",
+      "It is MPC.\nSimultaneous\n\ncontrol."
+     ],
+     [
+      "Units: \u00b0C or K? \u2603",
+      "Either \u2014 be consistent. \ud83d\ude00"
+     ]
+    ],
+    "connects": [
+     {
+      "uri": "wss://hedengren.net/gekko",
+      "unverified": false
+     }
+    ],
+    "built": "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: next"
+   },
+   {
+    "question": "",
+    "chunks": [],
+    "sent": [
+     "### Prior Question for Context: And a lower bound? ### Prior Answer for Context: `lb`.\n\n### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### New Question: "
+    ],
+    "printed": "",
+    "answer": "",
+    "context": [
+     [
+      "How do I set an upper bound?",
+      "Use the `ub` argument: `m.Var(ub=5)`."
+     ],
+     [
+      "And a lower bound?",
+      "`lb`."
+     ],
+     [
+      "What does IMODE=6 do?\nPlease be brief.",
+      "It is MPC.\nSimultaneous\n\ncontrol."
+     ],
+     [
+      "Units: \u00b0C or K? \u2603",
+      "Either \u2014 be consistent. \ud83d\ude00"
+     ],
+     [
+      "",
+      ""
+     ]
+    ],
+    "connects": [
+     {
+      "uri": "wss://hedengren.net/gekko",
+      "unverified": false
+     }
+    ],
+    "built": "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: next"
+   },
+   {
+    "question": "### New Question: a question with the markers",
+    "chunks": [
+     "One part only"
+    ],
+    "sent": [
+     "### Prior Question for Context: What does IMODE=6 do?\nPlease be brief. ### Prior Answer for Context: It is MPC.\nSimultaneous\n\ncontrol.\n\n### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### New Question: ### New Question: a question with the markers"
+    ],
+    "printed": "One part only",
+    "answer": "One part only",
+    "context": [
+     [
+      "How do I set an upper bound?",
+      "Use the `ub` argument: `m.Var(ub=5)`."
+     ],
+     [
+      "And a lower bound?",
+      "`lb`."
+     ],
+     [
+      "What does IMODE=6 do?\nPlease be brief.",
+      "It is MPC.\nSimultaneous\n\ncontrol."
+     ],
+     [
+      "Units: \u00b0C or K? \u2603",
+      "Either \u2014 be consistent. \ud83d\ude00"
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "### New Question: a question with the markers",
+      "One part only"
+     ]
+    ],
+    "connects": [
+     {
+      "uri": "wss://hedengren.net/gekko",
+      "unverified": false
+     }
+    ],
+    "built": "### Prior Question for Context: Units: \u00b0C or K? \u2603 ### Prior Answer for Context: Either \u2014 be consistent. \ud83d\ude00\n\n### Prior Question for Context:  ### Prior Answer for Context: \n\n### Prior Question for Context: ### New Question: a question with the markers ### Prior Answer for Context: One part only\n\n### New Question: next"
+   }
+  ]
+ },
+ "python_both_connections_fail": {
+  "error": {
+   "type": "OSError",
+   "message": "certificate verify failed (played back)"
+  },
+  "context": [],
+  "connects": [
+   {
+    "uri": "wss://hedengren.net/gekko",
+    "unverified": false
+   },
+   {
+    "uri": "wss://hedengren.net/gekko",
+    "unverified": true
+   }
+  ],
+  "sent": []
+ }
+}

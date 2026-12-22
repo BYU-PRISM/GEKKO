@@ -1,0 +1,124 @@
+Model
+Parameters
+	p1 = 310
+End Parameters
+Variables
+	v1 = 0
+	v2 = 0
+	v3 = 0
+	v4 = 0
+	v5 = 0
+	v6 = 0
+	v7 = 0
+	v8 = 0
+	v9 = 0
+	v10 = 0
+	v11 = 0
+	v12 = 0
+	v13 = 0
+	v14 = 0
+	v15 = 0
+	v16 = 0
+	v17 = 0
+	v18 = 0
+	v19 = 0
+	v20 = 0
+	v21 = 0
+	v22 = 0
+	v23 = 0
+	v24 = 0
+	v25 = 0
+	v26 = 0
+	v27 = 0
+	v28 = 0
+	v29 = 0
+	v30 = 0
+	v31 = 0
+	v32 = 0
+	v33 = 0
+	v34 = 0
+	v35 = 0
+	v36 = 0
+End Variables
+Connections
+	v1=thermo_1.sd[1]
+	v2=thermo_1.sd[2]
+	p1=thermo_1.T
+	v3=thermo_2.ld[1]
+	v4=thermo_2.ld[2]
+	p1=thermo_2.T
+	v5=thermo_3.svp[1]
+	v6=thermo_3.svp[2]
+	p1=thermo_3.T
+	v7=thermo_4.lvp[1]
+	v8=thermo_4.lvp[2]
+	p1=thermo_4.T
+	v9=thermo_5.hvap[1]
+	v10=thermo_5.hvap[2]
+	p1=thermo_5.T
+	v11=thermo_6.scp[1]
+	v12=thermo_6.scp[2]
+	p1=thermo_6.T
+	v13=thermo_7.lcp[1]
+	v14=thermo_7.lcp[2]
+	p1=thermo_7.T
+	v15=thermo_8.igcp[1]
+	v16=thermo_8.igcp[2]
+	p1=thermo_8.T
+	v17=thermo_9.svc[1]
+	v18=thermo_9.svc[2]
+	p1=thermo_9.T
+	v19=thermo_10.lv[1]
+	v20=thermo_10.lv[2]
+	p1=thermo_10.T
+	v21=thermo_11.vv[1]
+	v22=thermo_11.vv[2]
+	p1=thermo_11.T
+	v23=thermo_12.sk[1]
+	v24=thermo_12.sk[2]
+	p1=thermo_12.T
+	v25=thermo_13.lk[1]
+	v26=thermo_13.lk[2]
+	p1=thermo_13.T
+	v27=thermo_14.vk[1]
+	v28=thermo_14.vk[2]
+	p1=thermo_14.T
+	v29=thermo_15.st[1]
+	v30=thermo_15.st[2]
+	p1=thermo_15.T
+	v31=thermo_16.sh[1]
+	v32=thermo_16.sh[2]
+	p1=thermo_16.T
+	v33=thermo_17.lh[1]
+	v34=thermo_17.lh[2]
+	p1=thermo_17.T
+	v35=thermo_18.vh[1]
+	v36=thermo_18.vh[2]
+	p1=thermo_18.T
+End Connections
+Objects
+	thermo_1=thermo_sd
+	thermo_2=thermo_ld
+	thermo_3=thermo_svp
+	thermo_4=thermo_lvp
+	thermo_5=thermo_hvap
+	thermo_6=thermo_scp
+	thermo_7=thermo_lcp
+	thermo_8=thermo_igcp
+	thermo_9=thermo_svc
+	thermo_10=thermo_lv
+	thermo_11=thermo_vv
+	thermo_12=thermo_sk
+	thermo_13=thermo_lk
+	thermo_14=thermo_vk
+	thermo_15=thermo_st
+	thermo_16=thermo_sh
+	thermo_17=thermo_lh
+	thermo_18=thermo_vh
+End Objects
+Compounds
+  water
+  hexane
+End Compounds
+
+End Model

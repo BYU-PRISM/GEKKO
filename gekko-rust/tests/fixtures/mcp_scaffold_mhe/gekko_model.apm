@@ -1,0 +1,13 @@
+Model
+Parameters
+	p1 = 0.8, <= 2.0, >= 0.1
+	p2
+End Parameters
+Variables
+	v1
+End Variables
+Equations
+	$v1=((((-p1))*(v1))+p2)
+End Equations
+
+End Model

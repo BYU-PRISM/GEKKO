@@ -1,0 +1,28 @@
+{
+  "duration_seconds": 1.25,
+  "models": [
+    {
+      "bundle_subdir": "models/0",
+      "files": [
+        "apopt.opt",
+        "expected.json",
+        "integer.apm",
+        "integer.csv",
+        "integer.info",
+        "measurements.dbs",
+        "options.json",
+        "results.json"
+      ],
+      "index": 0,
+      "materialization": {
+        "notes": [],
+        "success": true
+      },
+      "model_name": "integer"
+    }
+  ],
+  "run_id": "run-e-infeasible",
+  "script_path": null,
+  "started_at": "2026-01-31T12:00:00+00:00",
+  "status": "runtime_error"
+}

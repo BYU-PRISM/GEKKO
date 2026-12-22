@@ -1,0 +1,102 @@
+ ----------------------------------------------------------------
+ APMonitor, Version 1.0.3
+ APMonitor Optimization Suite
+ ----------------------------------------------------------------
+ 
+ 
+ --------- APM Model Size ------------
+ Each time step contains
+   Objects      :            0
+   Constants    :            0
+   Variables    :            4
+   Intermediates:            0
+   Connections  :            0
+   Equations    :            2
+   Residuals    :            2
+ 
+ Number of state variables:            180
+ Number of total equations: -          170
+ Number of slack variables: -            0
+ ---------------------------------------
+ Degrees of freedom       :             10
+ 
+ **********************************************
+ Dynamic Control with Interior Point Solver
+ **********************************************
+  
+  
+ Info: Exact Hessian
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.20, running with linear solver ma27.
+
+Number of nonzeros in equality constraint Jacobian...:      444
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:       70
+
+Total number of variables............................:      180
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:       30
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:      170
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  4.0000000e+02 3.90e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  1.4999419e+02 3.77e+02 1.42e+03   1.3 3.90e+01    -  1.28e-03 7.25e-01f  1
+   2 -8.3582554e+01 3.75e+02 9.65e+03   1.6 5.18e+02    -  8.46e-01 4.62e-03f  1
+   3 -6.1218494e+03 3.01e+02 4.42e+04   2.1 9.00e+02    -  9.62e-01 2.04e-01f  1
+   4  4.9325432e+03 2.27e+02 2.58e+04   2.1 6.80e+02    -  1.42e-01 2.59e-01h  1
+   5  1.9824358e+04 1.64e+02 4.35e+04   2.0 5.98e+02    -  7.18e-01 3.08e-01h  1
+   6  5.2137950e+04 7.59e+01 1.51e+04   2.0 3.47e+02    -  1.94e-01 5.69e-01h  1
+   7  7.0245780e+04 3.33e+01 8.22e+04   2.0 1.70e+02    -  1.00e+00 5.77e-01h  1
+   8  8.5548280e+04 2.48e+00 2.63e+03   1.6 7.47e+01    -  1.00e+00 9.90e-01h  1
+   9  8.5975245e+04 1.11e-01 4.95e+03   0.3 3.05e+00    -  1.00e+00 9.95e-01h  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  10  8.5969570e+04 9.99e-03 5.08e+04  -1.3 7.12e-01    -  1.00e+00 9.67e-01f  1
+  11  8.5969729e+04 2.97e-04 2.02e+04  -3.0 6.41e-02    -  1.00e+00 9.93e-01h  1
+  12  8.5969737e+04 1.22e-07 3.76e-11  -3.8 1.49e-03    -  1.00e+00 1.00e+00h  1
+  13  8.5969737e+04 1.40e-11 1.41e-02  -9.8 2.59e-05    -  1.00e+00 1.00e+00h  1
+  14  8.5969737e+04 1.14e-13 4.55e-13 -10.1 1.39e-09    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 14
+
+                                   (scaled)                 (unscaled)
+Objective...............:   8.5969736677149325e+04    8.5969736677149325e+04
+Dual infeasibility......:   4.5474735088646412e-13    4.5474735088646412e-13
+Constraint violation....:   1.1368683772161603e-13    1.1368683772161603e-13
+Variable bound violation:   1.9999995970465534e-07    1.9999995970465534e-07
+Complementarity.........:   8.3064794947630682e-11    8.3064794947630682e-11
+Overall NLP error.......:   8.3064794947630682e-11    8.3064794947630682e-11
+
+
+Number of objective function evaluations             = 15
+Number of objective gradient evaluations             = 15
+Number of equality constraint evaluations            = 15
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 15
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 14
+Total seconds in IPOPT                               = 0.011
+
+EXIT: Optimal Solution Found.
+ 
+ The solution was found.
+ 
+ The final value of the objective function is    85969.7366771493     
+ 
+ ---------------------------------------------------
+ Solver         :  IPOPT (v3.14)
+ Solution time  :   1.299999999901047E-002 sec
+ Objective      :    85969.7366771493     
+ Successful solution
+ ---------------------------------------------------
+ 

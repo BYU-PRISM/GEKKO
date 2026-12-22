@@ -1,0 +1,44 @@
+Model
+Parameters
+	p1 = 101325.0
+	p2 = 300.0
+	p3 = 1.0
+	p4 = 0.3333333333333333
+	p5 = 0.3333333333333333
+	p6 = 0.3333333333333333
+	p7 = 101325.0
+	p8 = 300.0
+	p9 = 1.0
+	p10 = 0.3333333333333333
+	p11 = 0.3333333333333333
+	p12 = 0.3333333333333333
+End Parameters
+Connections
+	p1=feed1.P
+	p2=feed1.T
+	feed1.sfrc=0
+	feed1.lfrc=1
+	feed1.vfrc=0
+	p3=feed1.ndot
+	p4=feed1.x[1]
+	p5=feed1.x[2]
+	p7=reserve2.P
+	p8=reserve2.T
+	reserve2.sfrc=0
+	reserve2.lfrc=1
+	reserve2.vfrc=0
+	p9=reserve2.n
+	p10=reserve2.x[1]
+	p11=reserve2.x[2]
+End Connections
+Objects
+	feed1=Feed
+	reserve2=Reserve
+End Objects
+Compounds
+  propane
+  water
+  hexane
+End Compounds
+
+End Model

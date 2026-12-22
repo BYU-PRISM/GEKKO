@@ -1,0 +1,14 @@
+Model
+Parameters
+	u = 1.0, <= 10.0, >= 0.0
+	k = 1.5
+	d = 0.0
+End Parameters
+Variables
+	y = 2.0
+End Variables
+Equations
+	((3)*($y))=(((-y)+((k)*(u)))+d)
+End Equations
+
+End Model

@@ -1,0 +1,21 @@
+Model
+Parameters
+	p1 = 12.0
+	p2 = 0.03
+End Parameters
+Variables
+	v1 = 0
+End Variables
+Intermediates
+	i0=(((p1-8.0))/(8.0))
+	i1=(((p2-0.0))/(0.1))
+	i2=((0.75)*(exp(((-0.8)*(((((i0-0.1))^(2))+(((i1-0.9))^(2))))))))
+	i3=((-1.0)*(exp(((-0.8)*(((((i0-0.8))^(2))+(((i1-0.3))^(2))))))))
+	i4=((0.4)*(exp(((-0.8)*(((((i0-1.4))^(2))+(((i1-1.1))^(2))))))))
+	i5=(((i2+i3)+i4)+0.35)
+End Intermediates
+Equations
+	v1=i5
+End Equations
+
+End Model

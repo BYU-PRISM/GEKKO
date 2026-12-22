@@ -1,0 +1,10 @@
+ ----------------------------------------------------------------
+ APMonitor, Version 1.0.3
+ APMonitor Optimization Suite
+ ----------------------------------------------------------------
+
+
+ @error: Equation Definition
+ Equation without an equality (=) or inequality (>,<)
+ true
+ STOPPING...

@@ -1,0 +1,19 @@
+Model
+Parameters
+	p1 = 0
+	p2 = 300
+	p3 = 0
+End Parameters
+Connections
+	p1=thermo_1.xyz[1]
+	p3=thermo_2.xyz[1]
+End Connections
+Objects
+	thermo_1=thermo_xyz
+	thermo_2=thermo_xyz
+End Objects
+Compounds
+  water
+End Compounds
+
+End Model

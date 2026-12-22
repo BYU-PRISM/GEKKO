@@ -1,0 +1,25 @@
+{
+ "variables": {
+  "v1": [
+   -1.35
+  ]
+ },
+ "parameters": {
+  "p1": [
+   1.0
+  ],
+  "p2": [
+   2.0
+  ]
+ },
+ "intermediates": {
+  "i0": [
+   -1.35
+  ],
+  "i1": [
+   -1.35
+  ]
+ },
+ "objfcnval": 0.0,
+ "appstatus": 1
+}

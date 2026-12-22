@@ -1,0 +1,28 @@
+{
+ "model": {
+  "format": "gekko-ml",
+  "version": 1,
+  "type": "linear_regression",
+  "coef": [
+   0.8,
+   -1.3
+  ],
+  "intercept": 0.45
+ },
+ "inputs": [
+  1.5,
+  0.4
+ ],
+ "call": "std",
+ "args": {},
+ "outputs": 2,
+ "output_names": [
+  "v1",
+  "v2"
+ ],
+ "numpy": [
+  1.1300000000000001,
+  0.0
+ ],
+ "numpy_difference": 2.220446049250313e-16
+}

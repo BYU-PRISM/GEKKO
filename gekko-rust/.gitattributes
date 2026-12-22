@@ -1,0 +1,5 @@
+# Sources are kept with LF line endings on every system: tests compare generated text with them.
+* text=auto eol=lf
+# Files written by Python GEKKO, compared byte for byte: never converted.
+tests/fixtures/** -text
+tests/data/** -text

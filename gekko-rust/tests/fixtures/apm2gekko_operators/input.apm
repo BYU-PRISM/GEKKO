@@ -1,0 +1,21 @@
+Parameters
+  a = 1.5
+  b = -2
+  c = 1e-3
+End Parameters
+Variables
+  x = 0.5 , > 0 , < 10
+  y = 2.0
+  z = 3 , <= 1.0e2
+End Variables
+Equations
+  -x^2 + y = 2^x^0.5 - (y - z) - (y + z)
+  x - (y - z) * -a / b <= 100
+  -(x + y) * (a - b) / (c + 1) > -5.5e2
+  x / y / z * 2 * 3 = 3 * 2 * x + 4 / 2
+  (x + y) ^ (a + 1) + abs(y - z) < 1.0e3
+  x^-2 + 2^-1 * y - -z = x - 7 / 2 + 2^3
+  (x) = ((y)) + (-(z)) - (-3)
+  minimize 2 * 3 + x
+  minimize -y^2
+End Equations

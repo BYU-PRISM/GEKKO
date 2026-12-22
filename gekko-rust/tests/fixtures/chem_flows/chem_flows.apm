@@ -1,0 +1,112 @@
+Model
+Parameters
+	p1 = 101325.0
+	p2 = 300.0
+	p3 = 1.0
+	p4 = 0.3333333333333333
+	p5 = 0.3333333333333333
+	p6 = 0.3333333333333333
+	p7 = 101325.0
+	p8 = 300.0
+	p9 = 1.0
+	p10 = 0.3333333333333333
+	p11 = 0.3333333333333333
+	p12 = 0.3333333333333333
+	p13 = 101325.0
+	p14 = 300.0
+	p15 = 1.0
+	p16 = 0.3333333333333333
+	p17 = 0.3333333333333333
+	p18 = 0.3333333333333333
+	p19 = 101325.0
+	p20 = 300.0
+	p21 = 1.0
+	p22 = 0.3333333333333333
+	p23 = 0.3333333333333333
+	p24 = 0.3333333333333333
+End Parameters
+Variables
+	v1 = 1.0
+	v2 = 0.3333333333333333
+	v3 = 0.3333333333333333
+	v4 = 0.3333333333333333
+	v5 = 1.0
+	v6 = 0.3333333333333333
+	v7 = 0.3333333333333333
+	v8 = 0.3333333333333333
+	v9 = 0.3333333333333333
+	v10 = 0.3333333333333333
+	v11 = 0.3333333333333333
+	v12 = 0.3333333333333333
+	v13 = 0.3333333333333333
+	v14 = 0.3333333333333333
+End Variables
+Connections
+	p1=feed2.P
+	p2=feed2.T
+	feed2.sfrc=0
+	feed2.lfrc=1
+	feed2.vfrc=0
+	p3=feed2.ndot
+	p4=feed2.x[1]
+	p5=feed2.x[2]
+	feed2.*=massflows1.stream.*
+	v1=massflows1.mdot
+	v2=massflows1.mdoti[1]
+	v3=massflows1.mdoti[2]
+	v4=massflows1.mdoti[3]
+	p7=feed3.P
+	p8=feed3.T
+	feed3.sfrc=0
+	feed3.lfrc=1
+	feed3.vfrc=0
+	p9=feed3.ndot
+	p10=feed3.x[1]
+	p11=feed3.x[2]
+	feed3.*=massflows4.stream.*
+	v5=massflows4.mdot
+	v6=massflows4.mdoti[1]
+	v7=massflows4.mdoti[2]
+	v8=massflows4.mdoti[3]
+	p13=feed6.P
+	p14=feed6.T
+	feed6.sfrc=0
+	feed6.lfrc=1
+	feed6.vfrc=0
+	p15=feed6.ndot
+	p16=feed6.x[1]
+	p17=feed6.x[2]
+	feed6.*=molarflows5.stream.*
+	v9=molarflows5.ndoti[1]
+	v10=molarflows5.ndoti[2]
+	v11=molarflows5.ndoti[3]
+	p19=feed7.P
+	p20=feed7.T
+	feed7.sfrc=0
+	feed7.lfrc=1
+	feed7.vfrc=0
+	p21=feed7.ndot
+	p22=feed7.x[1]
+	p23=feed7.x[2]
+	feed7.*=molarflows8.stream.*
+	v12=molarflows8.ndoti[1]
+	v13=molarflows8.ndoti[2]
+	v14=molarflows8.ndoti[3]
+End Connections
+Objects
+	massflows1=Massflows
+	feed2=Feed
+	feed3=Feed
+	massflows4=Massflows
+	molarflows5=Molarflows
+	feed6=Feed
+	feed7=Feed
+	molarflows8=Molarflows
+End Objects
+Compounds
+  propane
+  water
+  hexane
+End Compounds
+
+End Model

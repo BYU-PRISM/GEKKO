@@ -1,0 +1,27 @@
+{
+  "duration_seconds": 1.25,
+  "models": [
+    {
+      "bundle_subdir": "models/0",
+      "files": [
+        "expected.json",
+        "measurements.dbs",
+        "mpc.apm",
+        "mpc.csv",
+        "mpc.info",
+        "options.json",
+        "results.json"
+      ],
+      "index": 0,
+      "materialization": {
+        "notes": [],
+        "success": true
+      },
+      "model_name": "mpc"
+    }
+  ],
+  "run_id": "run-b-mpc",
+  "script_path": null,
+  "started_at": "2026-01-31T12:00:00+00:00",
+  "status": "bundled_model"
+}

@@ -1,0 +1,11 @@
+Model
+Objects
+	stage_11=stage_1
+	stage_12=stage_1
+End Objects
+Compounds
+  propane
+  water
+End Compounds
+
+End Model

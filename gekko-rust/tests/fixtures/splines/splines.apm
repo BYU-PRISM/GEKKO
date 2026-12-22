@@ -1,0 +1,31 @@
+Model
+Parameters
+	p1 = 2.5
+	p2 = 1.5
+	p3 = 2.5
+End Parameters
+Variables
+	v1 = 0
+	v2 = 2.0, <= 5.0, >= 1.0
+	v3 = 0
+	v4 = 0
+End Variables
+Equations
+	v2=3.5
+End Equations
+Connections
+	p1 = pwl1.x
+	v1 = pwl1.y
+	v2 = cspline2.x_data
+	v3 = cspline2.y_data
+	p2 = bspline3.x
+	p3 = bspline3.y
+	v4 = bspline3.z
+End Connections
+Objects
+	pwl1 = pwl
+	cspline2 = cspline
+	bspline3 = bspline
+End Objects
+
+End Model

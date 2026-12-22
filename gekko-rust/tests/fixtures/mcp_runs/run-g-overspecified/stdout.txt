@@ -1,0 +1,17 @@
+ --------- APM Model Size ------------
+ Each time step contains
+   Objects      :            0
+   Constants    :            0
+   Variables    :            1
+   Intermediates:            0
+   Connections  :            0
+   Equations    :            2
+   Residuals    :            2
+
+ Number of state variables:              1
+ Number of total equations: -            2
+ Number of slack variables: -            0
+ ---------------------------------------
+ Degrees of freedom       :             -1
+
+ * Warning: DOF <= 0

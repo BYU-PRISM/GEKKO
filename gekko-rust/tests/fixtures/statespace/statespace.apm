@@ -1,0 +1,29 @@
+Model
+Parameters
+	p1
+	p2
+End Parameters
+Variables
+	v1 = 0
+	v2 = 0
+	v3 = 0
+	v4 = 0
+	v5 = 0
+	v6 = 0
+End Variables
+Connections
+	v1 = statespace1.x[1]
+	v2 = statespace1.x[2]
+	p1 = statespace1.u[1]
+	v3 = statespace1.y[1]
+	v4 = statespace2.x[1]
+	v5 = statespace2.x[2]
+	p2 = statespace2.u[1]
+	v6 = statespace2.y[1]
+End Connections
+Objects
+	statespace1 = lti
+	statespace2 = lti
+End Objects
+
+End Model

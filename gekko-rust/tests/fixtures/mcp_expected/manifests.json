@@ -1,0 +1,163 @@
+{
+ "success": {
+  "manifest": {
+   "completed_at": "<TIME>",
+   "duration_seconds": "<SECONDS>",
+   "models": [
+    {
+     "bundle_subdir": "models/0",
+     "files": [
+      "dbs_read.rpt",
+      "gekko_model.apm",
+      "gekko_model.csv",
+      "gekko_model.dbs",
+      "gekko_model.info",
+      "ipopt.out",
+      "measurements.dbs",
+      "options.json",
+      "results.csv",
+      "results.json",
+      "rto.t0"
+     ],
+     "index": 0,
+     "materialization": {
+      "notes": [],
+      "success": true
+     },
+     "model_name": "gekko_model",
+     "original_path": "<MODEL>",
+     "remote": false
+    }
+   ],
+   "run_id": "<RUN>",
+   "script_path": "<ROOT>/scripts/success.py",
+   "started_at": "<TIME>",
+   "status": "success",
+   "bundle_dir": "<ROOT>/.mcp/runs/<RUN>",
+   "runner_exit_code": 0,
+   "runner_stdout": "{'run_id': '<RUN>', 'status': 'success'}",
+   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+  },
+  "bundle_files": [
+   "metadata.json",
+   "script.py",
+   "stderr.txt",
+   "stdout.txt"
+  ]
+ },
+ "runtime_error": {
+  "manifest": {
+   "completed_at": "<TIME>",
+   "duration_seconds": "<SECONDS>",
+   "exception": {
+    "exit_code": 3,
+    "message": "3",
+    "type": "SystemExit"
+   },
+   "models": [],
+   "run_id": "<RUN>",
+   "script_path": "<ROOT>/scripts/runtime_error.py",
+   "started_at": "<TIME>",
+   "status": "runtime_error",
+   "bundle_dir": "<ROOT>/.mcp/runs/<RUN>",
+   "runner_exit_code": 1,
+   "runner_stdout": "{'run_id': '<RUN>', 'status': 'runtime_error'}",
+   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+  },
+  "bundle_files": [
+   "metadata.json",
+   "script.py",
+   "stderr.txt",
+   "stdout.txt"
+  ]
+ },
+ "exception": {
+  "manifest": {
+   "completed_at": "<TIME>",
+   "duration_seconds": "<SECONDS>",
+   "exception": {
+    "message": "bad value",
+    "type": "ValueError"
+   },
+   "models": [
+    {
+     "bundle_subdir": "models/0",
+     "files": [
+      "gk_model0.apm",
+      "gk_model0.info",
+      "measurements.dbs"
+     ],
+     "index": 0,
+     "materialization": {
+      "notes": [],
+      "success": true
+     },
+     "model_name": "<NAME>",
+     "original_path": "<MODEL>",
+     "remote": false
+    }
+   ],
+   "run_id": "<RUN>",
+   "script_path": "<ROOT>/scripts/exception.py",
+   "started_at": "<TIME>",
+   "status": "runtime_error",
+   "bundle_dir": "<ROOT>/.mcp/runs/<RUN>",
+   "runner_exit_code": 1,
+   "runner_stdout": "{'run_id': '<RUN>', 'status': 'runtime_error'}",
+   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+  },
+  "bundle_files": [
+   "metadata.json",
+   "script.py",
+   "stderr.txt",
+   "stdout.txt"
+  ]
+ },
+ "syntax_error": {
+  "manifest": {
+   "completed_at": "<TIME>",
+   "duration_seconds": "<SECONDS>",
+   "exception": {
+    "column": 5,
+    "line": 1,
+    "message": "'(' was never closed",
+    "text": "x = (",
+    "type": "SyntaxError"
+   },
+   "models": [],
+   "run_id": "<RUN>",
+   "script_path": "<ROOT>/scripts/syntax_error.py",
+   "started_at": "<TIME>",
+   "status": "syntax_error",
+   "bundle_dir": "<ROOT>/.mcp/runs/<RUN>",
+   "runner_exit_code": 1,
+   "runner_stdout": "{'run_id': '<RUN>', 'status': 'syntax_error'}",
+   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+  },
+  "bundle_files": [
+   "metadata.json",
+   "script.py",
+   "stderr.txt",
+   "stdout.txt"
+  ]
+ },
+ "timeout": {
+  "manifest": {
+   "run_id": "<RUN>",
+   "status": "timeout",
+   "script_path": "<ROOT>/scripts/timeout.py",
+   "started_at": null,
+   "completed_at": null,
+   "duration_seconds": 2,
+   "models": [],
+   "runner_stdout": "",
+   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+  },
+  "bundle_files": [
+   "metadata.json",
+   "script.py",
+   "stderr.txt",
+   "stdout.txt"
+  ]
+ }
+}

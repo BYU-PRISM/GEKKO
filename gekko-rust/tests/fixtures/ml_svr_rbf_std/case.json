@@ -1,0 +1,48 @@
+{
+ "model": {
+  "format": "gekko-ml",
+  "version": 1,
+  "type": "svr",
+  "kernel": "rbf",
+  "dual_coef": [
+   0.75,
+   -1.0,
+   0.4
+  ],
+  "intercept": 0.35,
+  "gamma": 0.8,
+  "support_vectors": [
+   [
+    0.1,
+    0.9
+   ],
+   [
+    0.8,
+    0.3
+   ],
+   [
+    1.4,
+    1.1
+   ]
+  ],
+  "degree": 3,
+  "coef0": 0.0,
+  "epsilon": 0.25
+ },
+ "inputs": [
+  0.6,
+  0.7
+ ],
+ "call": "std",
+ "args": {},
+ "outputs": 2,
+ "output_names": [
+  "v1",
+  "v2"
+ ],
+ "numpy": [
+  0.3034827731310208,
+  0.25
+ ],
+ "numpy_difference": 1.0207945599916002e-12
+}

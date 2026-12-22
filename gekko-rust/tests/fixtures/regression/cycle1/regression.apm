@@ -1,0 +1,14 @@
+Model
+Parameters
+	a = 0.5, <= 10.0, >= -10.0
+	b = 0.0
+	x
+End Parameters
+Variables
+	y
+End Variables
+Equations
+	y=(((a)*(x))+b)
+End Equations
+
+End Model

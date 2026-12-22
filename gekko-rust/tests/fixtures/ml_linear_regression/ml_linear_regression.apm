@@ -1,0 +1,16 @@
+Model
+Parameters
+	p1 = 1.5
+	p2 = 0.4
+End Parameters
+Variables
+	v1 = 0
+End Variables
+Intermediates
+	i0=((((p1)*(0.8))+((p2)*(-1.3)))+0.45)
+End Intermediates
+Equations
+	v1=i0
+End Equations
+
+End Model

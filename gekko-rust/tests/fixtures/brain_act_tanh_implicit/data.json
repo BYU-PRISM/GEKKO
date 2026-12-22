@@ -1,0 +1,51 @@
+{
+ "explicit": false,
+ "bfgs": true,
+ "inputs": 1,
+ "layers": [
+  {
+   "tanh": 2
+  }
+ ],
+ "outputs": 1,
+ "steps": [
+  {
+   "kind": "weights",
+   "phase": 0.3,
+   "values": [
+    [
+     0.4546,
+     -0.2649
+    ],
+    [
+     0.0706,
+     -0.5
+    ]
+   ]
+  },
+  {
+   "kind": "learn",
+   "inputs": [
+    [
+     0.0,
+     0.2,
+     0.4,
+     0.6,
+     0.8,
+     1.0
+    ]
+   ],
+   "outputs": [
+    [
+     0.0,
+     0.3894,
+     0.7174,
+     0.932,
+     0.9996,
+     0.9093
+    ]
+   ],
+   "folder": "step1_learn"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+Model
+Variables
+	x = 1, <= 4, >= 0
+	y = 1
+End Variables
+Equations
+	(x+((2)*(y)))<=6
+	minimize (((-x))*(y))
+End Equations
+
+End Model

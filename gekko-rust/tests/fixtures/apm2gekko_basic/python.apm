@@ -1,0 +1,23 @@
+Model
+Constants
+	target = 40
+End Constants
+Parameters
+	p = 25
+End Parameters
+Variables
+	x1 = 1, <= 5, >= 1
+	x2 = 5, <= 5, >= 1
+	x3 = 5, <= 5, >= 1
+	x4 = 1, <= 5, >= 1
+End Variables
+Intermediates
+	total=((x1+x2)+x3)
+End Intermediates
+Equations
+	p<=((((((x1)*(x2)))*(x3)))*(x4))
+	(((((x1)^(2))+((x2)^(2)))+((x3)^(2)))+((x4)^(2)))=target
+	minimize (((((x1)*(x4)))*(total))+x3)
+End Equations
+
+End Model

@@ -1,0 +1,27 @@
+Model
+Parameters
+	p1
+	p2
+	p3
+	p4 = 0
+	p5 = 0
+	p6
+	p7
+	p8 = 0
+End Parameters
+Variables
+	v1
+End Variables
+Intermediates
+	i0=(p4+(0+((p2)*(p1))))
+	i1=(p5+(0+((p3)*(p1))))
+	i2=(1/(1+exp((-i0))))
+	i3=(1/(1+exp((-i1))))
+	i4=(p8+((0+((p6)*(i2)))+((p7)*(i3))))
+	i5=i4
+End Intermediates
+Equations
+	v1=i5
+End Equations
+
+End Model

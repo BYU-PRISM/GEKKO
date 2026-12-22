@@ -1,0 +1,20 @@
+Model
+Parameters
+	p1
+End Parameters
+Variables
+	v1 = 1
+	v2 = 0
+	v3 = 380, <= 398, >= 298
+End Variables
+Intermediates
+	i0=((4000)*(exp((-2500/v3))))
+	i1=((620000.0)*(exp((-5000/v3))))
+End Intermediates
+Equations
+	$v1=(((-i0))*(((v1)^(2))))
+	$v2=(((i0)*(((v1)^(2))))-((i1)*(v2)))
+	minimize ((p1)*(v2))
+End Equations
+
+End Model

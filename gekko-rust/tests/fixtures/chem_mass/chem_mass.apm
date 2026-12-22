@@ -1,0 +1,86 @@
+Model
+Parameters
+	p1 = 101325.0
+	p2 = 300.0
+	p3 = 1.0
+	p4 = 0.5
+	p5 = 0.5
+	p6 = 101325.0
+	p7 = 300.0
+	p8 = 1.0
+	p9 = 0.5
+	p10 = 0.5
+	p11 = 101325.0
+	p12 = 300.0
+	p13 = 1.0
+	p14 = 0.5
+	p15 = 0.5
+End Parameters
+Variables
+	v1 = 1.0
+	v2 = 101325.0
+	v3 = 300.0
+	v4 = 1.0
+	v5 = 0.5
+	v6 = 0.5
+	v7 = 1.0
+	v8 = 1.0
+	v9 = 1.0
+End Variables
+Equations
+	v6=(1-(0+v5))
+End Equations
+Connections
+	p1=reserve2.P
+	p2=reserve2.T
+	reserve2.sfrc=0
+	reserve2.lfrc=1
+	reserve2.vfrc=0
+	p3=reserve2.n
+	p4=reserve2.x[1]
+	reserve2.*=mass1.acc.*
+	v1=mass1.m
+	v2=reserve3.P
+	v3=reserve3.T
+	reserve3.sfrc=0
+	reserve3.lfrc=1
+	reserve3.vfrc=0
+	v4=reserve3.n
+	v5=reserve3.x[1]
+	reserve3.*=mass4.acc.*
+	v7=mass4.m
+	p6=feed6.P
+	p7=feed6.T
+	feed6.sfrc=0
+	feed6.lfrc=1
+	feed6.vfrc=0
+	p8=feed6.ndot
+	p9=feed6.x[1]
+	feed6.*=massflow5.stream.*
+	v8=massflow5.mdot
+	p11=feed7.P
+	p12=feed7.T
+	feed7.sfrc=0
+	feed7.lfrc=1
+	feed7.vfrc=0
+	p13=feed7.ndot
+	p14=feed7.x[1]
+	feed7.*=massflow8.stream.*
+	v9=massflow8.mdot
+End Connections
+Objects
+	mass1=Mass
+	reserve2=Reserve
+	reserve3=Reserve
+	mass4=Mass
+	massflow5=Massflow
+	feed6=Feed
+	feed7=Feed
+	massflow8=Massflow
+End Objects
+Compounds
+  propane
+  water
+End Compounds
+
+End Model

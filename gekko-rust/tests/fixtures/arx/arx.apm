@@ -1,0 +1,23 @@
+Model
+Parameters
+	p1
+	p2
+	w
+End Parameters
+Variables
+	v1 = 0
+	d = 0.0
+End Variables
+Connections
+	p1 = sysa1.u[1]
+	p2 = sysa1.u[2]
+	v1 = sysa1.y
+	w = sysa2.u
+	d = sysa2.y
+End Connections
+Objects
+	sysa1 = arx
+	sysa2 = arx
+End Objects
+
+End Model

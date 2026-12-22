@@ -1,0 +1,28 @@
+! Hock-Schittkowski problem 71
+Model hs71
+  Constants
+    target = 40   ! right side of the equality
+  End Constants
+
+  Parameters
+    p = 25
+  End Parameters
+
+  Variables
+    x1 = 1 , >= 1 , <= 5
+    x2 = 5 , >= 1 , <= 5
+    x3 = 5 , >= 1 , <= 5
+    x4 = 1 , >= 1 , <= 5
+  End Variables
+
+  Intermediates
+    total = x1 + x2 + x3
+  End Intermediates
+
+  Equations
+    ! the constraints
+    x1 * x2 * x3 * x4 >= p
+    x1^2 + x2^2 + x3^2 + x4^2 = target
+    minimize x1 * x4 * total + x3
+  End Equations
+End Model

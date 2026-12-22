@@ -1,0 +1,17 @@
+{
+ "printed": [
+  "x = 3.0",
+  "y = 2.0"
+ ],
+ "variables": {
+  "v1": [
+   3.0
+  ],
+  "v2": [
+   2.0
+  ]
+ },
+ "parameters": {},
+ "objfcnval": 0.0,
+ "appstatus": 1
+}

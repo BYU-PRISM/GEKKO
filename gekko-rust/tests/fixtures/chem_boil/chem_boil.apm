@@ -1,0 +1,30 @@
+Model
+Parameters
+	p1 = 1.0
+	p2 = 0.0
+End Parameters
+Variables
+	v1 = 310
+	v2 = 0
+	v3 = 0
+End Variables
+Equations
+	v3=101325
+End Equations
+Connections
+	v2=thermo_1.lvp[1]
+	v3=thermo_1.lvp[2]
+	v1=thermo_1.T
+	p1=vesselm2.V
+	p2=vesselm2.Q
+End Connections
+Objects
+	thermo_1=thermo_lvp
+	vesselm2=Vesselm(3)
+End Objects
+Compounds
+  propane
+  water
+End Compounds
+
+End Model

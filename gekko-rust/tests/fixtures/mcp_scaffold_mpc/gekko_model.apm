@@ -1,0 +1,12 @@
+Model
+Parameters
+	p1 = 0, <= 2, >= -2
+End Parameters
+Variables
+	v1 = 0
+End Variables
+Equations
+	$v1=((-v1)+p1)
+End Equations
+
+End Model

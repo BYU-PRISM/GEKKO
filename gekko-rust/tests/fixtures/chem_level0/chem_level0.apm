@@ -1,0 +1,85 @@
+Model
+Parameters
+	p1 = 0.5
+	p2 = 1.0
+	p3 = 0.5
+	p4 = 0.5
+	p5 = 1.0
+	p6 = 0.5
+	p7 = 0.5
+	p8 = 1.0
+	p9 = 1.0
+	p10 = 1.0
+	p11 = 0.0
+	p12 = 1.0
+	p13 = 0.5
+	p14 = 0.5
+End Parameters
+Variables
+	v1 = 1.0
+	v2 = 0.5
+	v3 = 0.5
+	v4 = 1.0
+	v5 = 0.5
+	v6 = 0.5
+	v7 = 0.5
+	v8 = 1.0
+	v9 = 0.5
+	v10 = 0.5
+	v11 = 0.5
+	v12 = 0.5
+	v13 = 1.0
+End Variables
+Equations
+	v3=(1-(0+v2))
+	v6=(1-(0+v5))
+End Equations
+Connections
+	v1=feed1.ndot
+	v2=feed1.x[1]
+	v4=reserve2.n
+	v5=reserve2.x[1]
+	feed1.*=mixer3.inlet[1].*
+	p1=splitter4.split[1]
+	v7=splitter4.split[2]
+	p2=feed6.ndot
+	p3=feed6.x[1]
+	feed6.*=massflows5.stream.*
+	v8=massflows5.mdot
+	v9=massflows5.mdoti[1]
+	v10=massflows5.mdoti[2]
+	p5=feed8.ndot
+	p6=feed8.x[1]
+	feed8.*=molarflows7.stream.*
+	v11=molarflows7.ndoti[1]
+	v12=molarflows7.ndoti[2]
+	p8=recovery9.split[1]
+	p9=recovery9.split[2]
+	p10=stream_lag10.tau
+	p11=pump11.dp
+	p12=reserve13.n
+	p13=reserve13.x[1]
+	reserve13.*=mass12.acc.*
+	v13=mass12.m
+End Connections
+Objects
+	feed1=Feed
+	reserve2=Reserve
+	mixer3=Mixer(2)
+	splitter4=Splitter(2)
+	massflows5=Massflows
+	feed6=Feed
+	molarflows7=Molarflows
+	feed8=Feed
+	recovery9=Recovery
+	stream_lag10=Stream_Lag
+	pump11=Pump
+	mass12=Mass
+	reserve13=Reserve
+End Objects
+Compounds
+  propane
+  water
+End Compounds
+
+End Model

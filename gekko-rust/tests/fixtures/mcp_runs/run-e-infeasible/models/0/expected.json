@@ -1,0 +1,24 @@
+{
+ "variables": {
+  "v1": [
+   1.3589086474
+  ],
+  "v2": [
+   4.5992789966
+  ],
+  "int_v3": [
+   4.0
+  ],
+  "int_v4": [
+   1.0
+  ]
+ },
+ "parameters": {
+  "int_p1": [
+   2.0
+  ]
+ },
+ "intermediates": {},
+ "objfcnval": 19.532267301,
+ "appstatus": 1
+}

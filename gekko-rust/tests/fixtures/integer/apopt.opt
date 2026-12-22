@@ -1,0 +1,3 @@
+minlp_maximum_iterations 500
+minlp_gap_tol 0.01
+nlp_maximum_iterations 50

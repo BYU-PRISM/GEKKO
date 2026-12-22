@@ -1,0 +1,28 @@
+Model
+Parameters
+	p1 = 101325.0
+	p2 = 0.0
+	p3 = 1.0
+	p4 = 1.0
+	p5 = 1.0
+End Parameters
+Variables
+	v1 = 300.0
+End Variables
+Connections
+	p1=flash_column1.feed.P
+	v1=flash_column1.flash.outlet_liq.T
+	p2=flash_column1.flash.Q
+	p3=flash_column1.holdup.reserve.n
+	p4=flash_column1.flash.gamma[1]
+	p5=flash_column1.flash.gamma[2]
+End Connections
+Objects
+	flash_column1=Flash_Column
+End Objects
+Compounds
+  propane
+  water
+End Compounds
+
+End Model

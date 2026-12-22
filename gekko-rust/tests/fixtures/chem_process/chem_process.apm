@@ -1,0 +1,132 @@
+Model
+Parameters
+	p1 = 0.5
+	p2 = 0.3
+End Parameters
+Variables
+	v1 = 101325.0
+	v2 = 300.0
+	v3 = 1.0
+	v4 = 0.3333333333333333
+	v5 = 0.3333333333333333
+	v6 = 0.3333333333333333
+	v7 = 101325.0
+	v8 = 300.0
+	v9 = 1.0
+	v10 = 0.3333333333333333
+	v11 = 0.3333333333333333
+	v12 = 0.3333333333333333
+	v13 = 1.0
+	v14 = 0.3333333333333333
+	v15 = 0.3333333333333333
+	v16 = 0.3333333333333333
+	v17 = 1.0
+	v18 = 0.3333333333333333
+	v19 = 0.3333333333333333
+	v20 = 0.3333333333333333
+	v21 = 0.3333333333333333
+	v22 = 1.0
+	v23 = 0.3333333333333333
+	v24 = 0.3333333333333333
+	v25 = 0.3333333333333333
+	v26 = 1.0
+	v27 = 0.3333333333333333
+	v28 = 0.3333333333333333
+	v29 = 0.3333333333333333
+	v30 = 1.0
+	v31 = 0.3333333333333333
+	v32 = 0.3333333333333333
+	v33 = 0.3333333333333333
+End Variables
+Equations
+	v6=(1-((0+v4)+v5))
+	v12=(1-((0+v10)+v11))
+	v22>=0
+End Equations
+Connections
+	v1=feed1.P
+	v2=feed1.T
+	feed1.sfrc=0
+	feed1.lfrc=1
+	feed1.vfrc=0
+	v3=feed1.ndot
+	v4=feed1.x[1]
+	v5=feed1.x[2]
+	v7=feed2.P
+	v8=feed2.T
+	feed2.sfrc=0
+	feed2.lfrc=1
+	feed2.vfrc=0
+	v9=feed2.ndot
+	v10=feed2.x[1]
+	v11=feed2.x[2]
+	feed1.*=massflows3.stream.*
+	v13=massflows3.mdot
+	v14=massflows3.mdoti[1]
+	v15=massflows3.mdoti[2]
+	v16=massflows3.mdoti[3]
+	feed2.*=massflows4.stream.*
+	v17=massflows4.mdot
+	v18=massflows4.mdoti[1]
+	v19=massflows4.mdoti[2]
+	v20=massflows4.mdoti[3]
+	feed1.*=mixer5.inlet[1].*
+	feed2.*=mixer5.inlet[2].*
+	p1=splitter6.split[1]
+	p2=splitter6.split[2]
+	v21=splitter6.split[3]
+	mixer5.outlet.*=splitter6.inlet.*
+	splitter6.outlet[1].*=massflows7.stream.*
+	v22=massflows7.mdot
+	v23=massflows7.mdoti[1]
+	v24=massflows7.mdoti[2]
+	v25=massflows7.mdoti[3]
+	splitter6.outlet[2].*=massflows8.stream.*
+	v26=massflows8.mdot
+	v27=massflows8.mdoti[1]
+	v28=massflows8.mdoti[2]
+	v29=massflows8.mdoti[3]
+	splitter6.outlet[3].*=massflows9.stream.*
+	v30=massflows9.mdot
+	v31=massflows9.mdoti[1]
+	v32=massflows9.mdoti[2]
+	v33=massflows9.mdoti[3]
+	v14=10
+	v14=fixed
+	v18=40
+	v18=fixed
+	v15=20
+	v15=fixed
+	v19=25
+	v19=fixed
+	v16=30
+	v16=fixed
+	v20=5
+	v20=fixed
+	v1=202650
+	v1=fixed
+	v7=202650
+	v7=fixed
+	v2=290
+	v2=fixed
+	v8=310
+	v8=fixed
+End Connections
+Objects
+	feed1=Feed
+	feed2=Feed
+	massflows3=Massflows
+	massflows4=Massflows
+	mixer5=Mixer(2)
+	splitter6=Splitter(3)
+	massflows7=Massflows
+	massflows8=Massflows
+	massflows9=Massflows
+End Objects
+Compounds
+  butane
+  propane
+  pentane
+End Compounds
+
+End Model

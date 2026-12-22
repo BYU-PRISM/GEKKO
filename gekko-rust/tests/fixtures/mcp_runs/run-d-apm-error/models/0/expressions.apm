@@ -1,0 +1,41 @@
+Model
+Constants
+	k = 2.5
+	i0 = 3
+End Constants
+Parameters
+	feed_rate = 1.5
+	p2 = 0
+End Parameters
+Variables
+	x = 0.5, <= 1.0, >= -1
+	y = 0
+	int_v3 = 2
+	v4 = 1e-06, <= 1e+16, >= -1e+20
+End Variables
+Intermediates
+	i1=(x+y)
+	ratio_1=(((k)*(x))-((i0)/(y)))
+End Intermediates
+Equations
+	(x+2)=(y-3.5)
+	(2+x)<=(4-y)
+	((((2)*(x)))*(3.0))>=((y)/(2))
+	((1/x)+(2.0/y))=((x)/(y))
+	((((((x)^(2))+((2)^(y)))+((-2)^(x)))+((x)^(-2)))+((x)^(y)))=0
+	(((-x)-(-y))+(-(x+y)))=abs(x)
+	(((x-2)+3.5)+((y)*(-1)))=0
+	(((((sin(x)+cos(y))+tan(x))+asin(x))+acos(x))+atan(x))=0
+	(((((sinh(x)+cosh(y))+tanh(x))+log(x+sqrt((x)^2+1)))+log(y+sqrt((y)^2-1)))+(0.5*log((1+x)/(1-x))))=0
+	((((exp(x)+log(y))+log10(y))+sqrt(y))+abs(x))=0
+	((erf(x)+erfc(x))+sigmd(x))=(i1+ratio_1)
+	x<5
+	y>-5
+	(((0+x)+y)+int_v3)=((v4+p2)+feed_rate)
+	((((((1e-06)*(x))+((1e+16)*(y)))+((1.5e-07)*(int_v3)))+((123456789.125)*(v4)))+((0.1)*(x)))=100000.0
+	minimize ((x)^(2))
+	maximize y
+End Equations
+
+End Model
+! a raw line

@@ -1,0 +1,17 @@
+Model
+Parameters
+	int_p1 = 2
+End Parameters
+Variables
+	v1 = 1, <= 5, >= 1
+	v2 = 5, <= 5, >= 1
+	int_v3 = 5, <= 5, >= 1
+	int_v4 = 1, <= 5, >= 1
+End Variables
+Equations
+	((((((v1)*(v2)))*(int_v3)))*(int_v4))>=25
+	(((((v1)^(2))+((v2)^(2)))+((int_v3)^(2)))+((int_v4)^(2)))=40
+	minimize ((((((v1)*(int_v4)))*(((v1+v2)+int_v3)))+int_v3)+int_p1)
+End Equations
+
+End Model

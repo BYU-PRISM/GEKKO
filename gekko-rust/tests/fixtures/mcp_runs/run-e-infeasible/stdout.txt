@@ -1,0 +1,8 @@
+ Iter    Objective  Convergence
+    0  1.67772E+01  1.75000E+00
+    1  1.60000E+01  1.00000E+00
+ No feasible solution
+ EXIT: Converged to a point of local infeasibility. Problem may be infeasible.
+
+ An error occured.
+ The error code is            2

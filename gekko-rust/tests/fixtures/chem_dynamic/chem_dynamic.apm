@@ -1,0 +1,31 @@
+Model
+Parameters
+	p1
+	p2 = 0.5
+	p3 = 0.5
+	p4 = 2.0
+End Parameters
+Variables
+	v1 = 0.5
+	v2 = 0.5
+End Variables
+Connections
+	p1=feed1.ndot
+	p2=feed1.x[1]
+	p4=stream_lag2.tau
+	feed1.*=stream_lag2.inlet.*
+	stream_lag2.outlet.*=molarflows3.stream.*
+	v1=molarflows3.ndoti[1]
+	v2=molarflows3.ndoti[2]
+End Connections
+Objects
+	feed1=Feed
+	stream_lag2=Stream_Lag
+	molarflows3=Molarflows
+End Objects
+Compounds
+  propane
+  water
+End Compounds
+
+End Model

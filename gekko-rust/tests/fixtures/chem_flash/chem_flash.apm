@@ -1,0 +1,32 @@
+Model
+Parameters
+	p1 = 101325.0
+	p2 = 0.0
+	p3 = 1.0
+	p4 = 1.0
+End Parameters
+Variables
+	v1 = 300.0
+End Variables
+Connections
+	p1=flash1.inlet.P
+	v1=flash1.outlet_liq.T
+	p2=flash1.Q
+	p3=flash1.gamma[1]
+	p4=flash1.gamma[2]
+	flash1.inlet.sfrc=0
+	flash1.inlet.lfrc=0
+	flash1.inlet.vfrc=1
+	flash1.outlet_liq.sfrc=0
+	flash1.outlet_liq.lfrc=1
+	flash1.outlet_liq.vfrc=0
+End Connections
+Objects
+	flash1=Flash
+End Objects
+Compounds
+  propane
+  water
+End Compounds
+
+End Model

@@ -1,0 +1,33 @@
+Model
+Parameters
+	f = 0.5
+	u = 0.0, <= 5.0, >= -5.0
+End Parameters
+Variables
+	x = 1.0
+	y = 2.0
+	z = 0.0
+	w = 3.0
+End Variables
+Equations
+	$x=((-x)+u)
+	$y=((-y)+f)
+	$z=(x-z)
+	$w=(-w)
+	minimize ((u)^(2))
+End Equations
+Connections
+	p(1).n(1).y=calculated
+	p(3).n(end).z=0.25
+	p(3).n(end).z=fixed
+	p(end).n(end).x=0.5
+	p(end).n(end).x=fixed
+	p(1).n(1).z=calculated
+	p(end).n(end).w=calculated
+	p(2).n(end).w=calculated
+	p(1).n(1).w=3
+	p(1).n(1).w=fixed
+	f=p(end).n(end).y
+End Connections
+
+End Model

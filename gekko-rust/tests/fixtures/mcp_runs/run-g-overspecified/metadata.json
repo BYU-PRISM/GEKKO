@@ -1,0 +1,27 @@
+{
+  "duration_seconds": 1.25,
+  "models": [
+    {
+      "bundle_subdir": "models/0",
+      "files": [
+        "expected.json",
+        "logic2.apm",
+        "logic2.csv",
+        "logic2.info",
+        "measurements.dbs",
+        "options.json",
+        "results.json"
+      ],
+      "index": 0,
+      "materialization": {
+        "notes": [],
+        "success": true
+      },
+      "model_name": "logic2"
+    }
+  ],
+  "run_id": "run-g-overspecified",
+  "script_path": null,
+  "started_at": "2026-01-31T12:00:00+00:00",
+  "status": "runtime_error"
+}

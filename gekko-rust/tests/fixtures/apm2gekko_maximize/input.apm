@@ -1,0 +1,8 @@
+Variables
+  x , >= 0 , <= 4
+  y
+End Variables
+Equations
+  x + 2 * y <= 6
+  maximize x * y
+End Equations

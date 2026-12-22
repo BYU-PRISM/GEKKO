@@ -1,0 +1,24 @@
+{
+  "duration_seconds": 1.25,
+  "models": [
+    {
+      "bundle_subdir": "models/0",
+      "files": [
+        "expressions.apm",
+        "expressions.csv",
+        "expressions.info",
+        "measurements.dbs"
+      ],
+      "index": 0,
+      "materialization": {
+        "notes": [],
+        "success": true
+      },
+      "model_name": "expressions"
+    }
+  ],
+  "run_id": "run-d-apm-error",
+  "script_path": null,
+  "started_at": "2026-01-31T12:00:00+00:00",
+  "status": "runtime_error"
+}

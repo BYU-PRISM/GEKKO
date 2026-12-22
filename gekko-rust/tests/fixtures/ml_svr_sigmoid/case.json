@@ -1,0 +1,46 @@
+{
+ "model": {
+  "format": "gekko-ml",
+  "version": 1,
+  "type": "svr",
+  "kernel": "sigmoid",
+  "dual_coef": [
+   0.75,
+   -1.0,
+   0.4
+  ],
+  "intercept": 0.35,
+  "gamma": 0.5,
+  "support_vectors": [
+   [
+    0.1,
+    0.9
+   ],
+   [
+    0.8,
+    0.3
+   ],
+   [
+    1.4,
+    1.1
+   ]
+  ],
+  "degree": 3,
+  "coef0": 0.0,
+  "epsilon": 0.1
+ },
+ "inputs": [
+  0.6,
+  0.7
+ ],
+ "call": "predict",
+ "args": {},
+ "outputs": 1,
+ "output_names": [
+  "v1"
+ ],
+ "numpy": [
+  0.5337456457637222
+ ],
+ "numpy_difference": 3.7221337123583e-12
+}

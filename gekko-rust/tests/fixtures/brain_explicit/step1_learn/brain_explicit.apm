@@ -1,0 +1,54 @@
+Model
+Parameters
+	p1
+	p2
+	p3
+	p4
+	p5
+	p6
+	p7
+	p8
+	p9 = 0
+	p10 = 0
+	p11 = 0
+	p12
+	p13
+	p14
+	p15
+	p16
+	p17
+	p18
+	p19
+	p20
+	p21 = 0
+	p22 = 0
+	p23 = 0
+	p24
+	p25
+	p26
+	p27 = 0
+End Parameters
+Variables
+	v1
+End Variables
+Intermediates
+	i0=(p9+((0+((p3)*(p1)))+((p4)*(p2))))
+	i1=(p10+((0+((p5)*(p1)))+((p6)*(p2))))
+	i2=(p11+((0+((p7)*(p1)))+((p8)*(p2))))
+	i3=i0
+	i4=tanh(i1)
+	i5=(1/(1+exp((-i2))))
+	i6=(p21+(((0+((p12)*(i3)))+((p13)*(i4)))+((p14)*(i5))))
+	i7=(p22+(((0+((p15)*(i3)))+((p16)*(i4)))+((p17)*(i5))))
+	i8=(p23+(((0+((p18)*(i3)))+((p19)*(i4)))+((p20)*(i5))))
+	i9=log((1+exp(i6)))
+	i10=exp((-((i7)^(2))))
+	i11=((((sqrt((((i8)^(2))+1))-1))/(2))+i8)
+	i12=(p27+(((0+((p24)*(i9)))+((p25)*(i10)))+((p26)*(i11))))
+	i13=i12
+End Intermediates
+Equations
+	v1=i13
+End Equations
+
+End Model

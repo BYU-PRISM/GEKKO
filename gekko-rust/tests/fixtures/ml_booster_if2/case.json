@@ -1,0 +1,114 @@
+{
+ "model": {
+  "format": "gekko-ml",
+  "version": 1,
+  "type": "gradient_booster",
+  "f0": 0.6,
+  "learning_rate": 0.1,
+  "estimators": [
+   {
+    "children_left": [
+     1,
+     -1,
+     3,
+     -1,
+     -1
+    ],
+    "children_right": [
+     2,
+     -1,
+     4,
+     -1,
+     -1
+    ],
+    "feature": [
+     0,
+     -2,
+     1,
+     -2,
+     -2
+    ],
+    "threshold": [
+     0.5,
+     -2.0,
+     1.25,
+     -2.0,
+     -2.0
+    ],
+    "value": [
+     1.125,
+     1.5,
+     0.75,
+     -0.75,
+     2.25
+    ],
+    "n_node_samples": [
+     20,
+     6,
+     14,
+     3,
+     11
+    ]
+   },
+   {
+    "children_left": [
+     1,
+     2,
+     -1,
+     -1,
+     -1
+    ],
+    "children_right": [
+     4,
+     3,
+     -1,
+     -1,
+     -1
+    ],
+    "feature": [
+     1,
+     0,
+     -2,
+     -2,
+     -2
+    ],
+    "threshold": [
+     0.8,
+     1.4,
+     -2.0,
+     -2.0,
+     -2.0
+    ],
+    "value": [
+     -0.22500000000000003,
+     0.65,
+     0.4,
+     0.9,
+     -1.1
+    ],
+    "n_node_samples": [
+     16,
+     9,
+     5,
+     4,
+     7
+    ]
+   }
+  ],
+  "ifo": 2
+ },
+ "inputs": [
+  0.9,
+  0.3
+ ],
+ "call": "predict",
+ "args": {},
+ "outputs": 1,
+ "output_names": [
+  "v41"
+ ],
+ "numpy": [
+  0.565
+ ],
+ "numpy_difference": 2.0199999450909445e-09
+}

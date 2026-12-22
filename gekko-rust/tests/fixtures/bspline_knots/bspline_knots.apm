@@ -1,0 +1,21 @@
+Model
+Parameters
+	p1 = 0.3
+End Parameters
+Variables
+	v1 = 1.2
+	v2 = 0
+End Variables
+Equations
+	v1=1.2
+End Equations
+Connections
+	p1 = bspline1.x
+	v1 = bspline1.y
+	v2 = bspline1.z
+End Connections
+Objects
+	bspline1 = bspline
+End Objects
+
+End Model

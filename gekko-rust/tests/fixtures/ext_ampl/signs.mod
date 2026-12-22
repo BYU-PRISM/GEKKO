@@ -1,0 +1,16 @@
+var x := 1;
+var y := 2;
+subject to constraint1: ((((1/(1+exp(-(-x))))+(1/(1+exp(-((-2.5)*(x))))))+(((1/(1+exp(-x))))*((1/(1+exp(-x))))))+(1/(1+exp(-(1/(1+exp(-y)))))))>=(x-(-y));
+subject to constraint2: (((x-2)+3)+(-y))=(-x);
+subject to constraint3: (((-x)+((-2)*(y)))-1e-05)=0;
+subject to constraint4: x>=y;
+subject to constraint5: x<=y;
+subject to constraint6: x<=3;
+subject to constraint7: x>=0;
+subject to constraint8: x>=2;
+subject to constraint9: x=y;
+subject to constraint10: y=1;
+minimize objective11:(((x+-2)--3)+((y)^(2)));
+maximize objective12:(-x);
+minimize objective13:5;
+minimize objective14:(-(-x));

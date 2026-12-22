@@ -1,0 +1,2 @@
+sparse, maximize
+2 ! n = number of variables 

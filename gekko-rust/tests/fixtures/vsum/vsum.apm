@@ -1,0 +1,20 @@
+Model
+Parameters
+	x
+End Parameters
+Variables
+	y = 0
+	v2 = 0
+End Variables
+Equations
+	y=((x)*(2))
+End Equations
+Connections
+	y = vsum_obj_1.x
+	v2 = vsum_obj_1.y
+End Connections
+Objects
+	vsum_obj_1 = vsum
+End Objects
+
+End Model

@@ -1,0 +1,37 @@
+Model
+Parameters
+	rate
+	u = 0.0, <= 1.0, >= -1.0
+End Parameters
+Variables
+	x0 = 0.0
+	x1 = 1.0
+	x2 = 2.0
+	v4 = 0
+	v5 = 0
+	v6 = 0
+	v = 1.0
+End Variables
+Equations
+	$x0=((-x0)+0)
+	$x1=((-x1)+1)
+	$x2=((-x2)+2)
+	v4=((x0)*(2))
+	$v6=((rate)*(2))
+	$v=u
+	minimize (((v-2))^(2))
+End Equations
+Connections
+	x0 = sum_1.x[1]
+	x1 = sum_1.x[2]
+	x2 = sum_1.x[3]
+	v4 = sum_1.x[4]
+	v5 = sum_1.y
+	v = periodic_obj_2.x
+End Connections
+Objects
+	sum_1 = sum(4)
+	periodic_obj_2 = periodic
+End Objects
+
+End Model

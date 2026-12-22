@@ -1,0 +1,6 @@
+ Iter    Objective  Convergence
+    0  1.00000E+00  1.00000E+00
+  250  9.99000E-01  5.00000E-01
+ EXIT: Maximum Number of Iterations Exceeded.
+
+ Time Limit Exceeded: 10.0

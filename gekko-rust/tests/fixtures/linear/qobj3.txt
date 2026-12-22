@@ -1,0 +1,2 @@
+dense, minimize
+3 ! n = number of variables 

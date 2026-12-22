@@ -1,0 +1,63 @@
+{
+ "model": {
+  "format": "gekko-ml",
+  "version": 1,
+  "type": "nn_sklearn",
+  "activation": "relu",
+  "hidden_layer_sizes": [
+   3
+  ],
+  "n_in": 2,
+  "n_out": 1,
+  "dtype": "float64",
+  "coefs": [
+   [
+    [
+     0.4,
+     -0.7,
+     0.2
+    ],
+    [
+     0.9,
+     0.3,
+     -0.5
+    ]
+   ],
+   [
+    [
+     1.2
+    ],
+    [
+     1.2
+    ],
+    [
+     1.2
+    ]
+   ]
+  ],
+  "intercepts": [
+   [
+    0.1,
+    -0.2,
+    0.3
+   ],
+   [
+    0.25
+   ]
+  ]
+ },
+ "inputs": [
+  0.5,
+  -0.3
+ ],
+ "call": "predict",
+ "args": {},
+ "outputs": 1,
+ "output_names": [
+  "v7"
+ ],
+ "numpy": [
+  0.9460000000000001
+ ],
+ "numpy_difference": 1.1102230246251565e-16
+}

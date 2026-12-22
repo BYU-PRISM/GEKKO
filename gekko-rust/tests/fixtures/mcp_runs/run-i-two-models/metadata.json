@@ -1,0 +1,45 @@
+{
+  "duration_seconds": 1.25,
+  "models": [
+    {
+      "bundle_subdir": "models/0",
+      "files": [
+        "estimation.apm",
+        "estimation.csv",
+        "estimation.info",
+        "expected.json",
+        "measurements.dbs",
+        "options.json",
+        "results.json"
+      ],
+      "index": 0,
+      "materialization": {
+        "notes": [],
+        "success": true
+      },
+      "model_name": "estimation"
+    },
+    {
+      "bundle_subdir": "models/1",
+      "files": [
+        "connections.apm",
+        "connections.csv",
+        "connections.info",
+        "expected.json",
+        "measurements.dbs",
+        "options.json",
+        "results.json"
+      ],
+      "index": 1,
+      "materialization": {
+        "notes": [],
+        "success": true
+      },
+      "model_name": "connections"
+    }
+  ],
+  "run_id": "run-i-two-models",
+  "script_path": null,
+  "started_at": "2026-01-31T12:00:00+00:00",
+  "status": "bundled_model"
+}

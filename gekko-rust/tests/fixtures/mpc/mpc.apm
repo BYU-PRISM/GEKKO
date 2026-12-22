@@ -1,0 +1,15 @@
+Model
+Parameters
+	u = 0.0, <= 100.0, >= 0.0
+	gain = 0.8, <= 2.0, >= 0.1
+End Parameters
+Variables
+	y = 0.0
+	s = 0.0
+End Variables
+Equations
+	((5)*($y))=((-y)+((gain)*(u)))
+	s=((y)*(2))
+End Equations
+
+End Model

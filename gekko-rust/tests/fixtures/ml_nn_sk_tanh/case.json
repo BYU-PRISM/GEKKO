@@ -1,0 +1,79 @@
+{
+ "model": {
+  "format": "gekko-ml",
+  "version": 1,
+  "type": "nn_sklearn",
+  "activation": "tanh",
+  "hidden_layer_sizes": [
+   3,
+   2
+  ],
+  "n_in": 2,
+  "n_out": 1,
+  "dtype": "float64",
+  "coefs": [
+   [
+    [
+     0.4,
+     -0.7,
+     0.2
+    ],
+    [
+     0.9,
+     0.3,
+     -0.5
+    ]
+   ],
+   [
+    [
+     0.6,
+     -0.4
+    ],
+    [
+     0.3,
+     0.8
+    ],
+    [
+     -0.9,
+     0.5
+    ]
+   ],
+   [
+    [
+     1.2
+    ],
+    [
+     -0.7
+    ]
+   ]
+  ],
+  "intercepts": [
+   [
+    0.1,
+    -0.2,
+    0.3
+   ],
+   [
+    0.05,
+    -0.15
+   ],
+   [
+    0.25
+   ]
+  ]
+ },
+ "inputs": [
+  0.5,
+  -0.3
+ ],
+ "call": "predict",
+ "args": {},
+ "outputs": 1,
+ "output_names": [
+  "v1"
+ ],
+ "numpy": [
+  -0.10846929996441212
+ ],
+ "numpy_difference": 4.412123444375027e-12
+}

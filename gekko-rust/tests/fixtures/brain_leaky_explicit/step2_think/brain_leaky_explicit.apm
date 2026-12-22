@@ -1,0 +1,42 @@
+Model
+Parameters
+	p1
+	p2
+	p3
+	p4
+	p5
+	p6
+	p7
+	p8
+	p9
+	p10
+	p11
+End Parameters
+Variables
+	v1>= 0
+	v2>= 0
+	v3>= 0
+	v4>= 0
+	v5
+End Variables
+Intermediates
+	i0=(p5+(0+((p2)*(p1))))
+	i1=(p6+(0+((p3)*(p1))))
+	i2=(p7+(0+((p4)*(p1))))
+	i3=i0
+	i4=(i1+v1)
+	i5=(i2+v3)
+	i6=(p11+(((0+((p8)*(i3)))+((p9)*(i4)))+((p10)*(i5))))
+	i7=i6
+End Intermediates
+Equations
+	(((1.5)*(i1))-((0.5)*(i1)))=(v1-v2)
+	(((1.5)*(i2))-((0.5)*(i2)))=(v3-v4)
+	((v1)*(v2))=0
+	((v3)*(v4))=0
+	v5=i7
+	minimize ((v1)*(v2))
+	minimize ((v3)*(v4))
+End Equations
+
+End Model

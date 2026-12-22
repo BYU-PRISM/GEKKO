@@ -1,0 +1,17 @@
+Model
+Parameters
+	p1 = 50
+	p2 = 0.8
+	p3 = 0, <= 100, >= 0
+End Parameters
+Variables
+	v1 = 0
+End Variables
+Intermediates
+	i0=(((-v1))*(p1))
+End Intermediates
+Equations
+	((500)*($v1))=(i0+((((p2)*(p1)))*(p3)))
+End Equations
+
+End Model

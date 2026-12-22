@@ -1,0 +1,22 @@
+Model
+Parameters
+	p1 = 0.5
+End Parameters
+Variables
+	v1 = 0.5
+End Variables
+Connections
+	p1=splitter2.split[1]
+	v1=splitter2.split[2]
+	mixer1.outlet.*=splitter2.inlet.*
+End Connections
+Objects
+	mixer1=Mixer(2)
+	splitter2=Splitter(2)
+End Objects
+Compounds
+  propane
+  water
+End Compounds
+
+End Model

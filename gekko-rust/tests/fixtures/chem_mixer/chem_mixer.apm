@@ -1,0 +1,86 @@
+Model
+Variables
+	v1 = 101325.0
+	v2 = 300.0
+	v3 = 1.0
+	v4 = 0.5
+	v5 = 0.5
+	v6 = 101325.0
+	v7 = 300.0
+	v8 = 1.0
+	v9 = 0.5
+	v10 = 0.5
+	v11 = 1.0
+	v12 = 0.5
+	v13 = 0.5
+	v14 = 1.0
+	v15 = 0.5
+	v16 = 0.5
+	v17 = 1.0
+	v18 = 0.5
+	v19 = 0.5
+End Variables
+Equations
+	v5=(1-(0+v4))
+	v10=(1-(0+v9))
+End Equations
+Connections
+	v1=feed1.P
+	v2=feed1.T
+	feed1.sfrc=0
+	feed1.lfrc=1
+	feed1.vfrc=0
+	v3=feed1.ndot
+	v4=feed1.x[1]
+	v6=feed2.P
+	v7=feed2.T
+	feed2.sfrc=0
+	feed2.lfrc=1
+	feed2.vfrc=0
+	v8=feed2.ndot
+	v9=feed2.x[1]
+	feed1.*=massflows3.stream.*
+	v11=massflows3.mdot
+	v12=massflows3.mdoti[1]
+	v13=massflows3.mdoti[2]
+	feed2.*=massflows4.stream.*
+	v14=massflows4.mdot
+	v15=massflows4.mdoti[1]
+	v16=massflows4.mdoti[2]
+	feed1.*=mixer5.inlet[1].*
+	feed2.*=mixer5.inlet[2].*
+	mixer5.outlet.*=massflows6.stream.*
+	v17=massflows6.mdot
+	v18=massflows6.mdoti[1]
+	v19=massflows6.mdoti[2]
+	v12=50
+	v12=fixed
+	v15=50
+	v15=fixed
+	v13=150
+	v13=fixed
+	v16=150
+	v16=fixed
+	v1=101325
+	v1=fixed
+	v6=101325
+	v6=fixed
+	v2=300
+	v2=fixed
+	v7=305
+	v7=fixed
+End Connections
+Objects
+	feed1=Feed
+	feed2=Feed
+	massflows3=Massflows
+	massflows4=Massflows
+	mixer5=Mixer(2)
+	massflows6=Massflows
+End Objects
+Compounds
+  Butane
+  Propane
+End Compounds
+
+End Model
