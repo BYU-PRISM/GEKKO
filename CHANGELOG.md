@@ -3,6 +3,7 @@ All notable changes to the GEKKO project are documented in this file.
 
 ## [Unreleased]
 ### Added
+- Gekko RUST implementation in `gekko-rust`
 ### Changed
 
 ## [v1.3.3]
