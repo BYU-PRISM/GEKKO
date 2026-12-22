@@ -29,10 +29,10 @@ def gk_logic_tree(self):
                 if v.type == 'CV':
                     if v.STATUS == 1:
                         if v.SP is not None:
-                            print("Warning: Use SPHI and SPLO (not SP) when EV_TYPE is 1")
+                            print("Warning: Use SPHI and SPLO (not SP) when CV_TYPE is 1")
                             break #teaching completed; don't need to check any more
                         if v.WSP is not None:
-                            print("Warning: Use WSPHI and WSPLO (not WSP) when EV_TYPE is 1")
+                            print("Warning: Use WSPHI and WSPLO (not WSP) when CV_TYPE is 1")
                             break #teaching completed; don't need to check any more
         elif self.options.CV_TYPE == 2: # 2-norm of cv setpoint
             #CV SPHI and SPLO should be used, no SP
@@ -40,18 +40,18 @@ def gk_logic_tree(self):
                 if v.type == 'CV':
                     if v.STATUS == 1:
                         if v.SPHI is not None or v.SPLO is not None:
-                            print("Warning: Use SP (not SPHI and SPLO) when EV_TYPE is 2")
+                            print("Warning: Use SP (not SPHI and SPLO) when CV_TYPE is 2")
                             break #teaching completed; don't need to check any more
                         if v.WSPHI is not None or v.WSPLO is not None:
-                            print("Warning: Use WSP (not WSPHI and WSPLO) when EV_TYPE is 2")
+                            print("Warning: Use WSP (not WSPHI and WSPLO) when CV_TYPE is 2")
                             break #teaching completed; don't need to check any more
         
         if self.options.IMODE > 5: # 6 or 9 -- dynamic control
             for v in self._variables:
                 if v.type == 'CV':
                     if v.STATUS == 1:
-                        if v.TR_INIT > 0:
-                            if v.TAU > self.time[-1]:
+                        if v.TR_INIT is not None and v.TR_INIT > 0:
+                            if v.TAU is not None and v.TAU > self.time[-1]:
                                 print("Warning: Trajectory time constant (TAU) longer than time horizon and TR_INIT not 0")
                         if v.TR_OPEN is not None:
                             if self.options.CV_TYPE != 1:
@@ -89,12 +89,12 @@ def like(self,one,two):
 
 def verify_input_options(self):
     ## Load data
-    f = open(os.path.join(self.path,'options.json'))
+    f = open(os.path.join(self._path,'options.json'))
     data = json.load(f)
     f.close()
     ## Global Options
     for o in self.options._input_option_list: #for each global input option
-        if o == 'CSV_READ' and self.csv_status == 'none':
+        if o == 'CSV_READ' and self._csv_status == 'none':
             continue
         if self.options.__dict__[o] != data['APM'][o]: #compare APM to GK
             print(str(o)+" was not written correctly") #give message if they don't match
@@ -127,20 +127,24 @@ def name_check(self):
                      'max3','min2','min3','sqrt','asin','acos',\
                      'atan','vsum'])
     
-    for x in self._constants+self._parameters+self._variables+self._intermediates+self._objects:
+    names = [x.name for x in self._constants+self._parameters+self._variables+self._intermediates]
+    # objects are stored as APM text such as 'sum_1 = sum(3)'
+    names += [str(x).split('=')[0].strip() for x in self._objects]
+
+    for name in names:
         #unique names
-        if x.name not in all_names:
-            all_names.add(x.name)
+        if name not in all_names:
+            all_names.add(name)
         else:
-            raise NameError(x.name+" is used multiple times")
+            raise NameError(name+" is used multiple times")
         #reserved functions
-        if len(x.name) >=3:
-            if x.name in illegal: 
-                raise NameError(x.name+" is an illegal name (reserved function name)")
-        
+        if len(name) >=3:
+            if name in illegal:
+                raise NameError(name+" is an illegal name (reserved function name)")
+
         #special names
-        if len(x.name) >=3:
-            if x.name[0:3] == 'obj':
-                print("Warning: "+x.name+" is added to the objective function (name starts with 'obj')")
-            if x.name[0:3] == 'slk':
-                print("Warning: "+x.name+" is a slack variable (name starts with 'slk') -- lower bound of zero")
+        if len(name) >=3:
+            if name[0:3] == 'obj':
+                print("Warning: "+name+" is added to the objective function (name starts with 'obj')")
+            if name[0:3] == 'slk':
+                print("Warning: "+name+" is a slack variable (name starts with 'slk') -- lower bound of zero")

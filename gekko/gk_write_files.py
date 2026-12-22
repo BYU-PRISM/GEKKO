@@ -30,7 +30,7 @@ def _build_model(self):
             i = 0
             model += '\t%s' % parameter
             if not isinstance(parameter.VALUE.value, (list,np.ndarray)):
-                if not (parameter.VALUE==None):
+                if parameter.VALUE.value is not None:
                     i = 1
                     model += ' = %s' % parameter.VALUE
             if parameter.UPPER is not None:
@@ -52,7 +52,7 @@ def _build_model(self):
             i = 0
             model += '\t%s' % variable
             if not isinstance(variable.VALUE.value, (list,np.ndarray)):
-                if not (variable.VALUE==None):
+                if variable.VALUE.value is not None:
                     i = 1
                     model += ' = %s' % variable.VALUE
             if variable.UPPER is not None:
@@ -234,7 +234,7 @@ def _write_csv(self):
 
     #save array to csv
     if first_array == False: #no data
-        self.csv_status = 'none'
+        self._csv_status = 'none'
     else:
         # create header separately for potential long variable names >=25 in length
         if csv_data.ndim==1:
@@ -247,7 +247,7 @@ def _write_csv(self):
             hdr = csv_data[0,0] + ',' + ','.join([csv_data[i,0] for i in range(1,np.size(csv_data,0))])
             np.savetxt(os.path.join(self._path,file_name), csv_data[:,1:].T,\
                        delimiter=",",comments='',header=hdr,fmt='%1.25s')
-        self.csv_status = 'generated'
+        self._csv_status = 'generated'
 
 
 def _write_info(self):
@@ -306,8 +306,10 @@ def _write_solver_options(self):
             filename = 'apopt.opt'
         elif self.options.SOLVER == 3:
             filename = 'ipopt.opt'
+        elif self.options.SOLVER == 4:
+            filename = 'cpopt.opt'
         else:
-            raise TypeError("Solver options only available for APOPT(1) and IPOPT(3)")
+            raise TypeError("Solver options only available for APOPT(1), IPOPT(3) and CPOPT(4)")
 
         #write each option to a line
         opt_file += '\n'.join(self.solver_options)
@@ -327,97 +329,3 @@ def _write_solver_options(self):
 
     opt_file += 'End File\n'
     return opt_file
-
-
-#%% Not currently used
-
-
-def _jsonify(self,data): #This function was mostly copied from SO
-    if type(data).__module__=='numpy': # if value is numpy.*: > to python list
-        json_data = data.tolist()
-    elif isinstance(data, dict): # for nested lists
-        json_data = dict()
-        for key, value in data.iteritems():
-            if isinstance(value, list): # for lists
-                value = [ self.jsonify(item) if isinstance(item, dict) else item for item in value ]
-            if isinstance(value, dict): # for nested lists
-                value = self.jsonify(value)
-            if isinstance(key, int): # if key is integer: > to string
-                key = str(key)
-            if type(value).__module__=='numpy': # if value is numpy.*: > to python list
-                value = value.tolist()
-            json_data[key] = value
-    else:
-        json_data = data
-    return json_data
-
-
-def _to_JSON(self): #JSON input to APM not currently supported -- this function isn't tested
-    """
-    include in JSON:
-    global options
-    variables (const,param,inter,var)
-        name
-        value
-        type
-        option_list
-    """
-    json_data = dict()
-    #global options
-    o_dict = dict()
-    for o in global_options['inputs']+global_options['inout']:
-        o_dict[o] = getattr(self.options,o)
-    json_data['global options'] = o_dict
-
-    if self.time is not None:
-        json_data['time'] = self.jsonify(self.time)
-    #Constants can't and won't change so there's no reason to pass them in the JSON
-    #constant values must be given in the model file. Changing constant values requires recompiling the model.
-#        #constants
-#        if self._constants:
-#            const_dict = dict()
-#            for const in self._constants:
-#                const_dict['value'] = self.jsonify(const.value)
-#            const_dict[const.name] = const_dict
-
-    if self._parameters:
-        p_dict = dict()
-        for parameter in self._parameters:
-            o_dict = dict()
-            for o in parameter_options[parameter.type]['inputs']+parameter_options[parameter.type]['inout']:
-                if o == 'VALUE':
-                    o_dict['VALUE'] = self.jsonify(parameter.value)
-                else:
-                    o_dict[o] = getattr(parameter,o)
-            o_dict['type'] = parameter.type
-            p_dict[parameter.name] = o_dict
-        json_data['parameters'] = p_dict
-
-    if self._variables:
-        p_dict = dict()
-        for parameter in self._variables:
-            o_dict = dict()
-            for o in variable_options[parameter.type]['inputs']+variable_options[parameter.type]['inout']:
-                if o == 'VALUE':
-                    o_dict['VALUE'] = self.jsonify(parameter.value)
-                else:
-                    o_dict[o] = getattr(parameter,o)
-            o_dict['type'] = parameter.type
-            p_dict[parameter.name] = o_dict
-        json_data['variables'] = p_dict
-
-    """
-    if self._intermediates:
-        temp_dict = dict()
-        for intermediate in self._intermediates:
-            temp_dict['name'] = {'value':self.jsonify(intermediate.value)}
-        json_data['intermediates'] = temp_dict
-    """
-    f = open(os.path.join(self._path,'jsontest.json'), 'w')
-    #f.write(json.dumps(self, default=lambda o: _try(o), sort_keys=True, indent=2, separators=(',',':')).replace('\n', ''))
-    json.dump(json_data,f, indent=2,separators=(',', ':'))
-    f.close()
-    #return json.dumps(self, default=lambda o: _try(o), sort_keys=True, indent=0, separators=(',',':')).replace('\n', '')
-    #load JSON to dictionary:
-    #with open(os.path.join(self._path,'jsontest.json')) as json_file:
-    #   data = json.load(json_file)

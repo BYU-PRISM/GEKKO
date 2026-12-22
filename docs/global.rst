@@ -816,11 +816,28 @@ Type: Integer*, Input
 
 Default Value: 3
 
-Description: Solver options: 0 = Benchmark All Solvers, 1-5 = Available Solvers Depending on License
+Description: Solver options: 0 = Benchmark All Solvers, 1 = APOPT, 2 = BPOPT, 3 = IPOPT, 4 = CPOPT
 
-Explanation: SOLVER selects the solver to use in an attempt to find a solution. There are free solvers: 1: APOPT, 2: BPOPT, 3: IPOPT distributed with the public version of the software. There are additional solvers that are not included with the public version and require a commercial license. IPOPT is generally the best for problems with large numbers of degrees of freedom or when starting without a good initial guess. BPOPT has been found to be the best for systems biology applications. APOPT is generally the best when warm-starting from a prior solution or when the number of degrees of freedom (Number of Variables - Number of Equations) is less than 2000. APOPT is also the only solver that handles Mixed Integer problems. Use option 0 to compare all available solvers. Some solvers and solver options are not available with `remote=False` (default) due to licensing requirements. There is `additional information on solver options <https://apmonitor.com/wiki/index.php/Main/OptionApmSolver>`_.
+Explanation: SOLVER selects the solver to use in an attempt to find a solution. There are four solvers:
 
-\* SOLVER can also be declared with a string (required for solver_extension module). It is converted to integer prior to passing to APMonitor.
+=====  ======  ==========================================  =================
+Value  Name    Problem types                               Integer variables
+=====  ======  ==========================================  =================
+1      APOPT   LP, QP, NLP, MILP, MINLP                    Enforced
+2      BPOPT   LP, QP, NLP                                 Relaxed
+3      IPOPT   LP, QP, NLP (default)                       Relaxed
+4      CPOPT   LP, QP, NLP, MILP, MINLP                    Enforced
+=====  ======  ==========================================  =================
+
+IPOPT is generally the best for problems with large numbers of degrees of freedom or when starting without a good initial guess. BPOPT has been found to be the best for systems biology applications. APOPT is generally the best when warm-starting from a prior solution or when the number of degrees of freedom (Number of Variables - Number of Equations) is less than 2000. APOPT and CPOPT are the solvers that handle Mixed Integer problems; BPOPT and IPOPT solve the problem with the integer requirement relaxed and Gekko prints a warning. Use option 0 to compare all available solvers.
+
+CPOPT is the solver of the Rust version of the APMonitor executable, which is distributed with Gekko for Windows, Linux, MacOS and Linux ARM. Gekko runs that executable for ``SOLVER=4`` and the original executable for the other solvers. CPOPT is a beta release and runs only with a local solve, ``GEKKO(remote=False)``. Set the environment variable ``GEKKO_APM_EXE`` to the full path of an executable to use it for every solver in place of those distributed with Gekko. After a CPOPT solve, ``m.model_class`` and ``m.solver_engine`` report the problem class that was detected and the engine that solved it.
+
+Values 5 to 8 and the names ``MINOS`` and ``SNOPT`` belong to solvers that are retired. They raise a ``ValueError`` when ``m.solve()`` is called, as does any other value that is not in the table.
+
+Solver options in ``m.solver_options`` are written for APOPT (``apopt.opt``), IPOPT (``ipopt.opt``) and CPOPT (``cpopt.opt``). There is `additional information on solver options <https://apmonitor.com/wiki/index.php/Main/OptionApmSolver>`_.
+
+\* SOLVER can also be declared with a string such as ``'APOPT'`` or ``'cpopt'`` (required for solver_extension module). It is converted to integer prior to passing to APMonitor.
 
 
 .. _solve_extension:
@@ -832,11 +849,11 @@ Type: Integer*, Input
 
 Default Value: 0
 
-Description: Solver extension module, 0=Off, 1=AMPLPY, 2=PYOMO
+Description: Solver extension module, 0=Off, 1=AMPLPY, 2=PYOMO, "RUST"=Rust engine
 
-Explanation: Set SOLVER_EXTENSION to 1 (AMPLPY) or 2 (PYOMO) to use the solver extension module to solve, allowing access to a wider range of solvers. For more information see the `solver extension <solver_extension.html>`_ module.
+Explanation: Set SOLVER_EXTENSION to 1 (AMPLPY) or 2 (PYOMO) to use the solver extension module to solve, allowing access to a wider range of solvers. Set it to ``"RUST"`` to solve inside the Python process with the :ref:`Rust engine by Abe Martin <rust_engine>`, a nonlinear programming (NLP) solver for embedded systems that does not use the APMonitor executable. For more information see the `solver extension <solver_extension.html>`_ module.
 
-\* SOLVER_EXTENSION also allows both the strings ``AMPLPY`` and ``PYOMO`` instead of the corresponding number.
+\* SOLVER_EXTENSION also allows both the strings ``AMPLPY`` and ``PYOMO`` instead of the corresponding number. The Rust engine is selected only with the string ``RUST``.
 
 
 .. _solvestatus:

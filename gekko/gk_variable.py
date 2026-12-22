@@ -36,7 +36,7 @@ class GKVariable(GK_Operators):
     
     def __init__(self, name='', value=None, lb=None, ub=None, integer=False):
         if name == '':
-            name = 'v' + GKVariable.counter
+            name = 'v' + str(GKVariable.counter)
             GKVariable.counter += 1
         if integer == True:
             name = 'int_'+name

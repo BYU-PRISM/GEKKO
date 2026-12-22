@@ -58,7 +58,7 @@ behave the same.
 ## Solving
 
 * The `apm` executable is not part of the crate. It is looked for in this order: the path given with
-  `m.set_apm_exe(..)`, the environment variable `GEKKO_APM_EXE` (a Rust build of `apm`), `APM_EXE`, the folder
+  `m.set_apm_exe(..)`, the environment variable `GEKKO_APM_EXE` (a Rust version of `apm`), `APM_EXE`, the folder
   `gekko/bin` of a checkout of the GEKKO repository, the `bin` folder of an installed Python GEKKO, `PATH`.
 * The time limit (`m.options.max_time`) stops the `apm` process and its children at every debug level and
   returns `GekkoError::Timeout`.
@@ -68,7 +68,8 @@ behave the same.
   never leaves an earlier solution in the model.
 * `m.write_files()` writes the input files without solving and `m.run(..)` solves what is in the folder;
   `m.solve(..)` is the two together.
-* CPOPT (`Solver::Cpopt`, solver 4) needs a local model and an `apm` executable that contains it.
+* CPOPT (`Solver::Cpopt`, solver 4) needs a local model. It uses the Rust version of the executable
+  (`apm_rust*`), as Python does.
 
 ## Remote solves
 

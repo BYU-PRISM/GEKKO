@@ -1,6 +1,7 @@
 """Remote transport regressions; run with python -m unittest gekko.apm_test."""
 import io
 import unittest
+from itertools import count
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs
@@ -21,6 +22,29 @@ class RemoteTransportTests(unittest.TestCase):
             model = GEKKO(remote=True, server='http://localhost:8080')
         self.addCleanup(model.cleanup)
         self.assertEqual(model._server, 'http://localhost:8080')
+
+    def test_remote_names_are_unique_across_python_processes(self):
+        # Each fresh interpreter starts its counter at zero. These clients
+        # must not share an application behind the same NAT or proxy address.
+        models = []
+        for _ in range(2):
+            with patch.object(GEKKO, '_ids', count(0)), patch('gekko.gekko.cmd'):
+                model = GEKKO(remote=True)
+            self.addCleanup(model.cleanup)
+            models.append(model)
+        self.assertNotEqual(models[0]._model_name, models[1]._model_name)
+
+    def test_local_default_names_are_unchanged(self):
+        with patch.object(GEKKO, '_ids', count(0)):
+            model = GEKKO(remote=False)
+        self.addCleanup(model.cleanup)
+        self.assertEqual(model._model_name, 'gk_model0')
+
+    def test_explicit_remote_name_is_preserved(self):
+        with patch('gekko.gekko.cmd'):
+            model = GEKKO(remote=True, name='My Model')
+        self.addCleanup(model.cleanup)
+        self.assertEqual(model._model_name, 'mymodel')
 
     def assert_request(self, request, path):
         self.assertEqual(request.full_url, 'https://byu.apmonitor.com' + path)

@@ -82,7 +82,20 @@ Solver integration:
 * remote APMonitor execution with `m.remote = true`
 * automatic `.apm`, `.dbs`, `.info`, and `.csv` generation
 * support for dynamic horizons through `m.time`
-* solver option files via `m.solver_options`
+* solver option files via `m.solver_options` (`apopt.opt`, `ipopt.opt`,
+  `cpopt.opt`)
+* four solvers selected by name or number with `m.solver`:
+  `'APOPT'` (1), `'BPOPT'` (2), `'IPOPT'` (3) and `'CPOPT'` (4); `'ALL'` (0)
+  tries each available solver
+
+APOPT and CPOPT enforce integer variables. The functions that add binary
+variables (`abs3`, `if3`, `max3`, `min3`, `sign3`, `sos1`) select APOPT
+unless APOPT or CPOPT is already selected. CPOPT is the Rust solver of the
+Rust version of the APMonitor executable: it needs `m.remote = false` and
+the `APM_EXE` environment variable set to that executable, which is
+`apm_rust.exe` (Windows), `apm_rust` (Linux) or `apm_rust_mac` (MacOS) in
+the `gekko/bin` folder of the repository or of the installed Python package. Solvers 5 to 8, `MINOS` and `SNOPT` are retired and `m.solve()`
+reports an error for them. `test_solver_selection.m` checks this behavior.
 
 ## Installation
 

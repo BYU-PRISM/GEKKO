@@ -134,9 +134,11 @@ class GKGlobalOptions():
 
 
     def __str__(self):
-        for attr, value in self.__dict__.iteritems():
-            print(str(attr) + ' ' + str(value))
-        return "This is the string function"
+        ''' Returns every global option as NAME = value, one per line,
+            in alphabetical order.'''
+        names = sorted(self._input_option_list + self._inout_option_list
+                       + self._output_option_list)
+        return '\n'.join([name + ' = ' + str(self.__dict__[name]) for name in names])
 
     def __setattr__(self, name, value):
         if self._initialized:

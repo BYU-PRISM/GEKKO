@@ -358,7 +358,7 @@ classdef Gekko < handle
             obj.Equation((1-intb)*x <= 0);
             obj.Equation(intb*(-x) <= 0);
             obj.Equation(y == (1-intb)*(-x) + intb*x);
-            obj.solver = 'APOPT';
+            obj.useIntegerSolver();
         end
 
         function y = if2(obj, condition, x1, x2)
@@ -374,7 +374,7 @@ classdef Gekko < handle
             obj.Equation((1-intb)*condition <= 0);
             obj.Equation(intb*condition >= 0);
             obj.Equation(y == (1-intb)*x1 + intb*x2);
-            obj.solver = 'APOPT';
+            obj.useIntegerSolver();
         end
 
         function y = integral(obj, x)
@@ -399,7 +399,7 @@ classdef Gekko < handle
             obj.Equation((1-intb)*(x2-x1) <= 0);
             obj.Equation(intb*(x1-x2) <= 0);
             obj.Equation(y == (1-intb)*x1 + intb*x2);
-            obj.solver = 'APOPT';
+            obj.useIntegerSolver();
         end
 
         function y = min2(obj, x1, x2)
@@ -419,7 +419,7 @@ classdef Gekko < handle
             obj.Equation((1-intb)*(x1-x2) <= 0);
             obj.Equation(intb*(x2-x1) <= 0);
             obj.Equation(y == (1-intb)*x1 + intb*x2);
-            obj.solver = 'APOPT';
+            obj.useIntegerSolver();
         end
 
         function periodic(obj, v)
@@ -1132,7 +1132,7 @@ classdef Gekko < handle
             obj.Equation((1-intb)*x <= 0);
             obj.Equation(intb*(-x) <= 0);
             obj.Equation(y + 1 == intb*2);
-            obj.solver = 'APOPT';
+            obj.useIntegerSolver();
         end
 
         function y = sos1(obj, values)
@@ -1154,7 +1154,7 @@ classdef Gekko < handle
                 expr = expr + GekkoExpression.fromAny(items{k}) * switches{k};
             end
             obj.Equation(y == expr);
-            obj.solver = 'APOPT';
+            obj.useIntegerSolver();
         end
 
         function y = sum(obj, x)
@@ -1201,6 +1201,14 @@ classdef Gekko < handle
                 elseif ischar(arg) || isstring(arg)
                     dispFlag = dispFlag || strcmpi(char(arg), 'disp');
                 end
+            end
+
+            % stop before any file is written or sent if the solver is not
+            % one of the four that APMonitor provides
+            solverCode = obj.normalizeSolverValue(obj.solver);
+            if isequal(solverCode, 4) && obj.remote
+                error(['Rust CPOPT requires m.remote = false with a ' ...
+                       'compatible Rust APMonitor executable.']);
             end
 
             tempDir = tempname;
@@ -1262,6 +1270,13 @@ classdef Gekko < handle
                 cwd = pwd;
                 cleanupObj = onCleanup(@() cd(cwd)); %#ok<NASGU>
                 cd(tempDir);
+                if isequal(solverCode, 4)
+                    % a Rust apm build writes the files read back here only
+                    % when APM_GEKKO_STORE is set
+                    priorStore = getenv('APM_GEKKO_STORE');
+                    setenv('APM_GEKKO_STORE', '1');
+                    restoreStore = onCleanup(@() setenv('APM_GEKKO_STORE', priorStore)); %#ok<NASGU>
+                end
                 [status, cmdout] = system(sprintf('"%s" %s', apmExe, modelName));
                 obj.lastSolveResponse = cmdout;
 
@@ -2380,6 +2395,8 @@ classdef Gekko < handle
                 fileName = 'apopt.opt';
             elseif isequal(solverCode, 3)
                 fileName = 'ipopt.opt';
+            elseif isequal(solverCode, 4)
+                fileName = 'cpopt.opt';
             else
                 fileName = 'solver.opt';
             end
@@ -2394,20 +2411,55 @@ classdef Gekko < handle
         end
 
         function value = normalizeSolverValue(obj, value) %#ok<MANU>
-            if isnumeric(value)
+            % Solver number for APMonitor:
+            %   0 = all, 1 = APOPT, 2 = BPOPT, 3 = IPOPT, 4 = CPOPT
+            retired = 'Retired solver. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4.';
+            choices = 'Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4 (0 tries all available solvers).';
+
+            if isnumeric(value) || islogical(value)
+                if ~isscalar(value)
+                    error('Solver must be one name or one number. %s', choices);
+                end
+                value = double(value);
+                if any(value == [5 6 7 8])
+                    error(retired);
+                end
+                if ~any(value == [0 1 2 3 4])
+                    error('Solver %g not found. %s', value, choices);
+                end
                 return;
             end
 
-            solverName = upper(char(value));
+            solverName = upper(strtrim(char(value)));
             switch solverName
+                case 'ALL'
+                    value = 0;
                 case 'APOPT'
                     value = 1;
                 case 'BPOPT'
                     value = 2;
                 case 'IPOPT'
                     value = 3;
+                case 'CPOPT'
+                    value = 4;
+                case {'MINOS', 'SNOPT'}
+                    error(retired);
                 otherwise
-                    value = solverName;
+                    error('Solver %s not found. %s', solverName, choices);
+            end
+        end
+
+        function useIntegerSolver(obj)
+            % Objects that add binary variables need a solver that enforces
+            % them. Keep APOPT or CPOPT when one is selected; otherwise
+            % select APOPT.
+            try
+                solverCode = obj.normalizeSolverValue(obj.solver);
+            catch
+                solverCode = -1;
+            end
+            if ~(isequal(solverCode, 1) || isequal(solverCode, 4))
+                obj.solver = 'APOPT';
             end
         end
     end

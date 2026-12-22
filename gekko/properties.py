@@ -43,9 +43,11 @@ Param_inout_options = ['VALUE']
 Param_output_options = []
 
 
-FV_input_options = Param_input_options+['CRITICAL', 'DMAX', 'DMAXHI', 
-                                        'DMAXLO', 'FSTATUS', 'LOWER','MEAS', 
-                                        'PSTATUS','STATUS', 'UPPER', 'VDVL', 
+# LOWER and UPPER come from Param_input_options; listing them again here
+# wrote both twice to measurements.dbs for every FV and MV
+FV_input_options = Param_input_options+['CRITICAL', 'DMAX', 'DMAXHI',
+                                        'DMAXLO', 'FSTATUS', 'MEAS',
+                                        'PSTATUS','STATUS', 'VDVL',
                                         'VLACTION', 'VLHI', 'VLLO']
 FV_inout_options = Param_inout_options+[]
 FV_output_options = Param_output_options+['LSTVAL', 'NEWVAL']

@@ -65,13 +65,30 @@ pub struct ApmExe {
     /// Path of the executable.
     pub path: PathBuf,
     /// True for the Rust build of APMonitor: named by `GEKKO_APM_EXE`, or
-    /// with a file `<executable>.rust` next to it. It is given the
+    /// with a file `<executable>.rust` next to it, or one of the `apm_rust*`
+    /// files that GEKKO distributes for CPOPT. It is given the
     /// `APM_*` and `CPOPT_*` environment variables.
     pub rust: bool,
 }
 
-/// File name of the executable for this platform.
-fn platform_exe(wsl_exe: i64) -> Result<&'static str> {
+/// File name of the executable for this platform. GEKKO distributes two:
+/// `apm*` runs APOPT, BPOPT and IPOPT, and `apm_rust*` runs CPOPT.
+fn platform_exe(solver: Solver, wsl_exe: i64) -> Result<&'static str> {
+    if solver == Solver::Cpopt {
+        // WSL runs the Linux build, which receives the environment variables
+        let wsl_exe = if is_wsl() { 0 } else { wsl_exe };
+        return Ok(match native_exe(wsl_exe)? {
+            "apm.exe" => "apm_rust.exe",
+            "apm_mac" => "apm_rust_mac",
+            "apm_aarch64" => "apm_rust_aarch64",
+            "apm_arm" => "apm_rust_arm",
+            _ => "apm_rust",
+        });
+    }
+    native_exe(wsl_exe)
+}
+
+fn native_exe(wsl_exe: i64) -> Result<&'static str> {
     if cfg!(windows) {
         Ok("apm.exe")
     } else if cfg!(target_os = "macos") {
@@ -134,13 +151,17 @@ fn on_path(file: &str) -> Option<PathBuf> {
 }
 
 fn is_rust_apm(path: &Path) -> bool {
+    if path.file_name().and_then(|name| name.to_str()).is_some_and(|name| name.starts_with("apm_rust")) {
+        return true;
+    }
     let mut marker = path.as_os_str().to_os_string();
     marker.push(".rust");
     Path::new(&marker).is_file()
 }
 
 impl Gekko {
-    /// Find the `apm` executable for a local solve. Searched in order:
+    /// Find the `apm` executable for a local solve: `apm_rust*` when the solver
+    /// is CPOPT and `apm*` for the other solvers. Searched in order:
     ///
     /// 1. the path given to `set_apm_exe`
     /// 2. the environment variable `GEKKO_APM_EXE`
@@ -171,7 +192,7 @@ impl Gekko {
             }
             searched.push(path);
         }
-        let file = platform_exe(self.options.wsl_exe)?;
+        let file = platform_exe(self.options.solver, self.options.wsl_exe)?;
         let in_repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("gekko").join("bin").join(file);
         if in_repository.is_file() {
             let rust = is_rust_apm(&in_repository);
@@ -186,7 +207,9 @@ impl Gekko {
             }
             searched.push(path);
         }
-        for name in [file, "apm"] {
+        // CPOPT is only in the Rust version of the executable
+        let fallback = if self.options.solver == Solver::Cpopt { file } else { "apm" };
+        for name in [file, fallback] {
             if let Some(path) = on_path(name) {
                 let rust = is_rust_apm(&path);
                 return Ok(ApmExe { path, rust });

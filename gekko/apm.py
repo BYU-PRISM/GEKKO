@@ -33,8 +33,7 @@ if ver==2:  # Python 2
         try:
             # Web-server URL address
             url_base = string.strip(server) + '/online/apm_line.php'
-            app = app.lower()
-            app.replace(" ", "")
+            app = app.lower().replace(" ", "")
             params = urllib.urlencode({'p': app, 'a': aline})
             f = _request(url_base, params)
             # initialize apm_error recording
@@ -86,8 +85,7 @@ if ver==2:  # Python 2
         ip = get_ip(server)
         
         # Web-server URL address
-        app = app.lower()
-        app.replace(" ","")
+        app = app.lower().replace(" ", "")
         url = string.strip(server) + '/online/' + ip + '_' + app + '/' + filename
         f = _request(url)
         # Send request to web-server
@@ -109,8 +107,7 @@ else:       # Python 3+
         try:
             # Web-server URL address
             url_base = server.strip() + '/online/apm_line.php'
-            app = app.lower()
-            app.replace(" ","")
+            app = app.lower().replace(" ", "")
             params = urllib.parse.urlencode({'p':app,'a':aline})
             en_params = params.encode()
             f = _request(url_base, en_params)
@@ -165,8 +162,7 @@ else:       # Python 3+
         ip = get_ip(server)
         
         # Web-server URL address
-        app = app.lower()
-        app.replace(" ","")
+        app = app.lower().replace(" ", "")
         url = server.strip() + '/online/' + ip + '_' + app + '/' + filename
         f = _request(url)
         # Send request to web-server

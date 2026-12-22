@@ -9,7 +9,7 @@ long_description = """GEKKO
 
 GEKKO is a python package for machine learning and optimization, specializing in
 dynamic optimization of differential algebraic equations (DAE) systems. It is coupled 
-with large-scale solvers APOPT and IPOPT for linear, quadratic, nonlinear, and mixed integer 
+with large-scale solvers APOPT, BPOPT, IPOPT, and CPOPT for linear, quadratic, nonlinear, and mixed integer 
 programming. Capabilities include machine learning, discrete or continuous state space
 models, simulation, estimation, and control.
 
@@ -35,7 +35,8 @@ Gekko compiles the model into byte-code and provides sparse derivatives to the s
 automatic differentiation. Gekko includes data cleansing functions and standard tag actions for industrially 
 hardened control and optimization on Windows, Linux, MacOS, ARM processors, or any other platform that 
 runs Python. Options are available for local, edge, and cloud solutions to manage memory or compute 
-resources.
+resources. An optional Rust engine by Abe Martin solves nonlinear programming (NLP) models inside the 
+Python process, without the APMonitor executable, for embedded systems.
 
 - [Gekko Homepage](https://apmonitor.com/gekko)
 - [Gekko Documentation](https://gekko.readthedocs.io/en/latest/)
@@ -54,13 +55,17 @@ def package_files(directory):
 
 #gather all files for GUI support
 gui_files = package_files('gekko/static')
-#add APM executable file
-extra_files = gui_files + ['bin/apm.exe','bin/apm','bin/apm_aarch64','bin/apm_arm','bin/apm_mac']
+#add APM executable files (apm_rust* is the Rust version, used for CPOPT)
+extra_files = gui_files + ['bin/apm.exe','bin/apm','bin/apm_aarch64','bin/apm_arm','bin/apm_mac',
+                           'bin/apm_rust.exe','bin/apm_rust','bin/apm_rust_aarch64','bin/apm_rust_arm',
+                           'bin/apm_rust_mac','bin/THIRD-PARTY-NOTICES.md']
+#add compiled Rust engine by Abe Martin (SOLVER_EXTENSION = "RUST")
+engine_files = ['bin/*.pyd','bin/*.so','LICENSE-MIT','LICENSE-APACHE','THIRD-PARTY-NOTICES.md']
 
 # versions: a (alpha), b (beta), rc (release candidate)
 # update version here, __init__.py, and create a GitHub release
 setup(name='gekko',
-    version='1.3.3',
+    version='1.4.0',
     description='Machine learning and optimization for dynamic systems',
     long_description=long_description,
     long_description_content_type = 'text/markdown',
@@ -93,7 +98,7 @@ setup(name='gekko',
         'numpy>=1.8'#,
         #'ujson',
     ],
-    package_data={'gekko': extra_files},
+    package_data={'gekko': extra_files, 'gekko.gk_rust': engine_files},
     python_requires='>=2.6',
     zip_safe=False)
 

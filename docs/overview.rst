@@ -26,7 +26,7 @@ The APMonitor executable on the back-end compiles a model to byte-code and perfo
 
 Modes 1-3 are steady state modes with all derivatives set equal to zero.  Modes 4-6 are dynamic modes where the differential equations define how the variables change with time.  Modes 7-9 are the same as 4-6 except the solution is performed with a sequential versus a simultaneous approach. Each mode for simulation, estimation, and optimization has a steady state and dynamic option.
 
-APMonitor provides the following to a Nonlinear Programming Solver (APOPT, BPOPT, IPOPT, MINOS, SNOPT) in sparse form:
+APMonitor provides the following to a Nonlinear Programming Solver (APOPT, BPOPT, IPOPT, CPOPT) in sparse form:
 
     * Variables with default values and constraints
     * Objective function

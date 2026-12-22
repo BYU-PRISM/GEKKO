@@ -233,3 +233,34 @@ fn a_regression_with_data_solves_like_python() {
         common::like(&m[t.y].value, &cycle_expected("regression", step, "y"), &format!("cycle {step} y"));
     }
 }
+
+/// CPOPT runs in the Rust version of the executable (`apm_rust*`), which is
+/// chosen when CPOPT is the solver.
+#[test]
+fn cpopt_solves_continuous_and_integer_models() {
+    let mut t = models::hs71();
+    t.m.remove_files_on_drop(true);
+    t.m.options.solver = Solver::Cpopt;
+    match t.m.find_apm() {
+        Ok(exe) if exe.rust => {}
+        _ => {
+            eprintln!("skipped: no Rust version of the apm executable");
+            return;
+        }
+    }
+    t.m.solve(Disp::Off).unwrap();
+    assert_eq!(t.m.model_class(), Some("NLP"));
+    assert!((t.m.options.objfcnval - 17.0140171).abs() < 1e-5);
+
+    let mut m = Gekko::new();
+    m.remove_files_on_drop(true);
+    m.options.solver = Solver::Cpopt;
+    let x = m.var(Init::value(1).lb(0).ub(4).integer());
+    let y = m.var(Init::value(1).lb(0).ub(4));
+    m.equation((x * y).ge(3));
+    m.minimize((x - 1.6) * (x - 1.6) + y);
+    m.solve(Disp::Off).unwrap();
+    assert_eq!(m.model_class(), Some("MINLP"));
+    assert!((m[x].value[0] - 2.0).abs() < 1e-6, "{:?}", m[x].value);
+    assert!((m[y].value[0] - 1.5).abs() < 1e-5, "{:?}", m[y].value);
+}

@@ -67,7 +67,7 @@ class GK_Operators:
     def __rsub__(self,other): # -
         return GK_Operators('(' + str(other) + '-' + str(self) + ')')
     def __rpow__(self,other): # **
-        return GK_Operators('(' + str(other) + '^' + str(self) + ')')
+        return GK_Operators('((' + str(other) + ')^(' + str(self) + '))')
     def __rdiv__(self,other): # /
         return GK_Operators('(' + str(other) + '/' + str(self) + ')')
     def __rtruediv__(self,other): # /
@@ -98,9 +98,9 @@ class GK_Operators:
     These work in principle but python ranks ^ quite low in the order of operations
     so it gets all funky
     def __xor__(self,other): # ^
-        return GK_Operators('(' + str(self) + '^' + str(other) + ')')
+        return GK_Operators('((' + str(self) + ')^(' + str(other) + '))')
     def __rxor__(self,other): # ^
-        return GK_Operators('(' + str(other) + '^' + str(self) + ')')
+        return GK_Operators('((' + str(other) + ')^(' + str(self) + '))')
     """
 
 class GK_Intermediate(GK_Operators):
@@ -164,8 +164,12 @@ class GK_Value(list):
         else:
             pass
     
-    def __array__(self):
-        return np.array(self.value)
+    def __array__(self, dtype=None, copy=None):
+        # NumPy passes dtype as np.array(x, dtype=float) and, from NumPy 2,
+        # copy. A new array is returned every time.
+        if dtype is None:
+            return np.array(self.value)
+        return np.array(self.value, dtype=dtype)
 
     def __iter__(self):
         try:

@@ -34,6 +34,25 @@ Model Functions
 	include the original HTTP or TLS error; certificate verification should
 	remain enabled.
 
+	Unnamed remote models receive a UUID suffix so separate Python processes
+	behind the same public or proxy IP do not clear each other's files.
+	Explicit names are preserved; use distinct names for concurrent remote
+	models. Local default names remain ``gk_model0``, ``gk_model1``, etc.
+
+	An ``Insufficient Model`` error for a model that has variables and
+	equations can mean that the server's model file was cleared by another
+	client or that requests reached different application directories.
+	APMonitor selects these directories using ``REMOTE_ADDR`` and the model
+	name. Behind Cloudflare, configure the origin web server to restore the
+	original client IP consistently for both ``/online/apm_line.php`` and
+	``/ip.php``. For Apache, use ``mod_remoteip`` with
+	``RemoteIPHeader CF-Connecting-IP`` and trust only Cloudflare's published
+	proxy ranges. See `Cloudflare's client IP configuration guide
+	<https://developers.cloudflare.com/support/troubleshooting/restoring-visitor-ips/restoring-original-visitor-ips/>`_.
+	This addresses changing proxy IPs; unique names address concurrent clients
+	that share an IP. Do not cache ``/ip.php`` or mutable files under
+	``/online/``.
+
 .. py:classmethod::    c =  m.Const(value, [name])
 
     A constant value in the optimization problem. This is a static value and is not changed by the optimizer. Constants are fixed values that represent model inputs, fixed constants, or any other value that does not change. Constants are not modified by the solver as it searches for a solution. As such, constants do not contribute to the number of degrees of freedom (DOF)::
@@ -299,6 +318,8 @@ Model Functions
         m = GEKKO()
         m.solver_options = ['max_iter 100','max_cpu_time 100']
 
+    A dictionary of option names and values is also accepted. Solver options are available for APOPT (``SOLVER=1``), IPOPT (``SOLVER=3``) and CPOPT (``SOLVER=4``). The option names are those of the selected solver.
+
 .. _valid_eq_funcs:
 
 Equation Functions
@@ -356,7 +377,7 @@ Special function besides algebraic operators are available through GEKKO functio
 
 Logical Functions
 ------------------
-Traditional logical expressions such as if statements cannot be used in gradient based optimization because they create discontinuities in the problem derivatives.  The logical expressions built into Gekko provide a workaround by either using MPCC formulations (Type 2), or by introducing integer variables (Type 3).  Additionally, all Type 3 functions require a mixed integer solver such as APOPT (SOLVER=1) to solve, and **Gekko changes the solver to APOPT automatically if these functions are found in a model.** See additional information on `logical conditions in optimization <https://apmonitor.com/me575/index.php/Main/LogicalConditions>`_ and `if statements in Gekko <https://apmonitor.com/wiki/index.php/Main/ConditionalStatements>`_ for additional examples and explanations of the methods.
+Traditional logical expressions such as if statements cannot be used in gradient based optimization because they create discontinuities in the problem derivatives.  The logical expressions built into Gekko provide a workaround by either using MPCC formulations (Type 2), or by introducing integer variables (Type 3).  Additionally, all Type 3 functions require a mixed integer solver, APOPT (SOLVER=1) or CPOPT (SOLVER=4), to solve. **Gekko changes the solver to APOPT automatically when one of these functions is added to a model, unless APOPT or CPOPT is already selected.** To use CPOPT, set ``m.options.SOLVER = 4`` before the function is added or at any time before ``m.solve()``. See additional information on `logical conditions in optimization <https://apmonitor.com/me575/index.php/Main/LogicalConditions>`_ and `if statements in Gekko <https://apmonitor.com/wiki/index.php/Main/ConditionalStatements>`_ for additional examples and explanations of the methods.
 
 .. py:classmethod:: y = abs2(x)
 
@@ -379,7 +400,7 @@ Traditional logical expressions such as if statements cannot be used in gradient
     Generates the absolute value with a binary switch. 
     	The traditional method for absolute value (abs) has a point that is not continuously differentiable
         at an argument value of zero and can cause a gradient-based optimizer to fail to converge. The
-        abs3 introduces a new binary variable and equation that requires a mixed integer solver, such as APOPT::
+        abs3 introduces a new binary variable and equation that requires a mixed integer solver, such as APOPT or CPOPT::
 	
         	Usage: y = m.abs3(x)
 		
@@ -522,7 +543,7 @@ Traditional logical expressions such as if statements cannot be used in gradient
         The traditional method for max value (max) is not continuously
         differentiable and can cause a gradient-based optimizer to fail
         to converge. The max3 function creates a new binary variable that
-        must be solved with a mixed integer solver, such as APOPT::
+        must be solved with a mixed integer solver, such as APOPT or CPOPT::
         	
 		Usage: y = m.max3(x1,x2)
         

@@ -80,7 +80,7 @@ class Gekko_GPR():
         as well. It multiplies the kernel functions by the weights."""
         
         #fix xi, allow it to work even if its a scalar
-        xi = np.array(xi, ndmin=1, copy=False)
+        xi = np.array(xi, ndmin=1)
         
         #create covariance diagonal
         kl = []
@@ -570,7 +570,7 @@ class Gekko_SVR():
     def predict(self,xi,return_std=False):
         
         #fix xi, allow it to work even if its a scalar
-        xi = np.array(xi, ndmin=1, copy=False)
+        xi = np.array(xi, ndmin=1)
         
         decision = self.m.Intermediate(self.α[0] * self.k(xi,self.SV[0]))
         for i in range(1,len(self.SV)):
@@ -763,6 +763,9 @@ class Gekko_Scaled_Model():
         
     def predict(self,X,return_std=False):
         X = np.array([X]).flatten()
+        m = self.gmodel.m #Gekko model of the wrapped model
+        Xs = X #inputs as given when there is no input scaler
+        std = None
         #scale X
         if self.s1 is not None:
             if type(self.s1) == StandardScaler:
@@ -800,18 +803,21 @@ class Gekko_Scaled_Model():
                 scale = np.array(self.s2.scale_).flatten()
 
                 pred = [m.Intermediate(pred[k]*scale[k] + mean[k]) for k in range(len(pred))]
-                std = [m.Intermediate(std[k]*scale[k]) for k in range(len(std))]
+                if return_std:
+                    std = [m.Intermediate(std[k]*scale[k]) for k in range(len(std))]
 
             elif type(self.s2) == MinMaxScaler:
                 dmax = self.s2.data_max_
                 dmin = self.s2.data_min_
                 drange = dmax-dmin
                 pred = [m.Intermediate((pred[k] * drange[k]) + dmin[k]) for k in range(len(pred))]
-                std = [m.Intermediate(std[k]*drange[k]) for k in range(len(std))]
+                if return_std:
+                    std = [m.Intermediate(std[k]*drange[k]) for k in range(len(std))]
                 
         if len(pred) == 1:
             pred = pred[0]
-            std = std[0]
+            if return_std:
+                std = std[0]
         
         if return_std:
             return pred,std
@@ -830,7 +836,7 @@ class Gekko_LinearRegression:
     def predict(self,xi,return_std=False):     
         
         #fix xi, allow it to work even if its a scalar
-        xi = np.array(xi, ndmin=1, copy=False)
+        xi = np.array(xi, ndmin=1)
         pred = np.dot(xi,self.coef)
 
         if return_std:
@@ -934,7 +940,7 @@ class Gekko_RandomForest():
             pred_ = gm.predict(input,False)
             pred += pred_ / n
 
-        return m.Intermediate(pred)
+        return self.m.Intermediate(pred)
     
 #Same code as above, but packaged into a class and gekko compatible language.
 class Gekko_GradientBooster():
@@ -955,7 +961,7 @@ class Gekko_GradientBooster():
             pred_ = gm.predict(input,False)
             pred += self.v*pred_
 
-        return m.Intermediate(pred)
+        return self.m.Intermediate(pred)
     
 
 class Gekko_LinearTree():
@@ -978,9 +984,9 @@ class Gekko_LinearTree():
     def comp(self,val,bool):
         eps = self.eps
         if self.ifo == 3: #maybe add sigmoid function as an option in the future?
-            ifo = m.if3
+            ifo = self.m.if3
         else:
-            ifo = m.if2
+            ifo = self.m.if2
         if bool[2]:
             return ifo(bool[1]-val[bool[0]]+eps,1,0)
         else:
@@ -1008,12 +1014,12 @@ class Gekko_LinearTree():
                     cond = tc
                 else:
                     cond *= tc
-            conds.append(m.Intermediate(cond))
+            conds.append(self.m.Intermediate(cond))
             pred += cond * (np.dot(self.summary[i]['models'].coef_,input) + self.summary[i]['models'].intercept_)
         if return_conds:
-            return m.Intermediate(pred),conds
+            return self.m.Intermediate(pred),conds
         else:
-            return m.Intermediate(pred)
+            return self.m.Intermediate(pred)
 
 
 

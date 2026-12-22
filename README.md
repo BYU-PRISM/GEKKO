@@ -18,7 +18,29 @@ The [most recent version is listed on PyPi](https://pypi.org/project/gekko/). Yo
 pip install --upgrade gekko
 ```
 
-GEKKO runs in remote mode (solved on high performance server) or on a local CPU when option ```remote=False``` such as ```m=GEKKO(remote=False)```. The pip package includes the Windows executable (apm.exe), a Linux executable (apm), a MacOS executable (apm_mac), and a Linux ARM processor executable such as for a Raspberry Pi (apm_arm). With Linux under WSL on x86 platform, the Windows executable is used. Gekko can be used with remote server access (default option) for all operating systems.
+GEKKO runs in remote mode (solved on high performance server) or on a local CPU when option ```remote=False``` such as ```m=GEKKO(remote=False)```. The pip package includes the Windows executable (apm.exe), a Linux executable (apm), a MacOS executable (apm_mac), and Linux ARM processor executables such as for a Raspberry Pi (apm_arm and apm_aarch64). It also includes the Rust version of these executables (apm_rust), which Gekko runs for the CPOPT solver. With Linux under WSL on x86 platform, the Windows executable is used. Gekko can be used with remote server access (default option) for all operating systems.
+
+### Solvers
+
+| `m.options.SOLVER` | Solver | Problem types |
+|---|---|---|
+| 1 | APOPT | LP, QP, NLP, MILP, MINLP |
+| 2 | BPOPT | LP, QP, NLP |
+| 3 | IPOPT (default) | LP, QP, NLP |
+| 4 | CPOPT (beta, `remote=False` only) | LP, QP, NLP, MILP, MIQP, MINLP |
+
+### Rust engine for embedded systems
+
+An optional engine solves the model inside the Python process, without the APMonitor executable or model files:
+
+```python
+m = GEKKO(remote=False)
+# ... model ...
+m.options.SOLVER_EXTENSION = "RUST"
+m.solve()
+```
+
+The engine is [GEKKO-RS](https://github.com/abe-mart/gekko-rust), created by [Abe Martin](https://github.com/abe-mart), one of the original authors of GEKKO. **Limitation: the first release is a nonlinear programming (NLP) solver.** For models with integer variables use APOPT (`SOLVER=1`) or CPOPT (`SOLVER=4`) without the extension. The APMonitor executables remain the default. See the [documentation](https://gekko.readthedocs.io/en/latest/solver_extension.html) for the platforms and limitations.
 
 ## What does GEKKO do?
 
@@ -40,7 +62,7 @@ The APMonitor executable on the back-end compiles a model to byte-code and perfo
 
 Modes 1-3 are steady state modes with all derivatives set equal to zero. Modes 4-6 are dynamic modes where the differential equations define how the variables change with time. Modes 7-9 are the same as 4-6 except the solution is performed with a sequential versus a simultaneous approach. Each mode for simulation, estimation, and optimization has a steady state and dynamic option.
 
-APMonitor provides the following to a Nonlinear Programming Solver (APOPT, BPOPT, IPOPT, MINOS, SNOPT) in sparse form:
+APMonitor provides the following to a Nonlinear Programming Solver (APOPT, BPOPT, IPOPT, CPOPT) in sparse form:
 
 * Variables with default values and constraints
 * Objective function
@@ -57,6 +79,12 @@ APMonitor provides the following to a Nonlinear Programming Solver (APOPT, BPOPT
 Once the solution is complete, APMonitor writes the results in results.csv that is loaded back into the python variables by GEKKO
 
 When the system of equations does not converge, APMonitor produces a convergence report in ‘infeasibilities.txt’. There are other levels of debugging that help expose the steps that APMonitor is taking to analyze or solve the problem. Setting APM.diaglevel to higher levels (0-10) gives more output to the user. Setting APM.coldstart to 2 decomposes the problem into irreducible sets of variables and equations to identify infeasible equations or properly initialize a model.
+
+## Related Implementations
+
+* [gekko-matlab](gekko-matlab): a MATLAB interface that writes APMonitor models and runs the same `apm` executable as the Python package, without Python.
+* [gekko-rust](gekko-rust): a Rust crate with the modeling features of the Python package. It writes APMonitor models and runs the same `apm` executable, without Python.
+* [abe-mart/gekko-rust](https://github.com/abe-mart/gekko-rust): GEKKO-RS by Abe Martin, the Gekko Python front-end with a Rust backend implementation. The compiled engine is included in the Python package as `gekko.gk_rust`.
 
 ## Open-Source Modeling
 

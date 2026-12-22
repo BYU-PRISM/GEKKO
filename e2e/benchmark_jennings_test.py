@@ -28,8 +28,9 @@ def jennings():
     #z.STATUS = 0
     #m.Connection(z,x2,pos2='end')
     #m.Connection(z,x3,pos2='end')
-    m.fix(x2,nt-1,0)
-    m.fix(x3,nt-1,0)
+    # fix(var, val, pos): both end at zero
+    m.fix(x2,val=0,pos=nt-1)
+    m.fix(x3,val=0,pos=nt-1)
 
     m.Obj(scale)
 

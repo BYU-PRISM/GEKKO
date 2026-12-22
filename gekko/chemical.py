@@ -462,7 +462,7 @@ class Flowsheet():
         cn = connection name
         fixed = Gekko parameter (True) or variable (False) if None
         '''
-        if x==None:
+        if x is None:
             if fixed:
                 x = self.m.Param(val)
             else:

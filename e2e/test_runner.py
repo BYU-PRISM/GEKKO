@@ -17,11 +17,15 @@ def test(name, testFunc):
         print('Unhandled error!')
         print(e)
 
-def like(v1,v2):
-    eps = 1e-5 #maximum allowable difference
-    v1 = np.array(v1)
-    v2 = np.array(v2)
-    if np.any(np.abs(v1-v2)>eps):
+def like(v1,v2,eps=1e-5,rtol=1e-6):
+    """True when every value of v1 is within eps + rtol*|v2| of v2.
+
+    eps: largest difference allowed for values near zero.
+    rtol: additional difference allowed in proportion to the expected value,
+    so that large values are compared to the digits that were recorded.
+    """
+    v1 = np.array(v1,dtype=float)
+    v2 = np.array(v2,dtype=float)
+    if v1.shape != v2.shape:
         return False
-    else: 
-        return True
+    return not np.any(np.abs(v1-v2) > eps + rtol*np.abs(v2))

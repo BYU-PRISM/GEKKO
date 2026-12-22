@@ -8,6 +8,7 @@ Created on Thu Dec 14 11:32:21 2017
 from __future__ import division
 from gekko import GEKKO
 import numpy as np
+import os
 import test_runner
 
 def HIV():
@@ -58,7 +59,8 @@ def HIV():
     
     ##CV
     # load data file for comparison
-    data = np.genfromtxt('hiv_data.csv', delimiter=',')
+    # the data file is next to this script, whatever the working directory
+    data = np.genfromtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hiv_data.csv'), delimiter=',')
     # convert log-scaled data for plotting
     log_v = data[:,][:,1] # 2nd column of data
     v = np.power(10,log_v)
@@ -70,7 +72,9 @@ def HIV():
     m.solve(disp = False)
 
     results = [lg10_kr[i].value[-1] for i in range(5)]
-    assert(results == [5.0, -0.8378562, -6.798968, -0.3755447, 0.6999032])
+    # The fit is flat near the optimum: solver versions agree on the
+    # estimated parameters to about three digits.
+    assert(test_runner.like(results, [5.0, -0.8378562, -6.798968, -0.3755447, 0.6999032], eps=5e-3))
     #m.GUI()
 
 # # plot results

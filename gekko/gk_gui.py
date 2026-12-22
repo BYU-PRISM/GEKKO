@@ -105,15 +105,23 @@ class FlaskThread(threading.Thread):
         if isinstance(main_dict[param], (GK_MV, GK_FV)):
             data_hist = list(filter(lambda d: d['name'] == param + '_hist', self.gekko_data['vars']['parameters']))[0]
             data_hist['data'] = data_hist['data'] + [self.results[main_dict[param].name][0]]
-            timestep = self.results['time'][1] - self.results['time'][0]
+            timestep = self._timestep()
             data_hist['x'] = [data_hist['x'][0] - timestep] + data_hist['x']
                 
+    def _timestep(self):
+        """First time step of the results; 0 for a steady-state solution,
+        which has one time point."""
+        time = self.results['time']
+        if len(time) > 1:
+            return time[1] - time[0]
+        return 0
+
     def get_variable_fron_main(self, variable):
         """Special handling for GK_Variables"""
         main_dict = vars(main)
             
         ## Store historical data
-        timestep = self.results['time'][1] - self.results['time'][0]
+        timestep = self._timestep()
         
         if isinstance(main_dict[variable], (GK_CV, GK_SV)):
             if main_dict[variable].name + '.bcv' in self.results:

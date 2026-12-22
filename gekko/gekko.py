@@ -4,6 +4,7 @@ import subprocess
 import glob
 import re
 import tempfile # for temporary directory
+import uuid
 import numpy as np
 from shutil import rmtree
 from .apm import cmd, get_file # remote solve functions
@@ -49,6 +50,24 @@ class EquationObj(object):
     def __str__(self):
         return self.value
 
+def _kill_process_tree(app):
+    '''Stop a process and every process that it started.
+
+    On Windows the solver runs under a command shell. kill() stops only
+    the shell: the solver keeps running and keeps the output pipes open,
+    so the wait for its output never ends.'''
+    if sys.platform.startswith('win'):
+        try:
+            subprocess.call(['taskkill', '/F', '/T', '/PID', str(app.pid)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
+    try:
+        app.kill()
+    except Exception:
+        pass
+
+
 #%%Create class
 class GEKKO(object):
     """Create a model object. This is the basic object for solving optimization problems"""
@@ -73,6 +92,8 @@ class GEKKO(object):
         self._objects = []
         self._compounds = []
         self._raw = []
+        #number of unnamed constants and intermediates in this model
+        self._unnamed_count = 0
 
         #time discretization
         self.time = None
@@ -84,6 +105,11 @@ class GEKKO(object):
         #Default model name, numbered to allow multiple models
         if name == None:
             name = 'gk_model'+str(self._id)
+            # The server keys applications by client IP and model name. A
+            # process-local counter collides across notebooks behind NAT or
+            # a reverse proxy, where another client's clear can erase a model.
+            if self._remote:
+                name += '_' + uuid.uuid4().hex
         self._model_name = name.lower().replace(" ", "")
         #Path of model folder
         self._path = tempfile.mkdtemp(suffix=self._model_name)
@@ -93,6 +119,9 @@ class GEKKO(object):
         self._extra_files = []
         #list of strings for solver options
         self.solver_options = []
+        # Report the actual compiled model, including APMonitor-generated rows.
+        self.model_class = None
+        self.solver_engine = None
 
         #clear anything already on the server
         if self._remote:
@@ -110,6 +139,8 @@ class GEKKO(object):
                 name = None
         if isinstance(value, (list,np.ndarray)):
             raise ValueError("Constant value must be scalar.")
+        if name is None:
+            name = self._unnamed_name()
         const = GK_Operators(name,value)
         self._constants.append(const)
         return const
@@ -135,8 +166,6 @@ class GEKKO(object):
             name = re.sub(r'\W+', '_', name).lower()
         else:
             name = 'p' + str(len(self._parameters) + 1)
-        if integer == True:
-            name = 'int_'+name
 
         parameter = GK_FV(name=name, value=value, lb=lb, ub=ub, gk_model=self._model_name, model_path=self._path, integer=integer)
         self._parameters.append(parameter)
@@ -150,8 +179,6 @@ class GEKKO(object):
             name = re.sub(r'\W+', '_', name).lower()
         else:
             name = 'p' + str(len(self._parameters) + 1)
-        if integer == True:
-            name = 'int_'+name
 
         parameter = GK_MV(name=name, value=value, lb=lb, ub=ub, gk_model=self._model_name, model_path=self._path, integer=integer)
         self._parameters.append(parameter)
@@ -179,8 +206,6 @@ class GEKKO(object):
             name = re.sub(r'\W+', '_', name).lower()
         else:
             name = 'v' + str(len(self._variables) + 1)
-        if integer == True:
-            name = 'int_'+name
 
         variable = GK_SV(name=name, value=value, lb=lb, ub=ub, gk_model=self._model_name, model_path=self._path, integer=integer)
         self._variables.append(variable)
@@ -195,8 +220,6 @@ class GEKKO(object):
             name = re.sub(r'\W+', '_', name).lower()
         else:
             name = 'v' + str(len(self._variables) + 1)
-        if integer == True:
-            name = 'int_'+name
 
         variable = GK_CV(name=name, value=value, lb=lb, ub=ub, gk_model=self._model_name, model_path=self._path, integer=integer)
         self._variables.append(variable)
@@ -209,6 +232,8 @@ class GEKKO(object):
             name = re.sub(r'\W+', '_', name).lower()
             if name == '':
                 name = None
+        if name is None:
+            name = self._unnamed_name()
         inter = GK_Intermediate(name)
         self._intermediates.append(inter)
         self._inter_equations.append(str(equation))
@@ -244,6 +269,25 @@ class GEKKO(object):
 
     def Raw(self,raw):
         self._raw.append(str(raw))
+
+    def _unnamed_name(self):
+        '''Default name (i0, i1, ...) for a constant or intermediate without
+        a name. The count is kept per model so that the names of a model do
+        not depend on the models that were built before it.'''
+        name = 'i' + str(self._unnamed_count)
+        self._unnamed_count += 1
+        return name
+
+    def _use_integer_solver(self):
+        '''Select APOPT for an object that adds binary variables, unless the
+        selected solver already enforces integer variables (APOPT or CPOPT).'''
+        solver = self.options.SOLVER
+        if isinstance(solver, str):
+            enforces = solver.upper() in ('APOPT', 'CPOPT')
+        else:
+            enforces = solver in (1, 4)
+        if not enforces:
+            self.options.SOLVER = 1
 
     #%% Connections
     def Connection(self,var1, var2=None, pos1=None, pos2=None, node1='end', node2='end'):
@@ -282,7 +326,7 @@ class GEKKO(object):
             if isinstance(var2,(GKVariable,GKParameter)):
                 var2_str = 'p(' + str(pos2) + ').n(' + str(node2) + ').' + var2.name
             elif (var2=='fixed'):
-                var2 = 'fixed'
+                var2_str = 'fixed'
             elif (var2=='calculated'):
                 var2_str = 'calculated'
             else:
@@ -305,9 +349,11 @@ class GEKKO(object):
         self._connections.append(var1_str+'='+var2_str)
 
         #ensure that csv gets new value at pos1 location
-        if isinstance(var2,(int,float)):
+        if isinstance(var2,(int,float,np.integer,np.floating)):
             self._connections.append(var1_str + '=fixed')
-            if pos1==None:
+            if not isinstance(var1,(GKVariable,GKParameter)):
+               pass # var1 is the text name of an object variable (no csv values)
+            elif pos1 is None:
                var1.__dict__['_override_csv'].append((0,var2))
             else:
                # catch case when 'end' is given as pos1 instead of an integer
@@ -323,7 +369,7 @@ class GEKKO(object):
         '''Fix a variable at a specific value so that the solver cannot adjust the
         value.
 
-        fix(var,pos=None,val=None)
+        fix(var,val=None,pos=None)
 
         Inputs:
           var = variable to fix
@@ -366,7 +412,7 @@ class GEKKO(object):
 
         The var variable must be a Gekko Parameter or Variable. When val==None,
         the current default value is retained. The value is fixed only at the
-        initial condition. If no val is given, the value from the time shift is used.
+        final condition. If no val is given, the value from the time shift is used.
         '''
         self.Connection(var,var2=val,pos1='end',node1='end')
 
@@ -482,8 +528,8 @@ class GEKKO(object):
         self.Equation((1-intb)*x <= 0)
         self.Equation(intb * (-x) <= 0)
         self.Equation(y==(1-intb)*(-x) + intb*x)
-        # change default solver to APOPT (MINLP)
-        self.options.SOLVER = 1
+        # binary variables need a mixed-integer solver (APOPT or CPOPT)
+        self._use_integer_solver()
         return y
 
     def arx(self,p,y=[],u=[]):
@@ -511,23 +557,26 @@ class GEKKO(object):
         except:
             raise TypeError("arx input must be dictionary with a,b,c as output from sysid")
 
-        #get sizes
-        na = np.size(a,0)
-        nb = np.size(b,1)
-        ny = np.size(a,1)
-        nu = np.size(b,2)
         #set all matricies to numpy
         a = np.array(a,dtype=float)
         b = np.array(b,dtype=float)
-        if c.size==0:
-            c = np.zeros(ny)
-        else:
-            c = np.array(c,dtype=float)
+        c = np.array(c,dtype=float)
+        if a.ndim==1:
+            a = np.reshape(a,(-1,1)) # one output
+        #get sizes
+        na = np.size(a,0)
+        ny = np.size(a,1)
         #check consistency
         if b.ndim<=1:
             raise TypeError('b dimension must be (nb,nu,ny) or (nb,nu) when ny=1')
         if b.ndim==2 and ny!=1:
             raise TypeError('b (ny x (nb,nu)) dimension must by consistent with ny=1')
+        if b.ndim==2:
+            b = np.reshape(b,(1,np.size(b,0),np.size(b,1))) # (nb,nu) with ny=1
+        nb = np.size(b,1)
+        nu = np.size(b,2)
+        if c.size==0:
+            c = np.zeros(ny)
         if b.ndim==3:
             if ny!=np.size(b,0):
                 raise TypeError('b (ny x (nb,nu)) dimension must by consistent with a matrix (na,ny)')
@@ -582,7 +631,7 @@ class GEKKO(object):
             u = [self.Param() for i in np.arange(nu)]
         else:
             if len(u)!=nu:
-                raise Exception('arx input u must be an array of length '+str(ny))
+                raise Exception('arx input u must be an array of length '+str(nu))
 
         #Add connections between u, x and y with arx object
         for i in range(nu):
@@ -623,11 +672,7 @@ class GEKKO(object):
 
         #convert data to flat numpy arrays
         A = np.array(A,dtype=float)
-        print('A')
-        print(A)
         b = np.array(b,dtype=float).T
-        print('b')
-        print(b)
         if sparse:
             A = A.T
             m = np.size(b,0)
@@ -655,7 +700,7 @@ class GEKKO(object):
             if (np.size(b)!=r_max):
                 raise Exception('The number of A matrix rows and b vector size must be the same')
 
-        if x==None:
+        if x is None:
             # create x variable array if none given
             nx = c_max
             xin = self.Array(self.Var,(nx))
@@ -701,7 +746,7 @@ class GEKKO(object):
         for i in range(nx):
             self._connections.append(xin[i].name + ' = ' + axb_name+'.x['+str(i+1)+']')
 
-        if x==None:
+        if x is None:
             return xin
         else:
             return
@@ -795,7 +840,7 @@ class GEKKO(object):
         fid = open(os.path.join(self._path,fname),'w')
         fid.write(str(kx) + '\n')
         fid.write(str(ky) + '\n')
-        if sf==None:
+        if sf is None:
             sf = len(x_data)*len(y_data)*0.1**2
         fid.write(str(sf) + '\n')
         fid.close()
@@ -1012,9 +1057,9 @@ class GEKKO(object):
             raise Exception('Gekko delay number of steps must be a positive integer >=1')
         # create delay model in time series form
         a = np.array([[0]])
-        b = np.zeros(steps)
+        b = np.zeros(isteps)
         b[-1] = 1.0
-        b = np.reshape(b,(1,steps,1))
+        b = np.reshape(b,(1,isteps,1))
         c = np.array([0])
 
         # create parameter dictionary
@@ -1072,8 +1117,8 @@ class GEKKO(object):
         self.Equation((1-intb)*condition<=0)
         self.Equation(intb*condition>=0)
         self.Equation(y==(1-intb)*x1+intb*x2)
-        # change default solver to APOPT (MINLP)
-        self.options.SOLVER = 1
+        # binary variables need a mixed-integer solver (APOPT or CPOPT)
+        self._use_integer_solver()
         return y
 
     def integral(self,x):
@@ -1140,8 +1185,8 @@ class GEKKO(object):
         self.Equation((1-intb)*(x2-x1) <= 0)
         self.Equation(intb*(x1-x2) <= 0)
         self.Equation(y==(1-intb)*x1+intb*x2)
-        # change default solver to APOPT (MINLP)
-        self.options.SOLVER = 1
+        # binary variables need a mixed-integer solver (APOPT or CPOPT)
+        self._use_integer_solver()
         return y
 
     def min2(self,x1,x2):
@@ -1195,8 +1240,8 @@ class GEKKO(object):
         self.Equation((1-intb)*(x1-x2) <= 0)
         self.Equation(intb*(x2-x1) <= 0)
         self.Equation(y==(1-intb)*x1+intb*x2)
-        # change default solver to APOPT (MINLP)
-        self.options.SOLVER = 1
+        # binary variables need a mixed-integer solver (APOPT or CPOPT)
+        self._use_integer_solver()
         return y
 
     def periodic(self,v):
@@ -1338,7 +1383,7 @@ class GEKKO(object):
                 if (r_max!=c_max):
                     raise Exception('QOBJ: A matrix must have same number of rows and columns')
 
-        if x==None:
+        if x is None:
             # create x variable array if none given
             if sparse:
                 # maximum row index
@@ -1398,7 +1443,7 @@ class GEKKO(object):
         for i in range(nx):
             self._connections.append(xin[i].name + ' = ' + qobj_name+'.x['+str(i+1)+']')
 
-        if x==None:
+        if x is None:
             return xin
         else:
             return
@@ -1443,8 +1488,8 @@ class GEKKO(object):
         self.Equation((1-intb)*x <= 0)
         self.Equation(intb * (-x) <= 0)
         self.Equation(y+1==intb*2)
-        # change default solver to APOPT (MINLP)
-        self.options.SOLVER = 1
+        # binary variables need a mixed-integer solver (APOPT or CPOPT)
+        self._use_integer_solver()
         return y
 
     def sos1(self,values):
@@ -1475,8 +1520,8 @@ class GEKKO(object):
         self.Equation(sum(intb)==1)
         x = self.Intermediate(sum([values[i]*intb[i] for i in range(len(values))]))
         self.Equation(y==x)
-        # change default solver to APOPT (MINLP)
-        self.options.SOLVER = 1
+        # binary variables need a mixed-integer solver (APOPT or CPOPT)
+        self._use_integer_solver()
         return y
 
     ## State Space
@@ -2135,20 +2180,26 @@ class GEKKO(object):
         if 'remote' in kwargs:
             raise TypeError('"remote" argument has been moved to model initialization (GEKKO(remote=True))')
         
-        # check for integer variables or parameters and issue warning if not APOPT solver      
+        self.model_class = None
+        self.solver_engine = None
+        # Check for integer variables or parameters.      
         has_integer = any(
             getattr(v, 'integer', False)
             for v in (self._variables + self._parameters)
         )
-        if has_integer:
+        extension = self.options.SOLVER_EXTENSION
+        rust_engine = isinstance(extension, str) and extension.strip().upper() == 'RUST'
+        if has_integer and not rust_engine: # the Rust engine has its own warning
             solver = self.options.SOLVER
-            supports_mip = (solver == 1)   
+            # APOPT (1) and CPOPT (4, the pure-Rust CPOPT engines: cpopt-miplib /
+            # cpopt-minlp) both enforce integrality
+            supports_mip = solver in (1, 4) or str(solver).upper() in ('APOPT', 'CPOPT')
             if not supports_mip:
                 print("WARNING: Integer variables detected, but the selected solver "
                       f"(SOLVER={solver})\n"
                       "         does not support mixed-integer optimization.\n"
                       "         Integer constraints will be relaxed.\n"
-                      "         Use m.options.SOLVER = 1 (APOPT) for integer enforcement.")
+                      "         Use SOLVER=1 (APOPT) or SOLVER=4 (Rust CPOPT) for integer enforcement.")
 
         # allow solver options to be submitted as dictionary
         if isinstance(self.solver_options, dict):
@@ -2160,7 +2211,7 @@ class GEKKO(object):
         solver_extension_option = self.options.SOLVER_EXTENSION
         if solver_extension_option and not (isinstance(solver_extension_option, str) and solver_extension_option.upper() == "GEKKO"):
             # solve using solver extension
-            self.solver_extension(disp=disp)
+            self.solver_extension(disp=disp, debug=debug)
             return
 
         # else solve normally
@@ -2168,11 +2219,20 @@ class GEKKO(object):
             self.options.SOLVER = int(self.options.SOLVER)
         if isinstance(self.options.SOLVER, str):
             # allow solver to be specified by string
-            available_solvers = ["ALL", "APOPT", "BPOPT", "IPOPT", "MINOS", "SNOPT"]
+            available_solvers = ["ALL", "APOPT", "BPOPT", "IPOPT", "CPOPT"]
+            if self.options.SOLVER.upper() in ("MINOS", "SNOPT"):
+                raise ValueError('Retired solver. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4.')
             try:
                 self.options.SOLVER = available_solvers.index(self.options.SOLVER.upper())
             except:
                 raise ValueError("Solver `%s` not found. If you are trying to use solver extension make sure you set m.options.SOLVER_EXTENSION = True." % self.options.SOLVER)
+
+        if self.options.SOLVER in (5, 6, 7, 8):
+            raise ValueError('Retired solver. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4.')
+        if self.options.SOLVER not in (0, 1, 2, 3, 4):
+            raise ValueError("Solver `%s` not found. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4 (0 tries all available solvers)." % self.options.SOLVER)
+        if self.options.SOLVER == 4 and self._remote:
+            raise ValueError('Rust CPOPT requires GEKKO(remote=False) with a compatible Rust APMonitor executable.')
 
         timing = False
         if timing == True:
@@ -2251,6 +2311,52 @@ class GEKKO(object):
             else:
                 platform = 0
                 raise Exception('Platform '+sys.platform+' not supported for local solve, set remote=True')
+            # Two apm executables are distributed for each platform: apm* runs
+            # APOPT, BPOPT and IPOPT. apm_rust*, the Rust build, runs CPOPT.
+            # GEKKO_APM_EXE selects another local apm executable for any solver.
+            bundled_rust = self.options.SOLVER == 4 and not os.environ.get('GEKKO_APM_EXE')
+            if bundled_rust:
+                folder, file = os.path.split(apm_exe)
+                if sys.platform.startswith('linux'):
+                    file = os.path.splitext(file)[0] # WSL: always the Linux build
+                apm_exe = os.path.join(folder, file.replace('apm', 'apm_rust', 1))
+                if not os.path.isfile(apm_exe):
+                    raise Exception('CPOPT (SOLVER=4) needs the Rust apm executable, which was not found: ' + apm_exe)
+            if self.options.SOLVER == 4:
+                # Each solve recompiles the model. Never reuse a previous type
+                # or derivative data after a change to a parameter or equation.
+                penv['CPOPT_APM_SOLUTION_FILE'] = '1'
+                penv['APM_GEKKO_STORE'] = '1'
+                report = os.path.join(self._path, 'cpopt_solution.json')
+                if os.path.isfile(report):
+                    os.remove(report)
+            # A bundled Rust executable needs the same options.json and
+            # stale-result handling as an explicit GEKKO_APM_EXE override.
+            rust_apm = bundled_rust or os.environ.get('GEKKO_APM_EXE') or os.path.isfile(apm_exe + '.rust')
+            if rust_apm:
+                apm_exe = os.environ.get('GEKKO_APM_EXE') or apm_exe
+                # the Rust apm renders options.json for GEKKO's measurements.dbs /
+                # model-CSV staging only on this opt-in
+                penv['APM_GEKKO_STORE'] = '1'
+                # the engine switches of that build (CPOPT_*, APM_*) reach it only
+                # through this minimal environment, so they are forwarded here
+                for _k, _v in os.environ.items():
+                    if _k.upper().startswith(('CPOPT_', 'APM_')):
+                        penv[_k] = _v
+            # pip and git can drop the permission to execute on Linux and MacOS
+            if not sys.platform.startswith('win') and os.path.isfile(apm_exe) and not os.access(apm_exe, os.X_OK):
+                try:
+                    os.chmod(apm_exe, os.stat(apm_exe).st_mode | 0o111)
+                except OSError:
+                    pass
+            # a run that is refused, crashes or is stopped writes nothing:
+            # remove the previous solve's answer files first so they cannot be
+            # read back as this solve's result
+            for _f in ('options.json', 'results.json', 'results.csv'):
+                try:
+                    os.remove(os.path.join(self._path, _f))
+                except OSError:
+                    pass
 
             app = subprocess.Popen([apm_exe, self._model_name], stdout=subprocess.PIPE, \
                                    stderr=subprocess.PIPE, cwd = self._path, bufsize=4096, \
@@ -2265,7 +2371,7 @@ class GEKKO(object):
                     try:
                         outs, errs = app.communicate(timeout=max_time)
                     except subprocess.TimeoutExpired:
-                        app.kill()
+                        _kill_process_tree(app)
                         outs, errs = app.communicate()
                         raise Exception('Time Limit Exceeded: ' + str(max_time))
                 if '@error' in outs:
@@ -2273,7 +2379,8 @@ class GEKKO(object):
                     apm_error = outs[i:]
                     record_error = True
             else:
-                # blocking if buffer fills up, use app.communicate instead
+                # show each line as the solver writes it; wait for the process
+                # only after its output has been read to the end
                 for line in iter(app.stdout.readline, ""):
                     if disp == True:
                         try:
@@ -2285,15 +2392,26 @@ class GEKKO(object):
                         record_error = True
                     if record_error:
                         apm_error+=line
-                    app.wait()
                 outs, errs = app.communicate()
 
+            if self.options.SOLVER == 4 and os.path.isfile(report):
+                import json as _json
+                with open(report, encoding='utf-8') as _file:
+                    _info = _json.load(_file)
+                self.model_class = _info.get('model_class')
+                self.solver_engine = _info.get('engine')
             if timing == True:
                 print('solve', time.time() - t)
             if disp == True:
                 print(outs)
-            if errs:
-                print("Error:", errs)
+            if errs and (self.options.SOLVER != 4 or disp or debug > 1
+                         or '@refuse' in errs or penv.get('CPOPT_APM_PROFILE') == '1'):
+                print('APMonitor:' if self.options.SOLVER == 4 else 'Error:', errs)
+            if rust_apm and errs and '@refuse' in errs:
+                # the Rust apm reports a model or option it does not port as
+                # '@refuse: <reason>' on stderr and solves nothing
+                record_error = True
+                apm_error = '@error: Solution Not Found (apm refused the run)\n' + errs[errs.find('@refuse'):].splitlines()[0]
             if (debug >= 1) and record_error:
                 raise Exception(apm_error)
         else: #solve on APM server
@@ -2477,8 +2595,8 @@ class GEKKO(object):
                 s = f.read()
             # Replace +Inf, -Inf, and Inf (without letters around them) with NaN
             # so that json.load can parse and values become float('nan') in Python.
-            s2 = re.sub(r'(?<![A-Za-z0-9_])\+?Inf(?![A-Za-z0-9_])', 'NaN', s)
-            s2 = re.sub(r'(?<![A-Za-z0-9_])-Inf(?![A-Za-z0-9_])', 'NaN', s2)
+            # the sign is part of the token: '-Inf' must not become '-NaN'
+            s2 = re.sub(r'(?<![A-Za-z0-9_])[+-]?Inf(?![A-Za-z0-9_])', 'NaN', s)
             if s2 != s:
                 with open(path, 'w', encoding='utf-8') as f:
                     f.write(s2)
@@ -2522,7 +2640,7 @@ class GEKKO(object):
         return GK_Operators('atan('+str(other) + ')')
     def atanh(self,other):
         z = str(other)
-        return GK_Operators('0.5*log((1+'+z+')/(1-'+z+'))')
+        return GK_Operators('(0.5*log((1+'+z+')/(1-'+z+')))')
     def cos(self,other):
         return GK_Operators('cos(' + str(other) + ')')
     def cosh(self,other):
@@ -2553,6 +2671,7 @@ class GEKKO(object):
     def GUI(self):
         if not self._gui_open:
             from .gk_gui import GK_GUI
+            self._gui_open = True
             self.gui = GK_GUI(self._path)
             self.gui.display()
 

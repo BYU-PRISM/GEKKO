@@ -63,11 +63,14 @@ code of APMonitor or of its solvers. The executable is the one that ships with P
 for in this order:
 
 1. the path given with `m.set_apm_exe(path)`
-2. the environment variable `GEKKO_APM_EXE` (a Rust build of `apm`)
+2. the environment variable `GEKKO_APM_EXE` (a Rust version of `apm`)
 3. the environment variable `APM_EXE`
 4. `gekko/bin` in a checkout of the GEKKO repository that contains this folder
 5. the `bin` folder of an installed Python GEKKO (`pip install gekko`)
 6. `PATH`
+
+In steps 4 to 6 `Solver::Cpopt` uses the Rust version of the executable (`apm_rust.exe`, `apm_rust`,
+`apm_rust_mac`, `apm_rust_aarch64` or `apm_rust_arm`). The other solvers use `apm`.
 
 Without an executable, a model can be solved on an APMonitor server:
 `Gekko::builder().remote(true).build()?`. The public server uses https, which needs the cargo feature
@@ -81,7 +84,7 @@ Without an executable, a model can be solved on an APMonitor server:
 | `Solver::Apopt` | 1 | Nonlinear and mixed-integer programs |
 | `Solver::Bpopt` | 2 | Nonlinear programs |
 | `Solver::Ipopt` | 3 | Nonlinear programs (the default) |
-| `Solver::Cpopt` | 4 | Linear, quadratic, nonlinear and mixed-integer programs. Local only, in an `apm` executable that contains it |
+| `Solver::Cpopt` | 4 | Linear, quadratic, nonlinear and mixed-integer programs. Local only, with the Rust version of `apm` |
 
 ## What is covered
 
@@ -115,7 +118,7 @@ are byte-identical to the files Python writes, and the solved values agree.
 | `.nl` file and AMPL-interface solvers | `m.generate_nl_file`, `SolverExtension::Nl` | In the place of Python's Pyomo path. **Not run with a real solver**: tested with hand-checked files and a stand-in solver |
 | Running model programs | `mcp::run_model_program`, `mcp::scaffold_model_script` | In the place of Python's script runner. The templates write Python's model files; the runner has no Python output to compare with and is tested on a small cargo package |
 | Support agent | `gekko::support` (cargo feature `support`) | Recorded conversations of Python's agent are replayed. **The real server was not contacted** |
-| The Rust `apm` and CPOPT | `Solver::Cpopt`, `GEKKO_APM_EXE` | The rules of the plan are tested with a scripted stand-in executable. No Rust `apm` and no CPOPT was run |
+| The Rust `apm` and CPOPT | `Solver::Cpopt`, `GEKKO_APM_EXE` | The environment and error rules are tested with a scripted stand-in executable. CPOPT itself is run on one nonlinear and one mixed-integer model |
 
 [docs/DIFFERENCES.md](docs/DIFFERENCES.md) lists how the Rust interface differs from Python's and what is
 not carried over. [PARITY.toml](PARITY.toml) maps each Python name to its Rust name and to the test that

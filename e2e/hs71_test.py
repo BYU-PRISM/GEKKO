@@ -47,9 +47,9 @@ def hs71():
     m.solve(disp=False) # solve on public server
 
 
-    assert x1.value == [1.0]
-    assert x2.value == [4.743]
-    assert x3.value == [3.82115]
-    assert x4.value == [1.379408]
+    assert test_runner.like(x1.value, [1.0])
+    assert test_runner.like(x2.value, [4.743])
+    assert test_runner.like(x3.value, [3.82115])
+    assert test_runner.like(x4.value, [1.379408])
 
 test_runner.test('HS71', hs71)

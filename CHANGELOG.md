@@ -3,8 +3,29 @@ All notable changes to the GEKKO project are documented in this file.
 
 ## [Unreleased]
 ### Added
-- Gekko RUST implementation in `gekko-rust`
 ### Changed
+
+## [v1.4.0]
+### Added
+- **CPOPT is solver 4.** `m.options.SOLVER = 4` (or `'CPOPT'`) solves LP, QP, NLP, MILP, MIQP and MINLP models with `GEKKO(remote=False)`. CPOPT version 0.2.0-beta.17 is included. Treat it as a beta release: compare results with another solver before you rely on them
+- `m.model_class` and `m.solver_engine` report the detected problem class and the engine that solved it after a CPOPT solve
+- Rust version of the APMonitor executable in the `bin` folder for Windows (`apm_rust.exe`), Linux (`apm_rust`), MacOS on Intel and Apple silicon (`apm_rust_mac`), Linux ARM 64-bit (`apm_rust_aarch64`) and Linux ARM 32-bit (`apm_rust_arm`). Gekko runs it for CPOPT. The existing `apm` executables remain and still run solvers 0 to 3
+- **Rust engine for embedded systems** with `m.options.SOLVER_EXTENSION = "RUST"`. It solves the model inside the Python process, with no APMonitor executable and no model files. The engine is [GEKKO-RS](https://github.com/abe-mart/gekko-rust) by [Abe Martin](https://github.com/abe-mart), one of the original authors of Gekko
+  - Limitation: the first release is a nonlinear programming (NLP) solver. Use `SOLVER=1` (APOPT) or `SOLVER=4` (CPOPT) with the APMonitor executable for problems with integer variables
+  - Limitation: it needs CPython 3.9 or newer and does not support `gekko.chemical` or remote solves
+- `GEKKO_APM_EXE` environment variable to run another `apm` executable in place of the ones distributed with Gekko
+- Gekko Rust implementation in `gekko-rust`: a Rust crate with the modeling features of the Python package that runs the `apm` executable
+- Unit tests for the Python front end (`gekko/gk_frontend_test.py`), remote requests (`gekko/apm_test.py`) and the Rust engine (`gekko/gk_rust_test.py`)
+### Changed
+- Solvers are APOPT (1), BPOPT (2), IPOPT (3) and CPOPT (4). Values 5 to 8, `MINOS` and `SNOPT` are retired and raise a `ValueError`
+- Logic functions with binary variables (`abs3`, `if3`, `max3`, `min3`, `sign3`, `sos1`) keep CPOPT when it is selected. They switch to APOPT otherwise
+- Unnamed remote models have a unique name on the server so that users behind the same network address do not clear each other's models
+- A solve that exceeds `MAX_TIME` stops the solver process and every process it started
+- The Linux and MacOS executables are made executable at the first solve when the install did not keep the permission
+### Fixed
+- `arx`, `axb`, `delay`, `bspline` and `Connection` accept the documented forms of their inputs. `axb` no longer prints its matrices
+- Results left by an earlier solve are not loaded after a failed solve
+- Corrections in `ML`, `chemical`, `gk_mcp` and the debug checks
 
 ## [v1.3.3]
 ### Added

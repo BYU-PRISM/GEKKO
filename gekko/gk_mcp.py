@@ -687,7 +687,8 @@ def execute_script(script_path: Path, run_dir: Path, run_id: str) -> Dict[str, A
                 code = compile(script_path.read_text(encoding="utf-8"), str(script_path), "exec")
                 exec(code, namespace)
             except SystemExit as exc:
-                code = exc.code if isinstance(exc.code, int) else 1
+                # sys.exit() with no argument is a normal exit
+                code = 0 if exc.code is None else (exc.code if isinstance(exc.code, int) else 1)
                 if code not in (None, 0):
                     status = "runtime_error"
                     exception_payload = {

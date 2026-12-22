@@ -31,7 +31,7 @@ class GKParameter(GK_Operators):
 
     def __init__(self, name='', value=None, lb=None, ub=None, integer=False):
         if name == '':
-            name = 'p' + GKParameter.counter
+            name = 'p' + str(GKParameter.counter)
             GKParameter.counter += 1
         if integer == True:
             name = 'int_' + name
