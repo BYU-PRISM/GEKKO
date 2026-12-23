@@ -13,7 +13,7 @@ All notable changes to the GEKKO project are documented in this file.
 - Unit tests of CPOPT with the distributed executable (`gekko/gk_cpopt_test.py`)
 ### Changed
 - `SOLVER_EXTENSION = "RUST"` from version 1.4.0 is renamed `"EOPT"`. The old name raises an error that gives the new one. `gekko.gk_rust` is now `gekko.gk_eopt` and `m._rust_result` is `m._eopt_result`
-- CPOPT (`SOLVER=4`) and EOPT use GEKKO-RS and CPOPT sparse linear algebra in place of the HSL routine ports. The original `apm` executables for solvers 0 to 3 are unchanged
+- CPOPT (`SOLVER=4`) and EOPT use GEKKO-RS and CPOPT sparse linear algebra. The original `apm` executables for solvers 0 to 3 are unchanged
 - CPOPT solves about 330 of 360 Gekko test scripts within 60 seconds, from 309 in version 1.4.0. One script that version 1.4.0 solved now fails: a measles estimation with vaccination data
 - `m.cspline` with many points is much faster with CPOPT
 ### Fixed
