@@ -2161,7 +2161,7 @@ class GEKKO(object):
     from .gk_debug import gk_logic_tree, verify_input_options, like, name_check
     from .gk_write_files import _write_solver_options, _generate_dbs_file, _write_info, _write_csv, _build_model
     from .gk_post_solve import load_JSON, load_results
-    from .gk_solver_extension import solver_extension, solve_with_converter
+    from .gk_solver_extension import solver_extension, solve_with_converter, is_eopt
     from .gk_solver_extension_amplpy import solver_extension_amplpy, create_amplpy_object, generate_ampl_file
     from .gk_solver_extension_pyomo import solver_extension_pyomo, create_pyomo_object
 
@@ -2187,9 +2187,7 @@ class GEKKO(object):
             getattr(v, 'integer', False)
             for v in (self._variables + self._parameters)
         )
-        extension = self.options.SOLVER_EXTENSION
-        rust_engine = isinstance(extension, str) and extension.strip().upper() == 'RUST'
-        if has_integer and not rust_engine: # the Rust engine has its own warning
+        if has_integer and not GEKKO.is_eopt(self.options.SOLVER_EXTENSION):
             solver = self.options.SOLVER
             # APOPT (1) and CPOPT (4, the pure-Rust CPOPT engines: cpopt-miplib /
             # cpopt-minlp) both enforce integrality

@@ -1,4 +1,4 @@
-"""Extraction of a GEKKO 1.3.3 model into a ``raw-gekko/0`` dictionary.
+"""Extraction of a GEKKO model into a ``raw-gekko/0`` dictionary.
 
 This is the only Python module that knows GEKKO's private in-memory layout (see
 ``docs/compatibility/gekko-1.3.3-integration-contracts.md``). It:
@@ -24,7 +24,7 @@ from typing import Any
 
 RAW_SCHEMA_VERSION = "raw-gekko/0"
 ADAPTER_VERSION = "0.0.1"
-TESTED_GEKKO_VERSIONS = ("1.3.3", "1.4.0")
+TESTED_GEKKO_VERSIONS = ("1.3.3", "1.4.0", "1.4.1")
 ALLOW_UNTESTED_ENV = "GEKKO_RUST_ALLOW_UNTESTED_GEKKO"
 
 
@@ -67,7 +67,7 @@ def check_gekko_version() -> str:
     version = getattr(gekko, "__version__", "unknown")
     if version not in TESTED_GEKKO_VERSIONS:
         msg = (
-            f"gekko_rust was audited against GEKKO {', '.join(TESTED_GEKKO_VERSIONS)}, "
+            f"EOPT was tested with GEKKO {', '.join(TESTED_GEKKO_VERSIONS)}, "
             f"but GEKKO {version} is installed."
         )
         if os.environ.get(ALLOW_UNTESTED_ENV) == "1":

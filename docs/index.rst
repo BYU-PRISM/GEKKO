@@ -14,7 +14,7 @@ dynamic simulation, and nonlinear predictive control. GEKKO is an object-oriente
 
 More of the backend details are available at :ref:`what_APM_does` and in the `GEKKO Journal Article <https://www.mdpi.com/2227-9717/6/8/106>`_. Example applications are available to `get started with GEKKO <https://apmonitor.com/wiki/index.php/Main/GekkoPythonOptimization>`_. 
 
-For embedded systems, an optional :ref:`Rust engine <rust_engine>` by `Abe Martin <https://github.com/abe-mart>`_, one of the original authors of GEKKO, solves nonlinear programming (NLP) models inside the Python process without the APMonitor executable.
+For embedded systems, the optional :ref:`EOPT <eopt>` engine, based on GEKKO-RS by `Abe Martin <https://github.com/abe-mart>`_, one of the original authors of GEKKO, solves LP, MILP, QP, MIQP, NLP and MINLP models inside the Python process without the APMonitor executable.
 
 Installation
 ------------

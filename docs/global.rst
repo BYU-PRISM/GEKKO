@@ -849,11 +849,11 @@ Type: Integer*, Input
 
 Default Value: 0
 
-Description: Solver extension module, 0=Off, 1=AMPLPY, 2=PYOMO, "RUST"=Rust engine
+Description: Solver extension module, 0=Off, 1=AMPLPY, 2=PYOMO, "EOPT"=engine for embedded systems
 
-Explanation: Set SOLVER_EXTENSION to 1 (AMPLPY) or 2 (PYOMO) to use the solver extension module to solve, allowing access to a wider range of solvers. Set it to ``"RUST"`` to solve inside the Python process with the :ref:`Rust engine by Abe Martin <rust_engine>`, a nonlinear programming (NLP) solver for embedded systems that does not use the APMonitor executable. For more information see the `solver extension <solver_extension.html>`_ module.
+Explanation: Set SOLVER_EXTENSION to 1 (AMPLPY) or 2 (PYOMO) to use the solver extension module to solve, allowing access to a wider range of solvers. Set it to ``"EOPT"`` to solve inside the Python process with :ref:`EOPT <eopt>`, the engine for embedded systems based on GEKKO-RS by Abe Martin, which selects an LP, MILP, QP, MIQP, NLP or MINLP method in process. For more information see the `solver extension <solver_extension.html>`_ module.
 
-\* SOLVER_EXTENSION also allows both the strings ``AMPLPY`` and ``PYOMO`` instead of the corresponding number. The Rust engine is selected only with the string ``RUST``.
+\* SOLVER_EXTENSION also allows both the strings ``AMPLPY`` and ``PYOMO`` instead of the corresponding number. EOPT is selected only with the string ``EOPT``. It was named ``RUST`` in GEKKO 1.4.0.
 
 
 .. _solvestatus:

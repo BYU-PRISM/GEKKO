@@ -1,27 +1,24 @@
-"""gekko.gk_rust: GEKKO-RS, a Rust backend for GEKKO models that never runs APMonitor.
+"""gekko.gk_eopt: EOPT, the engine for embedded systems that never runs APMonitor.
+
+EOPT is the name in GEKKO for GEKKO-RS combined with CPOPT routines.
 
 GEKKO-RS was created by Abe Martin (https://github.com/abe-mart/gekko-rust), one of the original
-authors of GEKKO. These Python files are his ``gekko_rust`` package, version 0.0.1 at commit
-a3762c8, with the compiled engine loaded from ``gekko/gk_rust/bin``. MIT OR Apache-2.0.
+authors of GEKKO. This package adapts his MIT OR Apache-2.0 code at a3762c8 and
+links CPOPT numerical routines into the compiled engine in ``gekko/gk_eopt/bin``.
 
-Use it with ``m.options.SOLVER_EXTENSION = "RUST"``. The first release is an NLP solver: use
-the APMonitor executable with SOLVER = 1 (APOPT) or 4 (CPOPT) for mixed-integer problems.
-
-**Pre-alpha.** Solves GEKKO 1.3.3 models in every mode (IMODE 1 to 9) with a Rust
-interior-point solver and writes the results back into the GEKKO model, as ``m.solve()`` does.
-Also: detection of unsupported features before solving, compilation to a Rust evaluation tape,
-and exact sparse first and second derivatives by automatic differentiation.
-
-User guide: ``docs/guide/README.md`` in the source repository.
+Set ``m.options.SOLVER_EXTENSION = "EOPT"`` for automatic LP, MILP, QP, MIQP, NLP
+or MINLP selection. Inspect ``m.model_class``, ``m.solver_engine`` and
+``m._eopt_result.termination``. Nonlinear solutions can be local.
+Dynamic modes retain the GEKKO-RS transcription and solver.
 
 Public API:
 
 * :func:`inspect` -- the ``raw-gekko/0`` dictionary for a GEKKO model.
 * :func:`check` -- list of diagnostics (empty = nothing unsupported or invalid found).
 * :func:`compile_model` -- compile to a :class:`CompiledModel`.
-* :func:`solve` -- solve ``m`` in Rust and write results back (like ``m.solve()``).
+* :func:`solve` -- solve ``m`` with EOPT and write results back (like ``m.solve()``).
 * :func:`set_cspline` -- choose APMonitor's (default) or the natural cubic spline for ``m.cspline``.
-* :func:`install_extension` -- make ``m.solve()`` honour ``m.options.SOLVER_EXTENSION = "RUST"``.
+* :func:`install_extension` -- make ``m.solve()`` honour ``m.options.SOLVER_EXTENSION = "EOPT"``.
 """
 
 from __future__ import annotations
@@ -40,7 +37,7 @@ from ._native import (
 )
 from .model_adapter import UnsupportedGekkoVersion, extract, set_cspline
 from .solve import (
-    RustSolveResult,
+    EoptResult,
     SolveError,
     install_extension,
     solve,
@@ -57,7 +54,7 @@ __all__ = [
     "InternalError",
     "ModelError",
     "ParseError",
-    "RustSolveResult",
+    "EoptResult",
     "SolveError",
     "UnsupportedFeatureError",
     "UnsupportedGekkoVersion",

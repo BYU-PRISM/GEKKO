@@ -1,9 +1,11 @@
-# Third-party notices for the Rust engine
+# Third-party notices for EOPT
 
-The files in `bin` are builds of [GEKKO-RS](https://github.com/abe-mart/gekko-rust) version 0.0.1
+The files in `bin` include a modified build of [GEKKO-RS](https://github.com/abe-mart/gekko-rust) version 0.0.1
 (commit a3762c8bd4c1471e181cd68f0be75c9cb7865503), created by Abe Martin and licensed under
-MIT OR Apache-2.0 ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)). The Python files in this
-folder are from the same repository, except `_native.py`, which loads the engine for the platform.
+MIT OR Apache-2.0 ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)). GEKKO adapts the Python interface and Rust bindings and adds an in-memory
+adapter to the CPOPT linear, quadratic, nonlinear and integer engines. The upstream
+GEKKO-RS licenses cover the upstream code. CPOPT is supplied in binary form as
+part of GEKKO. The Python loader selects the build for this platform.
 
 The builds contain the Rust standard library (MIT OR Apache-2.0, <https://github.com/rust-lang/rust>)
 and the packages below, all from <https://crates.io>. Those with a choice of licenses are used under MIT.

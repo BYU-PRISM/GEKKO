@@ -1,4 +1,4 @@
-"""Load the compiled Rust engine for this platform from ``gekko/gk_rust/bin``.
+"""Load the compiled EOPT engine for this platform from ``gekko/gk_eopt/bin``.
 
 The engine is one file per platform and works with every CPython version from 3.9
 (stable ABI). Importing this module replaces it with the compiled module.
@@ -31,7 +31,7 @@ def _library():
 
 def _load():
     if sys.version_info < (3, 9) or sys.implementation.name != 'cpython':
-        raise ImportError('The Rust engine (SOLVER_EXTENSION = "RUST") needs CPython 3.9 or newer.')
+        raise ImportError('EOPT (SOLVER_EXTENSION = "EOPT") needs CPython 3.9 or newer.')
     name = _library()
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bin', name) if name else None
     if path is None or not os.path.isfile(path):
@@ -40,9 +40,9 @@ def _load():
             from gekko_rust import _native as module
         except ImportError:
             raise ImportError(
-                'Gekko has no compiled Rust engine for ' + sys.platform + ' ' + platform.machine() +
+                'Gekko has no compiled EOPT engine for ' + sys.platform + ' ' + platform.machine() +
                 '. Build it from https://github.com/abe-mart/gekko-rust, or remove '
-                'm.options.SOLVER_EXTENSION = "RUST" to solve with the APMonitor executable.')
+                'm.options.SOLVER_EXTENSION = "EOPT" to solve with the APMonitor executable.')
         return module
     loader = importlib.machinery.ExtensionFileLoader(__name__, path)
     spec = importlib.util.spec_from_file_location(__name__, path, loader=loader)

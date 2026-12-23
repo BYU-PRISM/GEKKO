@@ -5,6 +5,27 @@ All notable changes to the GEKKO project are documented in this file.
 ### Added
 ### Changed
 
+## [v1.4.1]
+### Added
+- **EOPT** is the name of the engine for embedded systems. Select it with `m.options.SOLVER_EXTENSION = "EOPT"` and `remote=False`. EOPT is based on [GEKKO-RS](https://github.com/abe-mart/gekko-rust) by [Abe Martin](https://github.com/abe-mart)
+- EOPT classifies steady-state models as LP, MILP, QP, MIQP, NLP or MINLP and selects a GEKKO-RS or CPOPT routine for that class. Version 1.4.0 was limited to NLP. Dynamic models use the GEKKO-RS methods
+- Read `m.model_class`, `m.solver_engine` and `m._eopt_result.termination` to distinguish the problem class, method and outcome. EOPT checks integer solutions and warns when the search stops early
+- Unit tests of CPOPT with the distributed executable (`gekko/gk_cpopt_test.py`)
+### Changed
+- `SOLVER_EXTENSION = "RUST"` from version 1.4.0 is renamed `"EOPT"`. The old name raises an error that gives the new one. `gekko.gk_rust` is now `gekko.gk_eopt` and `m._rust_result` is `m._eopt_result`
+- CPOPT (`SOLVER=4`) and EOPT use GEKKO-RS and CPOPT sparse linear algebra in place of the HSL routine ports. The original `apm` executables for solvers 0 to 3 are unchanged
+- CPOPT solves about 330 of 360 Gekko test scripts within 60 seconds, from 309 in version 1.4.0. One script that version 1.4.0 solved now fails: a measles estimation with vaccination data
+- `m.cspline` with many points is much faster with CPOPT
+### Fixed
+- **Wrong answers with CPOPT (`SOLVER=4`) in version 1.4.0 when a model is solved more than once.** Update if you use CPOPT in a loop, in a controller or in an estimator
+  - A repeated steady-state solve reset the parameters that had not changed to 1
+  - A repeated dynamic solve ignored new values of an `FV` and some new values of an `MV`
+  - A repeated `IMODE=7` simulation restarted from the first step in place of the last state
+- CPOPT with `FV`, `MV` and `CV` types in `IMODE=1` and `IMODE=3`
+- CPOPT keeps the limits of the `sign2` result
+- CPOPT uses the initial values of steady-state models
+- A failed EOPT compilation clears the previous solve status and diagnostics
+
 ## [v1.4.0]
 ### Added
 - **CPOPT is solver 4.** `m.options.SOLVER = 4` (or `'CPOPT'`) solves LP, QP, NLP, MILP, MIQP and MINLP models with `GEKKO(remote=False)`. CPOPT version 0.2.0-beta.17 is included. Treat it as a beta release: compare results with another solver before you rely on them

@@ -9,8 +9,8 @@ Solver Extension
     GEKKO includes a limited interface to access more solvers. The solver extension module
     allows for converting the GEKKO model to other mathematical optimization libraries,
     opening up access to more solvers. It currently contains two converters, allowing the
-    GEKKO model to be solved through AMPLPY or Pyomo, and a :ref:`Rust engine <rust_engine>`
-    that solves the model inside the Python process.
+    GEKKO model to be solved through AMPLPY or Pyomo, and :ref:`EOPT <eopt>`,
+    an engine that solves the model inside the Python process.
 
 Setup
 -----
@@ -172,41 +172,49 @@ Additional Pyomo converter methods
     For more information view the `Pyomo documentation <https://pyomo.readthedocs.io/en/stable/>`_.
 
 
-.. _rust_engine:
+.. _eopt:
 
-Rust Engine for Embedded Systems
---------------------------------
+EOPT for Embedded Systems
+-------------------------
 
-    The Rust engine solves a GEKKO model inside the Python process. It does not start the
+    EOPT solves a GEKKO model inside the Python process. It does not start the
     APMonitor executable, write model files or contact a server. This suits embedded systems
     where a separate executable is not available or where process start-up is too slow for
     the control cycle. It is an option: the APMonitor executables remain part of
     GEKKO and are the default.
 
-    The engine is `GEKKO-RS <https://github.com/abe-mart/gekko-rust>`_, created by
+    EOPT is based on `GEKKO-RS <https://github.com/abe-mart/gekko-rust>`_, created by
     `Abe Martin <https://github.com/abe-mart>`_, one of the original authors of the GEKKO
-    Optimization Suite. It is distributed with GEKKO under his MIT or Apache-2.0 license.
+    Optimization Suite. GEKKO 1.4.1 combines its modeling and differentiation code
+    with CPOPT numerical routines linked into the same library.
 
-    .. warning::
+    The compiler examines the objective, constraints and integer declarations
+    after substituting fixed data. Steady-state optimization uses these methods:
 
-        The first release is a nonlinear programming (NLP) solver. For problems with integer
-        variables (MILP, MIQP, MINLP) use APOPT (``m.options.SOLVER=1``) or CPOPT
-        (``m.options.SOLVER=4``) without the solver extension. The engine has an experimental
-        search for integer variables, and GEKKO prints a warning when a model uses it.
+    * Affine objectives and rows give LP or MILP. The methods include sparse
+      revised simplex and branch and cut.
+    * A quadratic objective with affine rows gives QP or MIQP. Convex models use
+      quadratic solvers with integer branching when needed. Indefinite models
+      can use local nonlinear methods. Small QPs may use deterministic restarts.
+    * Other nonlinearities, including quadratic constraints, give NLP or MINLP.
+      The methods include sparse interior point, nonlinear branch and bound,
+      outer approximation and spatial branching.
+
+    Dynamic modes retain the GEKKO-RS transcription and solvers.
 
 Setup
 ^^^^^
 
     No package is needed in addition to GEKKO. The compiled engine is included for
     Windows (64-bit), Linux (64-bit), Linux ARM (64-bit and 32-bit) and MacOS (Intel and Apple silicon).
-    It needs CPython 3.9 or newer. For another platform, build the engine from the
-    `source repository <https://github.com/abe-mart/gekko-rust>`_ and install its ``gekko_rust``
-    package. GEKKO uses it when it has no engine for the platform.
+    It needs CPython 3.9 or newer. On other platforms GEKKO can load an
+    installed upstream ``gekko_rust`` package. The upstream build may lack the
+    embedded CPOPT methods.
 
-Rust Engine Example
-^^^^^^^^^^^^^^^^^^^
+EOPT Example
+^^^^^^^^^^^^
 
-    Example use of the Rust engine is shown below::
+    Example use of EOPT is shown below::
 
         from gekko import GEKKO
         m = GEKKO(remote=False)  # remote=True not supported
@@ -214,19 +222,42 @@ Rust Engine Example
         m.Equation(x1*x2*x3*x4>=25)
         m.Equation(x1**2+x2**2+x3**2+x4**2==40)
         m.Minimize(x1*x4*(x1+x2+x3)+x3)
-        # enable solver extension and use the Rust engine
-        m.options.SOLVER_EXTENSION = "RUST"
+        # enable solver extension and use EOPT
+        m.options.SOLVER_EXTENSION = "EOPT"
         m.solve(disp=False)    # solve
         print(x1.value,x2.value,x3.value,x4.value)
         print(m.options.OBJFCNVAL)
 
     Results are written back to the GEKKO variables and options as with any other solve.
-    The option ``m.options.SOLVER`` is not used because the engine has its own interior point solver.
+    EOPT chooses a method automatically and ignores ``m.options.SOLVER``. GEKKO 1.4.0
+    named this option ``"RUST"``. That name is no longer accepted.
+    The continuous minimizer below is 1.7. The integer minimizer is 2::
+
+        m = GEKKO(remote=False)
+        m.options.SOLVER_EXTENSION = "EOPT"
+        x = m.Var(value=1, lb=0, ub=3, integer=True)
+        m.Minimize((x-1.7)**2)
+        m.solve(disp=False)
+        print(x.value, m.model_class, m.solver_engine)  # [2.0] MIQP cpopt-miqp
+        print(m._eopt_result.termination)
+
+    ``m.model_class`` describes the algebra. ``m.solver_engine`` identifies the routine
+    that returned the point. The in-process methods share ``MAX_TIME``. Set a finite
+    budget for difficult integer searches. ``MAX_ITER`` limits iterations per
+    continuous attempt. With its default value the LP solver uses its own simplex
+    pivot limit. Use ``minlp_maximum_iterations`` in ``m.solver_options`` for a
+    branch-and-bound node limit. Nondefault search settings may select GEKKO-RS.
+
+    Check ``m._eopt_result.termination`` before using the answer. An ``optimal``
+    result met the method's optimality tests. A ``local`` result has no global
+    guarantee. A ``feasible_limit`` result is an integer incumbent from an incomplete
+    search. Both can have ``APPSTATUS=1``. Set ``minlp_as_nlp 1`` only to request a
+    ``relaxed`` solution. Unavailable dual metrics can be NaN and multiplier
+    arrays can be empty for integer solves.
 
 Limitations
 ^^^^^^^^^^^
 
-    - NLP solver only in the first release, as described in the warning above.
     - Pre-alpha software. Compare results with the APMonitor executable before the engine
       is used in an application.
     - ``gekko.chemical`` objects and ``GEKKO(remote=True)`` are not supported.
@@ -235,12 +266,12 @@ Limitations
 
     List what the engine cannot solve in a model before a solve::
 
-        from gekko import gk_rust
-        print(gk_rust.check(m,"solve"))  # empty list when the model is supported
+        from gekko import gk_eopt
+        print(gk_eopt.check(m,"solve"))  # empty list when the model is supported
 
     The `user guide <https://github.com/abe-mart/gekko-rust/blob/main/docs/guide/README.md>`_ of
     GEKKO-RS describes the supported modes, options and differences from APMonitor. Where the
-    guide uses the ``gekko_rust`` package, use ``gekko.gk_rust``.
+    guide uses the ``gekko_rust`` package, use ``gekko.gk_eopt``.
 
     The ``gekko-rust`` folder of the GEKKO repository is a different project: a Rust crate for
     writing models in Rust that are solved with the APMonitor executable.

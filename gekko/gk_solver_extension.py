@@ -16,9 +16,15 @@ You should set the m.options.SOLVER_EXTENSION to one of the following:
 (0) GEKKO
 (1) Amplpy
 (2) Pyomo
-"RUST" the Rust engine of Abe Martin (gekko/gk_rust), which runs inside Python without
-       the APMonitor executable. It has its own solver and ignores m.options.SOLVER.
+"EOPT" the engine for embedded systems (gekko/gk_eopt), based on GEKKO-RS by Abe Martin.
+       It runs inside Python without the APMonitor executable and chooses its own method, so
+       it ignores m.options.SOLVER.
 """
+
+def is_eopt(option):
+    """True when the SOLVER_EXTENSION option selects EOPT"""
+    return isinstance(option, str) and option.strip().upper() == "EOPT"
+
 
 def solver_extension(self, disp=True, debug=1):
     """
@@ -29,9 +35,12 @@ def solver_extension(self, disp=True, debug=1):
     solver = self.options.SOLVER
     solver_library = self.options.SOLVER_EXTENSION
 
-    if isinstance(solver_library, str) and solver_library.strip().upper() == "RUST":
-        solver_extension_rust(self, disp=disp, debug=debug)
+    if is_eopt(solver_library):
+        solver_extension_eopt(self, disp=disp, debug=debug)
         return
+
+    if isinstance(solver_library, str) and solver_library.strip().upper() == "RUST":
+        raise ValueError("SOLVER_EXTENSION = 'RUST' is now named EOPT. Use m.options.SOLVER_EXTENSION = 'EOPT'.")
 
     if isinstance(solver, int):
         raise ValueError("Solver extension requires a string for m.options.SOLVER for the solver you want to use")
@@ -46,22 +55,16 @@ def solver_extension(self, disp=True, debug=1):
         # use PYOMO as the solver extension library
         self.solver_extension_pyomo(disp)
     else:
-        raise ValueError("Solver extension library not recognized. Use 1 or 'AMPL' for AMPLPY, 2 or 'PYOMO' for PYOMO, or 'RUST' for the Rust engine. 0 or 'GEKKO' is the APMonitor executable.")
+        raise ValueError("Solver extension library not recognized. Use 1 or 'AMPL' for AMPLPY, 2 or 'PYOMO' for PYOMO, or 'EOPT' for the embedded engine. 0 or 'GEKKO' is the APMonitor executable.")
 
 
-def solver_extension_rust(self, disp=True, debug=1):
+def solver_extension_eopt(self, disp=True, debug=1):
     """
-    Solve with the Rust engine (gekko/gk_rust) inside this process.
+    Solve with EOPT (gekko/gk_eopt) inside this process.
     It never runs the APMonitor executable and never falls back to it.
     """
-    if any(getattr(v, 'integer', False) for v in self._variables + self._parameters):
-        print('WARNING: Integer variables detected with SOLVER_EXTENSION = "RUST".\n'
-              '         The first release of the Rust engine is an NLP solver. Its integer\n'
-              '         search is experimental and may return a local solution.\n'
-              '         Use SOLVER=1 (APOPT) or SOLVER=4 (CPOPT) without the extension\n'
-              '         for mixed-integer problems.')
-    from . import gk_rust
-    gk_rust.solve(self, disp=disp, debug=debug)
+    from . import gk_eopt
+    gk_eopt.solve(self, disp=disp, debug=debug)
 
 
 def solve_with_converter(self, converter, disp=True):

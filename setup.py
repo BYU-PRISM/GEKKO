@@ -35,7 +35,7 @@ Gekko compiles the model into byte-code and provides sparse derivatives to the s
 automatic differentiation. Gekko includes data cleansing functions and standard tag actions for industrially 
 hardened control and optimization on Windows, Linux, MacOS, ARM processors, or any other platform that 
 runs Python. Options are available for local, edge, and cloud solutions to manage memory or compute 
-resources. An optional Rust engine by Abe Martin solves nonlinear programming (NLP) models inside the 
+resources. The optional EOPT engine, based on GEKKO-RS by Abe Martin, solves LP, MILP, QP, MIQP, NLP and MINLP models inside the
 Python process, without the APMonitor executable, for embedded systems.
 
 - [Gekko Homepage](https://apmonitor.com/gekko)
@@ -58,14 +58,14 @@ gui_files = package_files('gekko/static')
 #add APM executable files (apm_rust* is the Rust version, used for CPOPT)
 extra_files = gui_files + ['bin/apm.exe','bin/apm','bin/apm_aarch64','bin/apm_arm','bin/apm_mac',
                            'bin/apm_rust.exe','bin/apm_rust','bin/apm_rust_aarch64','bin/apm_rust_arm',
-                           'bin/apm_rust_mac','bin/THIRD-PARTY-NOTICES.md']
-#add compiled Rust engine by Abe Martin (SOLVER_EXTENSION = "RUST")
+                           'bin/apm_rust_mac']
+#add EOPT, the compiled engine based on GEKKO-RS by Abe Martin (SOLVER_EXTENSION = "EOPT")
 engine_files = ['bin/*.pyd','bin/*.so','LICENSE-MIT','LICENSE-APACHE','THIRD-PARTY-NOTICES.md']
 
 # versions: a (alpha), b (beta), rc (release candidate)
 # update version here, __init__.py, and create a GitHub release
 setup(name='gekko',
-    version='1.4.0',
+    version='1.4.1',
     description='Machine learning and optimization for dynamic systems',
     long_description=long_description,
     long_description_content_type = 'text/markdown',
@@ -98,7 +98,7 @@ setup(name='gekko',
         'numpy>=1.8'#,
         #'ujson',
     ],
-    package_data={'gekko': extra_files, 'gekko.gk_rust': engine_files},
+    package_data={'gekko': extra_files, 'gekko.gk_eopt': engine_files},
     python_requires='>=2.6',
     zip_safe=False)
 

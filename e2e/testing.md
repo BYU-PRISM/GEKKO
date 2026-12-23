@@ -33,9 +33,10 @@ solvers (APOPT=1, BPOPT=2, IPOPT=3, CPOPT=4) by name and number, the retired
 and unknown solver values that are rejected, and the settings passed to a Rust
 `apm` executable.
 
-Tests of the Rust engine (`SOLVER_EXTENSION = "RUST"`) solve small models inside the
-Python process: `python -m unittest gekko.gk_rust_test -v`. They are skipped where Gekko
-has no compiled engine.
+Tests of EOPT, the engine for embedded systems (`SOLVER_EXTENSION = "EOPT"`), solve small models inside the
+Python process: `python -m unittest gekko.gk_eopt_test -v`. They are skipped where Gekko
+has no compiled engine. `python -m unittest gekko.gk_cpopt_test -v` solves small models with
+CPOPT and the distributed `apm_rust` executable.
 
 `gekko-matlab/test_solver_selection.m` checks solver selection in the
 MATLAB interface. Set the `APM_EXE` environment variable to a local `apm`

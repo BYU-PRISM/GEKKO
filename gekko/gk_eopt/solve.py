@@ -1,4 +1,4 @@
-"""Solve a GEKKO 1.3.3 model with the Rust backend and write the results back into it.
+"""Solve a GEKKO model with the Rust backend and write the results back into it.
 
 The result write-back mirrors GEKKO's own ``load_results`` + ``load_JSON`` (integration
 contracts §9) without touching any file or any part of GEKKO's APMonitor path:
@@ -10,7 +10,7 @@ contracts §9) without touching any file or any part of GEKKO's APMonitor path:
 * on failure ``APPSTATUS`` and ``SOLVESTATUS`` are set to ``0`` (GEKKO's defaults read as
   success, so they are never left in place), entity values are left untouched, and
   :class:`SolveError` is raised when ``debug >= 1`` (GEKKO raises on ``@error`` the same way);
-* ``m._rust_result`` always holds a :class:`RustSolveResult` with the full diagnostics.
+* ``m._eopt_result`` always holds a :class:`EoptResult` with the full diagnostics.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from time import perf_counter
 from typing import Any
 
 from . import _native
+from ..gk_solver_extension import is_eopt
 from ._native import GekkoRustError, ModelError
 from .model_adapter import CV_SET_POINTS_ATTR, MEAS_WINDOWS_ATTR, REF_STARTS_ATTR, extract
 
@@ -40,18 +41,18 @@ LOG_COLUMNS = (
 
 
 class SolveError(GekkoRustError):
-    """The Rust solver did not converge (raised by :func:`solve` when ``debug >= 1``).
+    """EOPT did not converge (raised by :func:`solve` when ``debug >= 1``).
 
-    The full diagnostics are in ``.result`` (and in ``m._rust_result``).
+    The full diagnostics are in ``.result`` (and in ``m._eopt_result``).
     """
 
-    def __init__(self, message: str, result: RustSolveResult):
+    def __init__(self, message: str, result: EoptResult):
         super().__init__(message)
         self.result = result
 
 
-class RustSolveResult:
-    """Diagnostics of one Rust solve, attached to the model as ``m._rust_result``.
+class EoptResult:
+    """Diagnostics of one EOPT solve, attached to the model as ``m._eopt_result``.
 
     Attributes: ``status``, ``success``, ``message``, ``objective``, ``iterations``,
     ``solve_time``, ``primal_infeasibility``, ``dual_infeasibility``, ``complementarity``,
@@ -67,6 +68,9 @@ class RustSolveResult:
     """
 
     def __init__(self, report: dict, compiled: Any, p: list, options: dict):
+        self.model_class = report.get("model_class")
+        self.solver_engine = report.get("solver_engine", "gekko-rs")
+        self.termination = report.get("termination", report["status"])
         self.status: str = report["status"]
         self.success: bool = bool(report["success"])
         self.message: str = report["message"]
@@ -130,7 +134,7 @@ class RustSolveResult:
 
     def __repr__(self) -> str:
         return (
-            f"RustSolveResult(status={self.status!r}, objective={self.objective:.10g}, "
+            f"EoptResult(status={self.status!r}, objective={self.objective:.10g}, "
             f"iterations={self.iterations}, solve_time={self.solve_time:.3g}s)"
         )
 
@@ -150,7 +154,7 @@ def solver_options(m: Any) -> dict:
 
     * ``tol = min(RTOL, OTOL)``: the scaled KKT error must be below both tolerances.
     * ``max_iter = MAX_ITER``; ``max_time = MAX_TIME`` (seconds).
-    * ``SOLVER`` is ignored: the Rust backend has a single NLP solver (ADR-0005).
+    * ``SOLVER`` is ignored: the Rust backend chooses its method from the compiled model.
     """
     opts = m.options.__dict__
     rtol = _option_number(opts, "RTOL", 1e-6)
@@ -167,10 +171,10 @@ def solver_options(m: Any) -> dict:
     return {"tol": tol, "max_iter": int(max_iter), "max_time": max_time}
 
 
-def _print_log(res: RustSolveResult, compiled: Any) -> None:
+def _print_log(res: EoptResult, compiled: Any) -> None:
     n_free = len(res.variable_names)
     print("-" * 74)
-    print(f" gekko_rust: Rust interior-point solver ({res.options['algorithm']} method, ADR-0007)")
+    print(f" EOPT: {res.model_class or 'dynamic'} with {res.solver_engine} ({res.termination})")
     print(f" Variables: {n_free}   Constraints: {compiled.num_constraints}")
     print(f" Options: tol={res.options['tol']:g} max_iter={res.options['max_iter']}")
     cold = getattr(compiled, "cold_start", None)
@@ -240,7 +244,7 @@ def _set_output(m: Any, name: str, value: Any) -> None:
     m.options.__dict__[name] = value
 
 
-def _write_back(m: Any, res: RustSolveResult) -> None:
+def _write_back(m: Any, res: EoptResult) -> None:
     if res.time is not None:
         _write_back_dynamic(m, res)
         return
@@ -261,7 +265,7 @@ def _write_back(m: Any, res: RustSolveResult) -> None:
             i.value.change = False
 
 
-def _write_back_dynamic(m: Any, res: RustSolveResult) -> None:
+def _write_back_dynamic(m: Any, res: EoptResult) -> None:
     # As load_JSON after a dynamic APMonitor solve: VALUE holds one value per time point.
     traj = dict(res.trajectories)
     traj.update({alias: traj[target] for alias, target in res.aliases if target in traj})
@@ -288,7 +292,7 @@ def _clear_dropped_meas(m: Any) -> None:
             v.__dict__["MEAS"] = None
 
 
-def _write_cycle_state(m: Any, compiled: Any, res: RustSolveResult) -> None:
+def _write_cycle_state(m: Any, compiled: Any, res: EoptResult) -> None:
     # Cycling (A-26): BIAS is an inout CV option that GEKKO's load_JSON refreshes after every
     # solve, and the IMODE 5 estimation windows (measurements, priors and the solution at every
     # collocation node, A-27) and the IMODE 6 reference trajectory starts (TR_INIT = 1, A-28) are
@@ -323,23 +327,27 @@ def solve(
     debug: int = 1,
     algorithm: str = "filter",
     linear_solver: str = "auto",
-) -> RustSolveResult:
-    """Solve the GEKKO model ``m`` in Rust (IMODE 1 to 9) and write the results back.
+) -> EoptResult:
+    """Solve the GEKKO model ``m`` with EOPT (IMODE 1 to 9) and write the results back.
 
     Equivalent in effect to ``m.solve(disp, debug)`` with ``m.options.SOLVER_EXTENSION =
-    "RUST"`` once :func:`install_extension` (or the GEKKO patch) is in place. Never runs
+    "EOPT"`` once :func:`install_extension` (or the GEKKO patch) is in place. Never runs
     APMonitor and never contacts a server; the only files it writes are the sensitivity files
     that ``SENSITIVITY=1`` asks for (IMODE 1 and 3, A-44), in ``m.path``.
 
     Raises :class:`ModelError` (or a subclass) before solving when the model uses anything
     unsupported, and :class:`SolveError` when the solver does not converge and ``debug >= 1``.
 
-    ``algorithm`` is ``"filter"`` (the robust method with feasibility restoration, used by
-    ``m.solve()``) or ``"interim"`` (the Phase 3 method, kept as an oracle; ADR-0007).
+    The default ``"filter"`` with automatic linear algebra enables structural
+    dispatch. ``"interim"`` requests the original GEKKO-RS interim method.
     ``linear_solver`` is ``"auto"`` (dense up to n + m = 50, sparse above), ``"dense"``,
     ``"sparse"`` (with a threshold-pivoting fallback for zero and small pivots; ADR-0016) or
     ``"sparse-static"`` (the sparse factorization without pivoting).
     """
+    m.model_class = m.solver_engine = None
+    m._eopt_result = None
+    _set_output(m, "APPSTATUS", 0)
+    _set_output(m, "SOLVESTATUS", 0)
     raw = extract(m)
     compiled = _native.compile_raw(raw, "solve")
     _clear_dropped_meas(m)
@@ -363,14 +371,16 @@ def solve(
         retried = _sequential_retry(raw, compiled, report, options, linear_solver)
         if retried is not None:
             report, retry = retried
-    res = RustSolveResult(report, compiled, p, options)
+    res = EoptResult(report, compiled, p, options)
     res.retry = retry
     res.solve_time += cold_secs
     if retry is not None:
         # ITERATIONS and SOLVETIME count every solve of the retry, not only the last.
         res.iterations += retry["extra_iterations"]
         res.solve_time += retry["extra_solve_time"]
-    m._rust_result = res
+    m._eopt_result = res
+    m.model_class = res.model_class
+    m.solver_engine = res.solver_engine
     if disp:
         _print_log(res, compiled)
     _set_output(m, "ITERATIONS", res.iterations)
@@ -418,14 +428,14 @@ def solve(
         if (m.options.__dict__.get("COLDSTART") or 0) >= 1:
             _set_output(m, "COLDSTART", 0)
         if disp:
-            print(" Successful solution (gekko_rust)")
+            print(" Successful solution (EOPT)")
     else:
         _set_output(m, "APPSTATUS", 0)
         _set_output(m, "SOLVESTATUS", 0)
         if debug >= 1:
             after = " after one retry from the sequential start (A-31)" if retry else ""
             raise SolveError(
-                f"@error: Solution Not Found (gekko_rust status '{res.status}': {res.message})"
+                f"@error: Solution Not Found (EOPT status '{res.status}': {res.message})"
                 f"{after}",
                 res,
             )
@@ -497,22 +507,21 @@ def _sequential_retry(raw: dict, compiled: Any, report: dict, options: dict, lin
     return second, retry
 
 
-# ---- SOLVER_EXTENSION = "RUST" dispatch (ADR-0005) --------------------------------------------
+# ---- SOLVER_EXTENSION = "EOPT" dispatch (ADR-0005) --------------------------------------------
 
 _ORIGINAL: dict = {}
 
 
-def _is_rust(m: Any) -> bool:
-    ext = m.options.__dict__.get("SOLVER_EXTENSION")
-    return isinstance(ext, str) and ext.strip().upper() == "RUST"
+def _is_eopt(m: Any) -> bool:
+    return is_eopt(m.options.__dict__.get("SOLVER_EXTENSION"))
 
 
 def install_extension() -> None:
-    """Route ``m.solve()`` to the Rust backend when ``m.options.SOLVER_EXTENSION = "RUST"``.
+    """Route ``m.solve()`` to EOPT when ``m.options.SOLVER_EXTENSION = "EOPT"``.
 
     A runtime equivalent of ``patches/gekko-1.3.3-rust-extension.patch`` for users who cannot
-    patch GEKKO. Idempotent. Models without ``SOLVER_EXTENSION = "RUST"`` go through GEKKO's
-    unchanged code; there is never a fallback from the Rust path to APMonitor.
+    patch GEKKO. Idempotent. Models without ``SOLVER_EXTENSION = "EOPT"`` go through GEKKO's
+    unchanged code; there is never a fallback from EOPT to APMonitor.
     """
     from gekko import GEKKO
 
@@ -524,7 +533,7 @@ def install_extension() -> None:
     orig_ext = GEKKO.solver_extension
 
     def solve_(self, disp=True, debug=1, GUI=False, **kwargs):
-        if _is_rust(self):
+        if _is_eopt(self):
             # GEKKO.solve passes only `disp` to solver_extension; intercept here so that
             # `debug` keeps its meaning (the patch adds `debug=` to that call instead).
             solve(self, disp=disp, debug=debug)
@@ -532,7 +541,7 @@ def install_extension() -> None:
         return orig_solve(self, disp=disp, debug=debug, GUI=GUI, **kwargs)
 
     def solver_extension_(self, disp=True, debug=1):
-        if _is_rust(self):
+        if _is_eopt(self):
             solve(self, disp=disp, debug=debug)
             return None
         return orig_ext(self, disp=disp)

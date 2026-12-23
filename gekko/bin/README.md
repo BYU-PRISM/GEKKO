@@ -40,4 +40,4 @@ import os
 os.environ['GEKKO_APM_EXE'] = '/path/to/apm'
 ```
 
-Only executables are distributed in this folder. The source code of APMonitor and of the solvers is not part of Gekko. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for software that the Rust version includes.
+Only executables are distributed in this folder. The source code of APMonitor and of the solvers is not part of Gekko.

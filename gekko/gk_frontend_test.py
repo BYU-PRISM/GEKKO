@@ -552,13 +552,27 @@ class CpoptRunTests(FrontEndTestCase):
             setattr(m.options, name, value)
         uname = ('Linux', 'host', release, '#1', machine)
         result = type('Uname', (tuple,), {'release': release})(uname)
-        with patch.dict(os.environ), patch('gekko.gekko.sys.platform', system), \
+        # A platform wheel only ships its own binaries. Simulate other
+        # platforms' bin directories together with their uname and access calls.
+        installed = os.path.isfile
+        def available(path):
+            return (os.path.basename(path).startswith('apm') and
+                    os.path.basename(os.path.dirname(path)) == 'bin') or installed(path)
+        with patch('gekko.gekko.os.path.isfile', available), patch.dict(os.environ), patch('gekko.gekko.sys.platform', system), \
                 patch('gekko.gekko.os.uname', lambda: result, create=True), \
                 patch('gekko.gekko.os.access', lambda *a: True):
             os.environ.pop('GEKKO_APM_EXE', None)
             solve(m, fake)
-        self.assertTrue(os.path.isfile(fake.command[0]), fake.command[0])
         return os.path.basename(fake.command[0])
+
+    def test_installed_executables(self):
+        for solver in (1, 4):
+            m, x, fake = self.simple()
+            m.options.SOLVER = solver
+            with patch.dict(os.environ):
+                os.environ.pop('GEKKO_APM_EXE', None)
+                solve(m, fake)
+            self.assertTrue(os.path.isfile(fake.command[0]), fake.command[0])
 
     def test_executable_of_each_platform(self):
         wsl = '5.15.0-microsoft-standard-WSL2'

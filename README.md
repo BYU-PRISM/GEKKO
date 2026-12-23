@@ -29,18 +29,18 @@ GEKKO runs in remote mode (solved on high performance server) or on a local CPU 
 | 3 | IPOPT (default) | LP, QP, NLP |
 | 4 | CPOPT (beta, `remote=False` only) | LP, QP, NLP, MILP, MIQP, MINLP |
 
-### Rust engine for embedded systems
+### EOPT for embedded systems
 
-An optional engine solves the model inside the Python process, without the APMonitor executable or model files:
+EOPT is an optional engine that solves the model inside the Python process, without the APMonitor executable or model files:
 
 ```python
 m = GEKKO(remote=False)
 # ... model ...
-m.options.SOLVER_EXTENSION = "RUST"
+m.options.SOLVER_EXTENSION = "EOPT"
 m.solve()
 ```
 
-The engine is [GEKKO-RS](https://github.com/abe-mart/gekko-rust), created by [Abe Martin](https://github.com/abe-mart), one of the original authors of GEKKO. **Limitation: the first release is a nonlinear programming (NLP) solver.** For models with integer variables use APOPT (`SOLVER=1`) or CPOPT (`SOLVER=4`) without the extension. The APMonitor executables remain the default. See the [documentation](https://gekko.readthedocs.io/en/latest/solver_extension.html) for the platforms and limitations.
+EOPT is based on [GEKKO-RS](https://github.com/abe-mart/gekko-rust), created by [Abe Martin](https://github.com/abe-mart), one of the original authors of GEKKO. GEKKO 1.4.1 adds automatic LP, MILP, QP, MIQP, NLP and MINLP selection with embedded CPOPT routines. Inspect `m.model_class`, `m.solver_engine` and `m._eopt_result.termination` after solving. A local solution or an incumbent at a search limit may be suboptimal. The APMonitor executables remain the default. See the [documentation](https://gekko.readthedocs.io/en/latest/solver_extension.html) for the platforms and limitations.
 
 ## What does GEKKO do?
 
@@ -84,7 +84,7 @@ When the system of equations does not converge, APMonitor produces a convergence
 
 * [gekko-matlab](gekko-matlab): a MATLAB interface that writes APMonitor models and runs the same `apm` executable as the Python package, without Python.
 * [gekko-rust](gekko-rust): a Rust crate with the modeling features of the Python package. It writes APMonitor models and runs the same `apm` executable, without Python.
-* [abe-mart/gekko-rust](https://github.com/abe-mart/gekko-rust): GEKKO-RS by Abe Martin, the Gekko Python front-end with a Rust backend implementation. The compiled engine is included in the Python package as `gekko.gk_rust`.
+* [abe-mart/gekko-rust](https://github.com/abe-mart/gekko-rust): GEKKO-RS by Abe Martin, the basis of EOPT: the Gekko Python front-end with a Rust backend implementation. The compiled engine is included in the Python package as `gekko.gk_eopt`.
 
 ## Open-Source Modeling
 
