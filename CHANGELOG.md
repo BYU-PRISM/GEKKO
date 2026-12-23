@@ -38,7 +38,7 @@ All notable changes to the GEKKO project are documented in this file.
 - Gekko Rust implementation in `gekko-rust`: a Rust crate with the modeling features of the Python package that runs the `apm` executable
 - Unit tests for the Python front end (`gekko/gk_frontend_test.py`), remote requests (`gekko/apm_test.py`) and the Rust engine (`gekko/gk_rust_test.py`)
 ### Changed
-- Solvers are APOPT (1), BPOPT (2), IPOPT (3) and CPOPT (4). Values 5 to 8, `MINOS` and `SNOPT` are retired and raise a `ValueError`
+- Solvers are APOPT (1), BPOPT (2), IPOPT (3) and CPOPT (4). Values 5 to 8, are retired and raise a `ValueError`
 - Logic functions with binary variables (`abs3`, `if3`, `max3`, `min3`, `sign3`, `sos1`) keep CPOPT when it is selected. They switch to APOPT otherwise
 - Unnamed remote models have a unique name on the server so that users behind the same network address do not clear each other's models
 - A solve that exceeds `MAX_TIME` stops the solver process and every process it started
