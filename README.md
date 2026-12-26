@@ -18,14 +18,14 @@ The [most recent version is listed on PyPi](https://pypi.org/project/gekko/). Yo
 pip install --upgrade gekko
 ```
 
-GEKKO runs in remote mode (solved on high performance server) or on a local CPU when option ```remote=False``` such as ```m=GEKKO(remote=False)```. The pip package includes the Windows executable (apm.exe), a Linux executable (apm), a MacOS executable (apm_mac), and Linux ARM processor executables such as for a Raspberry Pi (apm_arm and apm_aarch64). It also includes the Rust version of these executables (apm_rust), which Gekko runs for the CPOPT solver. With Linux under WSL on x86 platform, the Windows executable is used. Gekko can be used with remote server access (default option) for all operating systems.
+GEKKO runs in remote mode (solved on high performance server) or on a local CPU when option ```remote=False``` such as ```m=GEKKO(remote=False)```. The pip package includes the APMonitor executable for Windows (apm_rust.exe), Linux (apm_rust), MacOS on Intel and Apple silicon (apm_rust_mac), and Linux ARM processors such as a Raspberry Pi (apm_rust_arm and apm_rust_aarch64). One executable runs all solvers. The earlier executables (apm.exe, apm, apm_mac, apm_arm and apm_aarch64) are included for models that the Rust version does not support, such as models with `gekko.chemical` objects. Gekko selects them automatically. Gekko can be used with remote server access (default option) for all operating systems.
 
 ### Solvers
 
 | `m.options.SOLVER` | Solver | Problem types |
 |---|---|---|
 | 1 | APOPT | LP, QP, NLP, MILP, MINLP |
-| 2 | BPOPT | LP, QP, NLP |
+| 2 | BPOPT | LP, QP, NLP. MILP and MINLP in steady state with `remote=False` |
 | 3 | IPOPT (default) | LP, QP, NLP |
 | 4 | CPOPT (beta, `remote=False` only) | LP, QP, NLP, MILP, MIQP, MINLP |
 
@@ -40,7 +40,7 @@ m.options.SOLVER_EXTENSION = "EOPT"
 m.solve()
 ```
 
-EOPT is based on [GEKKO-RS](https://github.com/abe-mart/gekko-rust), created by [Abe Martin](https://github.com/abe-mart), one of the original authors of GEKKO. GEKKO 1.4.1 adds automatic LP, MILP, QP, MIQP, NLP and MINLP selection with embedded CPOPT routines. Inspect `m.model_class`, `m.solver_engine` and `m._eopt_result.termination` after solving. A local solution or an incumbent at a search limit may be suboptimal. The APMonitor executables remain the default. See the [documentation](https://gekko.readthedocs.io/en/latest/solver_extension.html) for the platforms and limitations.
+EOPT is based on [GEKKO-RS](https://github.com/abe-mart/gekko-rust), created by [Abe Martin](https://github.com/abe-mart), one of the original authors of GEKKO. GEKKO 1.4.1 added automatic LP, MILP, QP, MIQP, NLP and MINLP selection with embedded CPOPT routines. Inspect `m.model_class`, `m.solver_engine` and `m._eopt_result.termination` after solving. A local solution or an incumbent at a search limit may be suboptimal. The APMonitor executables remain the default. See the [documentation](https://gekko.readthedocs.io/en/latest/solver_extension.html) for the platforms and limitations.
 
 ## What does GEKKO do?
 

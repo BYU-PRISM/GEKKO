@@ -203,7 +203,7 @@ Model Functions
 
 	* Write options to .dbs file
 
-	* Solve the problem using apm.exe 
+	* Solve the problem using the APMonitor executable 
 
 	* Load results into python variables.
 

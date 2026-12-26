@@ -174,7 +174,7 @@ class ResultLoadingTests(FrontEndTestCase):
     def test_earlier_answer_is_not_reported_when_apm_writes_nothing(self):
         m, x, fake = self.simple()
         solve(m, fake)
-        with self.assertRaisesRegex(IOError, 'results.json'):
+        with self.assertRaisesRegex(Exception, 'Solution Not Found'):
             solve(m, FakeApm(out='stopped early\n'))
 
     def test_earlier_answer_files_are_removed_before_each_run(self):
@@ -450,10 +450,19 @@ class SolverSelectionTests(FrontEndTestCase):
             solve(m, fake)
         return 'Integer constraints will be relaxed' in shown.getvalue()
 
+    def test_bpopt_integer_warning_follows_local_engine(self):
+        with patch.dict(os.environ):
+            os.environ.pop('GEKKO_APM_EXE', None)
+            for value in (2, 'BPOPT'):
+                for enabled, integer, relaxed in (('0', '1', True), ('1', '1', False), ('1', '0', True)):
+                    os.environ['GEKKO_APM_RUST'] = enabled
+                    os.environ['APM_BPOPT_MINLP'] = integer
+                    self.assertEqual(self.integer_warning(value), relaxed)
+
     def test_integer_warning_only_for_solvers_that_relax(self):
-        for value in (1, 4, 'APOPT', 'cpopt'):
+        for value in (1, 2, 4, 'APOPT', 'BPOPT', 'cpopt'):
             self.assertFalse(self.integer_warning(value), value)
-        for value in (0, 2, 3, 'BPOPT', 'IPOPT'):
+        for value in (0, 3, 'IPOPT'):
             self.assertTrue(self.integer_warning(value), value)
 
     def test_solver_option_file_names(self):
@@ -545,7 +554,7 @@ class CpoptRunTests(FrontEndTestCase):
         self.assertEqual(fake.env['APM_GEKKO_STORE'], '1')
         self.assertNotIn('UNRELATED', fake.env)
 
-    def executable(self, solver, system, machine='x86_64', release='6.1', **options):
+    def executable(self, solver, system, machine='x86_64', release='6.1', legacy=True, **options):
         m, x, fake = self.simple()
         m.options.SOLVER = solver
         for name, value in options.items():
@@ -556,8 +565,9 @@ class CpoptRunTests(FrontEndTestCase):
         # platforms' bin directories together with their uname and access calls.
         installed = os.path.isfile
         def available(path):
-            return (os.path.basename(path).startswith('apm') and
-                    os.path.basename(os.path.dirname(path)) == 'bin') or installed(path)
+            if os.path.basename(os.path.dirname(path)) == 'bin':
+                return os.path.basename(path).startswith('apm' if legacy else 'apm_rust')
+            return installed(path)
         with patch('gekko.gekko.os.path.isfile', available), patch.dict(os.environ), patch('gekko.gekko.sys.platform', system), \
                 patch('gekko.gekko.os.uname', lambda: result, create=True), \
                 patch('gekko.gekko.os.access', lambda *a: True):
@@ -566,7 +576,7 @@ class CpoptRunTests(FrontEndTestCase):
         return os.path.basename(fake.command[0])
 
     def test_installed_executables(self):
-        for solver in (1, 4):
+        for solver in (0, 1, 2, 3, 4):
             m, x, fake = self.simple()
             m.options.SOLVER = solver
             with patch.dict(os.environ):
@@ -574,6 +584,28 @@ class CpoptRunTests(FrontEndTestCase):
                 solve(m, fake)
             self.assertTrue(os.path.isfile(fake.command[0]), fake.command[0])
 
+    def test_rust_executable_runs_every_solver(self):
+        with patch.dict(os.environ):
+            os.environ.pop('GEKKO_APM_RUST', None)
+            os.environ.pop('GEKKO_APM_EXE', None)
+            for value in (0, 1, 2, 3, 4):
+                for mixed, chemical in ((False, False), (True, False), (True, True)):
+                    m, x, fake = self.simple()
+                    if chemical:
+                        m._compounds.append('water')
+                    m.options.SOLVER = value
+                    installed = os.path.isfile
+                    def present(path):
+                        if os.path.basename(os.path.dirname(path)) == 'bin':
+                            return os.path.basename(path) in (('apm', 'apm_rust') if mixed else ('apm_rust',))
+                        return installed(path)
+                    linux = ('Linux', 'host', '6.1', '#1', 'x86_64')
+                    uname = type('Uname', (tuple,), {'release': '6.1'})(linux)
+                    with patch('gekko.gekko.sys.platform', 'linux'), patch('gekko.gekko.os.path.isfile', present), patch('gekko.gekko.os.uname', lambda: uname, create=True):
+                        solve(m, fake)
+                    self.assertEqual(os.path.basename(fake.command[0]), 'apm' if chemical and value != 4 else 'apm_rust')
+
+    @patch.dict(os.environ, {'GEKKO_APM_RUST': '0'})
     def test_executable_of_each_platform(self):
         wsl = '5.15.0-microsoft-standard-WSL2'
         for system, machine, release, file, rust in (
@@ -586,6 +618,55 @@ class CpoptRunTests(FrontEndTestCase):
             for solver in (0, 1, 2, 3):
                 self.assertEqual(self.executable(solver, system, machine, release, WSL_EXE=1), file)
             self.assertEqual(self.executable('CPOPT', system, machine, release, WSL_EXE=1), rust)
+            # Without the earlier executable the Rust one runs every solver.
+            for solver in (0, 1, 2, 3, 4):
+                self.assertEqual(self.executable(solver, system, machine, release, legacy=False, WSL_EXE=1), rust)
+
+    def test_sysid_gains_have_the_units_of_the_data(self):
+        import numpy as np
+        u = np.repeat([[0., 1], [2, -1], [-3, 2], [1, 3], [2, -2]], 8, axis=0)
+        y = np.zeros((40, 2))
+        for k in range(1, 40):
+            y[k] = [.8*y[k-1, 0] + .3*u[k-1, 0] + .1*u[k-1, 1], .6*y[k-1, 1] + 8*u[k-1, 0] - 2*u[k-1, 1]]
+        for scale in (True, False):
+            with contextlib.redirect_stdout(io.StringIO()):
+                gains = self.model().sysid(np.arange(40.), u, y, pred='meas', scale=scale)[2]
+            np.testing.assert_allclose(gains, [[1.5, .5], [20, -5]], rtol=1e-6)
+
+    def refused_twice(self, solver=3, imode=3, cycles=0, text='@refuse: object type vsum'):
+        m, x, fake = self.simple()
+        m.options.SOLVER, m.options.IMODE, m.options.CYCLECOUNT = solver, imode, cycles
+        if imode > 3:
+            m.time = [0, 1]
+        good, used = fake.files, []
+        def run(command, **kwargs):
+            used.append(os.path.basename(command[0]))
+            rust = used[-1].startswith('apm_rust')
+            return FakeApm({} if rust else good, err=text if rust else '')(command, **kwargs)
+        with patch('gekko.gekko.os.path.isfile', self.with_both), patch.dict(os.environ), \
+                patch('gekko.gekko.sys.platform', 'win32'):
+            os.environ.pop('GEKKO_APM_EXE', None)
+            os.environ.pop('GEKKO_APM_RUST', None)
+            for k in range(2):
+                try:
+                    solve(m, run)
+                except Exception as error:
+                    used.append('refused' if 'apm refused the run' in str(error) else 'failed')
+        return used
+
+    @staticmethod
+    def with_both(path, installed=os.path.isfile):
+        return os.path.basename(path) in ('apm.exe', 'apm_rust.exe') or installed(path)
+
+    def test_earlier_executable_solves_a_refused_model(self):
+        # The next solve of the same mode starts with the earlier executable.
+        self.assertEqual(self.refused_twice(), ['apm_rust.exe', 'apm.exe', 'apm.exe'])
+        # CPOPT is only in the Rust executable.
+        self.assertEqual(self.refused_twice(solver=4), ['apm_rust.exe', 'refused'] * 2)
+        # The state of a started sequence is not available to the earlier one.
+        self.assertEqual(self.refused_twice(imode=6, cycles=3), ['apm_rust.exe', 'refused'] * 2)
+        # A solve that fails for another reason is not repeated.
+        self.assertEqual(self.refused_twice(text='inf_pr=1'), ['apm_rust.exe', 'failed'] * 2)
 
     def test_refused_run_is_an_error(self):
         m, x, fake = self.simple()

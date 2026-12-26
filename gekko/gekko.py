@@ -2105,6 +2105,11 @@ class GEKKO(object):
                 for j in range(ny):
                     ypred[i,j] = ypred[i,j]*y_range[j]+y_min[j]
 
+        # steady state gains in the units of u and y
+        for j in range(ny):
+            for k in range(nu):
+                K[j][k] = np.sum(beta[j,:,k]) / (1.0-np.sum(alpha[:,j]))
+
         # create parameter dictionary
         p = {'a': alpha, 'b': beta, 'c': gamma}
 
@@ -2167,6 +2172,282 @@ class GEKKO(object):
 
 
     #%% Get a solution
+    def _rust_observations(self, previous):
+        """Separate regression observations from the fitted CV outputs."""
+        observed = {}
+        for p in self._variables:
+            if p.type != 'CV' or p.FSTATUS != 1 or p.MEAS is not None or getattr(p,'_override_csv',None):
+                continue
+            key = (id(p),p.name)
+            v = p.value
+            if v.change is True:
+                a = np.asarray(v.value)
+                if a.ndim==1 and a.size and a.dtype.kind in 'fiu' and np.isfinite(a).all():
+                    observed[key] = a.copy()
+            elif previous and key in previous[3]:
+                a = previous[3][key].copy()
+                if isinstance(v.change,list):
+                    a = a.astype(float)
+                    a[v.change] = np.asarray(v.value)[v.change]
+                observed[key] = a
+        return observed
+
+    def _rust_write_inputs(self, write_model, observed=None):
+        """Supply plain inputs when the engine has no matching dynamic restart."""
+        import numpy as np
+        mode = self.options.IMODE
+        previous = self.__dict__.get('_rust_input_layout')
+        if mode > 3:
+            size = len(self.time)
+        elif mode == 2:
+            sizes = [np.size(p.value.value) for p in self._variables+self._parameters
+                     if p.value.change is not False and np.size(p.value.value)>1]
+            size = sizes[0] if sizes else previous[2]
+        else:
+            size = 1
+        staged = []
+        for p in self._parameters:
+            v = p.value
+            # Generated models omit list-valued inputs on repeat solves.
+            # Reuse a uniform fixed FV even after STATUS was turned off.
+            fixed = (p.type == 'FV' and not p.STATUS
+                     and (not p.FSTATUS or mode in (1,3))
+                     and (mode == 2 or (not self._connections and (write_model or not p.name.startswith('int_'))))
+                     and not getattr(p,'_override_csv',None)
+                     and (p.MEAS is None or write_model))
+            if ((p.type is not None and not fixed) or (not write_model and v.change is True)
+                    or not isinstance(v.value,(list,np.ndarray))):
+                continue
+            # There is no changed CSV column for a new measurement alone.
+            # Keep the caller's VALUE and change marker intact on failure.
+            # A new VALUE takes precedence. Measurements often are NumPy scalars.
+            # Any positive FSTATUS uses the full measurement in a steady model.
+            if (fixed and write_model and v.change is False and p.FSTATUS is not None and 0 < p.FSTATUS <= 1
+                    and isinstance(p.MEAS,(float,int,np.floating,np.integer))
+                    and np.isfinite(p.MEAS)):
+                staged.append((v,v.value,v.change,p.MEAS if type(p.MEAS) in (float,int) else float(p.MEAS)))
+                continue
+            # A previous steady FV result is normally one Python scalar.
+            # Avoid allocating a NumPy array and reducing a singleton.
+            if (write_model and fixed and isinstance(v.value,list) and len(v.value)==1
+                    and type(v.value[0]) in (float,int)):
+                staged.append((v,v.value,v.change,v.value[0]))
+                continue
+            values = np.asarray(v.value).reshape(-1)
+            if not values.size or values.dtype.kind not in 'fiu':
+                continue
+            if fixed and not np.all(values == values[0]):
+                continue
+            if write_model and v.change is True and values.size > 1:
+                continue
+            if values.size!=size:
+                if not np.all(values==values[0]):
+                    raise ValueError('Supply a new profile for '+p.name+' after the horizon change')
+                values = np.full(size,values[0])
+            staged.append((v,v.value,v.change,values))
+        if observed:
+            for p in self._variables:
+                a = observed.get((id(p),p.name))
+                if a is not None and p.value.change is not True:
+                    if (len(a)!=size and mode==2 and not any(
+                            q.type in ('FV','MV') and q.STATUS for q in self._parameters)):
+                        # A prediction has nothing to fit. Leave out the
+                        # measurements of the earlier data set.
+                        continue
+                    if len(a)!=size:
+                        raise ValueError('Supply new measurements for '+p.name+' after the horizon change')
+                    staged.append((p.value,p.value.value,p.value.change,a))
+        try:
+            for v,_,_,values in staged:
+                if write_model:
+                    v.value = values if type(values) in (float,int) else values[0].item()
+                else:
+                    v.value = values
+                    v.change = True
+            return self._build_model() if write_model else self._write_csv()
+        finally:
+            for v,old,flag,_ in staged:
+                v.value = old
+                v.change = flag
+
+    def _rust_estimator_key(self):
+        """Identify the same generated estimator across clear_data()."""
+        if (self._model == 'provided' or self._csv_status == 'provided'
+                or self._connections or self._objects or self.time is None or self.options.IMODE != 5 or self.options.SOLVER not in (1,2,3)
+                or not any(p.type == 'FV' for p in self._parameters)):
+            return None
+        return (id(self), self._path, self._model_name, self.options.SOLVER,
+                self.options.CYCLECOUNT, self.options.NODES, tuple(self.time),
+                tuple((id(p),p.name,p.type) for p in self._parameters+self._variables),
+                tuple(map(str,self._equations)),tuple(self._inter_equations),
+                tuple(map(str,self._objectives)))
+
+    def _rust_fv_memory(self):
+        # Only keep measured FV inputs. Neither estimates nor state and
+        # measurement trajectories should survive a clear_data() cold start.
+        import math, os, re
+        try:
+            key = self._rust_estimator_key()
+            prior = self.__dict__.pop('_rust_last_estimator',None)
+            if key is None or prior is None or prior[0] != key:
+                return None
+            path, stamp = prior[1:]
+            stat = path.stat()
+            if (path.is_symlink() or (stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns,stat.st_ctime_ns) != stamp
+                    or stat.st_size > 16777216):
+                return None
+            names = {p.name for p in self._parameters if p.type == 'FV'
+                     and re.fullmatch('[a-z][a-z0-9_]*',p.name)}
+            held = {}
+            with path.open() as stream:
+                opened = os.fstat(stream.fileno())
+                if (opened.st_dev,opened.st_ino,opened.st_size,opened.st_mtime_ns,opened.st_ctime_ns) != stamp:
+                    return None
+                if not stream.readline().startswith('opt-v3 5 '+str(key[5])+' '):
+                    return None
+                grid = stream.readline().split()
+                if grid != ['grid',str(key[5]),str(len(key[6])-1),str(key[4])]:
+                    return None
+                for line in stream:
+                    if not line.startswith('s '):
+                        break
+                    if line.startswith('s measp:'):
+                        name,value = line[8:].split()
+                        if name in names:
+                            if name in held or not math.isfinite(float(value)):
+                                return None
+                            held[name] = float(value)
+                final = os.fstat(stream.fileno())
+                if (final.st_dev,final.st_ino,final.st_size,final.st_mtime_ns,final.st_ctime_ns) != stamp:
+                    return None
+            return (key,held) if held else None
+        except (OSError,TypeError,ValueError):
+            return None
+
+    def _rust_apply_fvs(self, memory):
+        import csv
+        from pathlib import Path
+        if (self.options.COLDSTART != 1 or memory[0] != self._rust_estimator_key()
+                or self.options.CSV_READ != 2):
+            return
+        root = Path(self._path)
+        dbs = root/'measurements.dbs'
+        data = root/(self._model_name+'.csv')
+        model = root/(self._model_name+'.apm')
+        if (any(p.is_symlink() or not p.is_file() for p in (data,dbs,model))
+                or any(root.glob('*_opt.t0')) or self._connections):
+            return
+        with data.open() as stream:
+            columns = {name.strip().lower() for name in next(csv.reader(stream),[])}
+        declared = {line.split('>=',1)[0].split('<=',1)[0].strip() for line in model.read_text().splitlines()}
+        options = {line.split('=',1)[0].strip().lower() for line in dbs.read_text().splitlines()}
+        extra = []
+        for p in self._parameters:
+            name = p.name
+            if (name in memory[1] and name in declared and name not in columns
+                    and name+'.meas' not in options and p.FSTATUS in (None,1)):
+                extra.append(name+'.MEAS = '+str(memory[1][name])+'\n')
+        if extra:
+            with dbs.open('a') as stream:
+                stream.writelines(extra)
+
+    def _rust_steady_start(self):
+        """One-use proof for switching a plain steady ODE to simulation."""
+        import math, re
+        from pathlib import Path
+        try:
+            if (self._model == 'provided' or self._csv_status == 'provided'
+                    or self.options.CYCLECOUNT != 1 or self.options.COLDSTART != 0
+                    or self.options.SOLVER_EXTENSION or self.solver_options
+                    or not 0 < len(self._variables) <= 128 or len(self._parameters)>128
+                    or any(v.type or v.name.startswith('int_') for v in self._variables+self._parameters)):
+                return None
+            root = Path(self._path)
+            source = (root/(self._model_name+'.apm')).read_text()
+            if '$' not in source or len(source)>262144:
+                return None
+            # Preserve all model structure except scalar initial guesses.
+            lines = source.splitlines()
+            for section, items in [('Variables',self._variables),('Parameters',self._parameters)]:
+                if not items:
+                    continue
+                at = lines.index(section)+1
+                if lines.index('End '+section) != at+len(items):
+                    return None
+                for i,v in enumerate(items,at):
+                    name,eq,value = lines[i].strip().partition('=')
+                    if (name.strip()!=v.name or not re.fullmatch('[a-z][a-z0-9_]{0,30}',v.name)
+                            or (eq and (self.options.IMODE==4 or not math.isfinite(float(value))))):
+                        return None
+                    lines[i] = v.name
+            vals = {}
+            for v in self._variables+self._parameters:
+                if v.name in vals:
+                    return None
+                vals[v.name] = float(v.value[0])
+            if not all(math.isfinite(x) for x in vals.values()):
+                return None
+            if any(len(v.value)!=1 or v.value.change for v in self._variables):
+                return None
+            if self.options.IMODE == 4:
+                # Validate the staged data as well as the in-memory input.
+                # Do not transfer steady state to an unrelated CSV profile.
+                profiles = {'time': self.time}
+                profiles.update((v.name, [v.value[0]]*len(self.time) if len(v.value)==1
+                                 else v.value) for v in self._parameters)
+                if len(profiles) != 1+len(self._parameters) or any(
+                        len(v) != len(self.time) for v in profiles.values()):
+                    return None
+                with (root/(self._model_name+'.csv')).open() as f:
+                    names = f.readline().strip().split(',')
+                    if len(names)!=len(profiles) or set(names)!=set(profiles):
+                        return None
+                    for k in range(len(self.time)):
+                        row = f.readline().strip().split(',')
+                        if len(row)!=len(names) or any(float(v)!=float(profiles[n][k])
+                                                       for n,v in zip(names,row)):
+                            return None
+                    if f.read(1):
+                        return None
+            restart = (root/'rto.t0').read_bytes()
+            check = dict(vals)
+            for row in restart.decode().splitlines()[1:]:
+                val,name,*flags = row.split()
+                if not name.startswith('ss.') or not math.isclose(check.pop(name[3:]),float(val),rel_tol=6e-9):
+                    return None
+            if check:
+                return None
+            initial = ';'.join(v.name+'='+repr(vals[v.name]) for v in self._variables)
+            return id(self),self._path,self._model_name,self.options.SOLVER,lines,restart,vals,initial
+        except (AttributeError, KeyError, IndexError, ValueError, OSError, TypeError, OverflowError):
+            return None
+
+    def _legacy_exe(self):
+        """Path of the earlier APMonitor executable for this platform."""
+        folder = os.path.join(os.path.dirname(os.path.realpath(__file__)),'bin')
+        if sys.platform in ('win32','win64'): # Windows 32 or 64 bit
+            name = 'apm.exe'
+        elif sys.platform=='darwin': # MacOS
+            name = 'apm_mac'
+        elif sys.platform in ('linux','linux2'): # Linux
+            machine = os.uname()[4]
+            if machine.startswith(('aarch64','arm64')): # ARM64 / AARCH64 processor
+                name = 'apm_aarch64'
+            elif machine.startswith(('arm','aarch')): # ARM / AARCH processor 32-bit
+                name = 'apm_arm'
+            elif "Microsoft" in os.uname().release or "WSL" in os.uname().release:
+                if self.options.WSL_EXE==0:
+                    name = 'apm' # Linux binary
+                elif self.options.WSL_EXE==1:
+                    name = 'apm.exe' # WSL is able to run win32 binaries
+                else:
+                    raise ValueError("WSL executable selection not recognized. Use 0 for Linux executable, or 1 (default) for Windows executable.")
+            else: # Other Linux
+                name = 'apm'
+        else:
+            raise Exception('Platform '+sys.platform+' not supported for local solve, set remote=True')
+        return os.path.join(folder,name)
+
     def solve(self,disp=True,debug=1,GUI=False,**kwargs):
         """Solve the optimization problem.
 
@@ -2177,6 +2458,11 @@ class GEKKO(object):
         -Solve the problem using the apm.exe commandline interface.
         -Load results into python variables.
         """
+        cleared_fvs = self.__dict__.pop('_rust_cleared_fvs',None)
+        self.__dict__.pop('_rust_last_estimator',None)
+        prior_steady = self.__dict__.pop('_rust_prior_steady',None)
+        cleared_cycle = self.__dict__.pop('_rust_cleared_cycle', None)
+        self.__dict__.pop('_rust_last_simulation', None)
         if 'remote' in kwargs:
             raise TypeError('"remote" argument has been moved to model initialization (GEKKO(remote=True))')
         
@@ -2187,12 +2473,46 @@ class GEKKO(object):
             getattr(v, 'integer', False)
             for v in (self._variables + self._parameters)
         )
-        if has_integer and not GEKKO.is_eopt(self.options.SOLVER_EXTENSION):
+        extension = self.options.SOLVER_EXTENSION
+        # Gekko runs its Rust executable for every solver. The earlier one is
+        # kept for what the Rust executable does not support: gekko.chemical
+        # objects and any solve that it refuses. GEKKO_APM_RUST=0 selects the
+        # earlier executable for solvers 0 to 3.
+        local_rust = (not self._remote and not extension
+                      and not os.environ.get('GEKKO_APM_EXE'))
+        solve_kind = (self.options.IMODE, self.options.SOLVER)
+        if (local_rust and self.options.SOLVER != 4
+                and (os.environ.get('GEKKO_APM_RUST') == '0' or self._compounds
+                     or solve_kind in self.__dict__.get('_legacy_solves', ()))):
+            local_rust = not os.path.isfile(self._legacy_exe())
+        if has_integer and not GEKKO.is_eopt(extension):
             solver = self.options.SOLVER
             # APOPT (1) and CPOPT (4, the pure-Rust CPOPT engines: cpopt-miplib /
             # cpopt-minlp) both enforce integrality
             supports_mip = solver in (1, 4) or str(solver).upper() in ('APOPT', 'CPOPT')
-            if not supports_mip:
+            steady_bpopt = (not self._remote and not extension and self.options.IMODE == 3
+                            and (solver == 2 or str(solver).upper() == 'BPOPT'))
+            if steady_bpopt and local_rust:
+                supports_mip = os.environ.get('APM_BPOPT_MINLP') != '0'
+            # Mode 2 may fix binary switches before the continuous solve.
+            # Most general integer models remain unsupported in this mode.
+            if (local_rust and not extension and self.options.IMODE == 2
+                    and (solver == 2 or str(solver).upper() == 'BPOPT')):
+                if disp:
+                    print('Rust BPOPT mode 2 supports limited binary switch models. '
+                          'Check the solver output for integer verification.')
+            elif (local_rust and not extension and self.options.IMODE == 6
+                  and (solver == 2 or str(solver).upper() == 'BPOPT')
+                  and any(p.name.lower().startswith('int_') for p in self._parameters)
+                  and os.environ.get('APM_BPOPT_CONTROL') == '1' and os.environ.get('APM_MV_MINLP','1') == '1'):
+                if disp:
+                    print('Experimental BPOPT integer control requires a verified feasible '
+                          'incumbent. Unsupported models can be refused.')
+            elif steady_bpopt and os.environ.get('GEKKO_APM_EXE'):
+                print('Check integer enforcement in the BPOPT executable selected by GEKKO_APM_EXE.')
+            elif steady_bpopt and local_rust and not supports_mip:
+                print('WARNING: APM_BPOPT_MINLP=0. Integer constraints will be relaxed.')
+            elif not supports_mip:
                 print("WARNING: Integer variables detected, but the selected solver "
                       f"(SOLVER={solver})\n"
                       "         does not support mixed-integer optimization.\n"
@@ -2239,34 +2559,159 @@ class GEKKO(object):
         if timing == True:
             t = time.time()
         # Build the model
-        if self._model != 'provided': #no model was provided
-            self._build_model()
+        previous_layout = self.__dict__.get('_rust_input_layout')
+        eligible = (self._model != 'provided'
+                   and self._csv_status != 'provided'
+                   and (self.options.CSV_READ == 2 or self.options.IMODE in (1,3))
+                   and not self._remote and not extension and not os.environ.get('GEKKO_APM_EXE')
+                   and (self.options.SOLVER == 4 or local_rust and self.options.SOLVER in (1,2,3))
+                   and self.options.IMODE in range(1,10))
+        # MEAS is a DBS input independent of the numeric CSV read mode.
+        # A simultaneous value edit makes the CSV writer consume it even
+        # when the solver will ignore the CSV. Keep file staging separate.
+        control_edits = (self.options.IMODE == 6 and not self._remote and not extension
+                         and self._model != 'provided' and self._csv_status != 'provided'
+                         and not os.environ.get('GEKKO_APM_EXE')
+                         and self.options.CSV_READ in (0, 1, 2)
+                         and (self.options.SOLVER == 4 or local_rust and self.options.SOLVER in (1, 2, 3)))
+        if control_edits:
+            self.options.APPSTATUS = (True, 0)
+            self.options.SOLVESTATUS = (True, 0)
+            # Validate before the CSV writer consumes a measurement. None
+            # is an omitted observation. An active nonfinite value is invalid.
+            for item in self._parameters:
+                if (item.type == 'MV' and item.FSTATUS is not None and 0 < item.FSTATUS <= 1
+                        and isinstance(item.MEAS, (float, np.floating)) and not np.isfinite(item.MEAS)):
+                    raise ValueError('Nonfinite measurement for ' + item.name)
+        restage = (eligible and previous_layout and previous_layout[1] == (id(self),self._path,self._model_name))
+        observed = self._rust_observations(previous_layout if restage else None) if (
+            eligible and self.options.IMODE==2) else {}
+        if eligible and not previous_layout and self.options.IMODE != 2:
+            self.__dict__['_rust_input_layout'] = (self.options.IMODE,
+                                                    (id(self),self._path,self._model_name),1,{},
+                                                    (len(self._variables),len(self._parameters)))
+        if self._model != 'provided':
+            if restage:
+                self.options.APPSTATUS = (True, 0)
+                self.options.SOLVESTATUS = (True, 0)
+            if restage and self.options.IMODE in (1,3):
+                self._rust_write_inputs(True)
+            else:
+                self._build_model()
         if timing == True:
             print('build model', time.time() - t)
 
 
         if timing == True:
             t = time.time()
+        # The CSV writer consumes change markers before the local driver
+        # can refuse an unsupported solve. Preserve partial edits as well.
+        retry_edits = []
+        def restore_control_edits():
+            # A failed control solve must not consume a pending input,
+            # even with measurement feedback off or on a process timeout.
+            if control_edits:
+                for item, value, flag, measurement in retry_edits:
+                    if measurement is not None and getattr(item, 'MEAS', None) is None:
+                        item.__dict__['MEAS'] = measurement
+                    if value.change is False:
+                        value.change = flag
+
         if self._csv_status != 'provided':
-            self._write_csv()
+            if not self._remote:
+                for item in self._parameters + self._variables:
+                    value = item.value
+                    flag = value.change
+                    if flag is not False:
+                        # The writer also consumes MEAS on changed CSV columns.
+                        saved = flag[:] if isinstance(flag, list) else flag
+                        retry_edits.append((item, value, saved, getattr(item, 'MEAS', None)))
+            # _write_csv clears change flags before the solver can refuse a
+            # run. Keep new measured data pending until load_results commits
+            # the successful outputs, including retries after budget errors.
+            pending = [p.value for p in self._variables
+                       if (id(p),p.name) in observed and p.value.change is True] if observed else []
+            try:
+                if restage and (self.options.IMODE == 2 or
+                                (self.options.IMODE >= 4 and previous_layout[0] in (1,3))):
+                    self._rust_write_inputs(False, observed)
+                else:
+                    self._write_csv()
+            except Exception:
+                restore_control_edits()
+                raise
+            finally:
+                for v in pending:
+                    v.change = True
         if timing == True:
             print('build csv', time.time() - t)
 
         if timing == True:
             t = time.time()
-        self._generate_dbs_file()
+        # The CSV marker identifies the measured row but carries no value.
+        # Keep its numeric MV observation available to the DBS writer once.
+        marked_mvs = []
+        if control_edits:
+            for item, value, flag, measurement in retry_edits:
+                if (item.type == 'MV' and measurement is not None and item.MEAS is None
+                        and item.FSTATUS is not None and 0 < item.FSTATUS <= 1
+                        and isinstance(measurement, (int, float, np.integer, np.floating))
+                        and np.isfinite(measurement)):
+                    marked_mvs.append((item, value, flag, measurement))
+
+        for item, _, _, measurement in marked_mvs:
+            item.__dict__['MEAS'] = measurement
+        try:
+            self._generate_dbs_file()
+        except Exception:
+            restore_control_edits()
+            raise
+        for item, _, _, _ in marked_mvs:
+            item.__dict__['MEAS'] = None
         if timing == True:
             print('build dbs', time.time() - t)
 
         if timing == True:
             t = time.time()
-        self._write_solver_options()
+        def clear_local_result(rust_apm):
+            if rust_apm:
+                # A refusal or timeout may leave no new options.json.
+                self.options.APPSTATUS = (True, 0)
+                self.options.SOLVESTATUS = (True, 0)
+            # a run that is refused, crashes or is stopped writes nothing:
+            # remove the previous solve's answer files first so they cannot be
+            # read back as this solve's result
+            for _f in ('options.json', 'results.json', 'results.csv'):
+                try:
+                    os.remove(os.path.join(self._path, _f))
+                except FileNotFoundError:
+                    pass
+
+        try:
+            self._write_solver_options()
+        except TypeError:
+            # BPOPT rejects option files during staging, before process launch.
+            # A preceding solve must not look successful after this failure.
+            restore_control_edits()
+            if local_rust and self.options.SOLVER == 2:
+                clear_local_result(True)
+            raise
         if timing == True:
             print('build solver options', time.time() - t)
 
         if timing == True:
             t = time.time()
-        self._write_info()
+        # The default writer only emits .info for cycle zero. If the
+        # generated steady model grew, classify new FVs before loading
+        # options.json. Leave the solver's actual cycle count untouched.
+        if (restage and self.options.IMODE in (1,3) and self.options.CYCLECOUNT >= 1
+                and previous_layout[4] != (len(self._variables),len(self._parameters))):
+            with open(os.path.join(self._path,self._model_name+'.info'), 'w') as info:
+                for item in self._variables+self._parameters:
+                    if item.type is not None:
+                        info.write(item.type+', '+item.name+'\n')
+        else:
+            self._write_info()
         if timing == True:
             print('write info', time.time() - t)
 
@@ -2286,40 +2731,29 @@ class GEKKO(object):
             # Calls apmonitor through the command line
             dirname = os.path.dirname(os.path.realpath(__file__))
             penv = {"PATH" : self._path }
-            if sys.platform=='win32' or sys.platform=='win64': # Windows 32 or 64 bit
-                apm_exe = os.path.join(dirname,'bin','apm.exe')
-                if not ipython:
-                    sselect = True  # set shell=False for IPython
-            elif sys.platform=='darwin': # MacOS
-                apm_exe = os.path.join(dirname,'bin','apm_mac')
-            elif sys.platform=='linux' or sys.platform=='linux2': # Linux
-                if (os.uname()[4].startswith("aarch64") or os.uname()[4].startswith("arm64")): # ARM64 / AARCH64 processor
-                    apm_exe = os.path.join(dirname,'bin','apm_aarch64')
-                elif (os.uname()[4].startswith("arm") or os.uname()[4].startswith("aarch")): # ARM / AARCH processor 32-bit
-                    apm_exe = os.path.join(dirname,'bin','apm_arm')
-                elif "Microsoft" in os.uname().release or "WSL" in os.uname().release:
-                    if self.options.WSL_EXE==0:
-                        apm_exe = os.path.join(dirname,'bin','apm') # Linux binary
-                    elif self.options.WSL_EXE==1:
-                        apm_exe = os.path.join(dirname,'bin','apm.exe') # WSL is able to run win32 binaries
-                    else:
-                        raise ValueError("WSL executable selection not recognized. Use 0 for Linux executable, or 1 (default) for Windows executable.")
-                else: # Other Linux
-                    apm_exe = os.path.join(dirname,'bin','apm')
-            else:
-                platform = 0
-                raise Exception('Platform '+sys.platform+' not supported for local solve, set remote=True')
-            # Two apm executables are distributed for each platform: apm* runs
-            # APOPT, BPOPT and IPOPT. apm_rust*, the Rust build, runs CPOPT.
-            # GEKKO_APM_EXE selects another local apm executable for any solver.
-            bundled_rust = self.options.SOLVER == 4 and not os.environ.get('GEKKO_APM_EXE')
+            if sys.platform in ('win32','win64') and not ipython:
+                sselect = True  # set shell=False for IPython
+            apm_exe = self._legacy_exe()
+            # GEKKO_APM_EXE selects any other executable for every solver.
+            bundled_rust = (not os.environ.get('GEKKO_APM_EXE')
+                            and (self.options.SOLVER == 4 or
+                                 (local_rust and self.options.SOLVER in (0, 1, 2, 3))))
+            rust_apm = bundled_rust or os.environ.get('GEKKO_APM_EXE') or os.path.isfile(apm_exe + '.rust')
+            clear_local_result(rust_apm)
+            rust_only = bundled_rust
+            legacy_exe = None
             if bundled_rust:
+                if self.options.SOLVER in (1, 2, 3) and os.path.isfile(apm_exe):
+                    legacy_exe = apm_exe
                 folder, file = os.path.split(apm_exe)
                 if sys.platform.startswith('linux'):
                     file = os.path.splitext(file)[0] # WSL: always the Linux build
                 apm_exe = os.path.join(folder, file.replace('apm', 'apm_rust', 1))
                 if not os.path.isfile(apm_exe):
-                    raise Exception('CPOPT (SOLVER=4) needs the Rust apm executable, which was not found: ' + apm_exe)
+                    if self.options.SOLVER == 4:
+                        raise Exception('CPOPT (SOLVER=4) needs the Rust apm executable, which was not found: ' + apm_exe)
+                    raise FileNotFoundError('The local solver executable was not found: ' + apm_exe
+                                            + '. Reinstall gekko or use GEKKO(remote=True).')
             if self.options.SOLVER == 4:
                 # Each solve recompiles the model. Never reuse a previous type
                 # or derivative data after a change to a parameter or equation.
@@ -2330,7 +2764,6 @@ class GEKKO(object):
                     os.remove(report)
             # A bundled Rust executable needs the same options.json and
             # stale-result handling as an explicit GEKKO_APM_EXE override.
-            rust_apm = bundled_rust or os.environ.get('GEKKO_APM_EXE') or os.path.isfile(apm_exe + '.rust')
             if rust_apm:
                 apm_exe = os.environ.get('GEKKO_APM_EXE') or apm_exe
                 # the Rust apm renders options.json for GEKKO's measurements.dbs /
@@ -2341,56 +2774,102 @@ class GEKKO(object):
                 for _k, _v in os.environ.items():
                     if _k.upper().startswith(('CPOPT_', 'APM_')):
                         penv[_k] = _v
-            # pip and git can drop the permission to execute on Linux and MacOS
-            if not sys.platform.startswith('win') and os.path.isfile(apm_exe) and not os.access(apm_exe, os.X_OK):
-                try:
-                    os.chmod(apm_exe, os.stat(apm_exe).st_mode | 0o111)
-                except OSError:
-                    pass
-            # a run that is refused, crashes or is stopped writes nothing:
-            # remove the previous solve's answer files first so they cannot be
-            # read back as this solve's result
-            for _f in ('options.json', 'results.json', 'results.csv'):
-                try:
-                    os.remove(os.path.join(self._path, _f))
-                except OSError:
-                    pass
-
-            app = subprocess.Popen([apm_exe, self._model_name], stdout=subprocess.PIPE, \
-                                   stderr=subprocess.PIPE, cwd = self._path, bufsize=4096, \
-                                   env = penv, universal_newlines=True, shell=sselect)
-
-            if debug<=1:
-                if ver == 2:  # Python 2 doesn't have timeout
-                    outs, errs = app.communicate()
-                else:  # Python 3+
-                    # limit max time to 1e6
-                    max_time = min(1e6,self.options.max_time)
+                # Use the requested backend for local Rust-only solves.
+                # Keep explicit environment choices and installed routes.
+                # CPOPT can optimize active continuous FVs in a single steady
+                # data row. The CLI checks model structure before dispatch.
+                if rust_only and self.options.SOLVER == 4 and self.options.IMODE == 3:
+                    penv.setdefault('APM_SHARED_OPT', '1')
+                if rust_only and self.options.SOLVER in (0, 1, 2, 3):
+                    if self.options.SOLVER in (0, 3):
+                        penv.setdefault('APM_SHARED_IPOPT', '1')
+                    for key in ('SIM', 'OPT', 'IVP', 'DAE'):
+                        penv.setdefault('APM_SHARED_' + key, '1')
+                if cleared_fvs and rust_only and self.options.IMODE == 5:
+                    self._rust_apply_fvs(cleared_fvs)
+                penv.pop('APM_GEKKO_SS_START',None)
+                penv.pop('APM_GEKKO_CLEAR_CYCLE', None)
+                if cleared_cycle and rust_only and self.options.IMODE == 4:
+                    penv['APM_GEKKO_CLEAR_CYCLE'] = 'invalid'
+                if (cleared_cycle and rust_only and self.options.IMODE == 4
+                        and self._model != 'provided' and self._csv_status != 'provided'
+                        and cleared_cycle == (id(self), self._path, self._model_name,
+                                              self.options.SOLVER, self.options.CYCLECOUNT)):
+                    penv['APM_GEKKO_CLEAR_CYCLE'] = str(self.options.CYCLECOUNT)
+                if (prior_steady and rust_only and self.options.IMODE==4
+                        and prior_steady==self._rust_steady_start()):
+                    penv['APM_GEKKO_SS_START'] = prior_steady[-1]
+            def runnable(exe):
+                # pip and git can drop the permission to execute on Linux and MacOS
+                if not sys.platform.startswith('win') and os.path.isfile(exe) and not os.access(exe, os.X_OK):
                     try:
-                        outs, errs = app.communicate(timeout=max_time)
-                    except subprocess.TimeoutExpired:
-                        _kill_process_tree(app)
+                        os.chmod(exe, os.stat(exe).st_mode | 0o111)
+                    except OSError:
+                        pass
+                return exe
+            runnable(apm_exe)
+            declined = None
+            while True:
+                try:
+                    app = subprocess.Popen([apm_exe, self._model_name], stdout=subprocess.PIPE, \
+                                           stderr=subprocess.PIPE, cwd = self._path, bufsize=4096, \
+                                           env = penv, universal_newlines=True, shell=sselect)
+                except OSError:
+                    if declined is None:
+                        raise
+                    # The earlier executable cannot start on this processor.
+                    outs, errs, record_error, apm_error = declined
+                    bundled_rust = rust_only = rust_apm = True
+                    break
+
+                if debug<=1:
+                    if ver == 2:  # Python 2 doesn't have timeout
                         outs, errs = app.communicate()
-                        raise Exception('Time Limit Exceeded: ' + str(max_time))
-                if '@error' in outs:
-                    i = outs.find('@error')
-                    apm_error = outs[i:]
-                    record_error = True
-            else:
-                # show each line as the solver writes it; wait for the process
-                # only after its output has been read to the end
-                for line in iter(app.stdout.readline, ""):
-                    if disp == True:
+                    else:  # Python 3+
+                        # limit max time to 1e6
+                        max_time = min(1e6,self.options.max_time)
                         try:
-                            print(line.replace('\n', ''))
-                        except:
-                            pass
-                    # Start recording output if error is detected
-                    if '@error' in line:
+                            outs, errs = app.communicate(timeout=max_time)
+                        except subprocess.TimeoutExpired:
+                            _kill_process_tree(app)
+                            outs, errs = app.communicate()
+                            restore_control_edits()
+                            raise Exception('Time Limit Exceeded: ' + str(max_time))
+                    if '@error' in outs:
+                        i = outs.find('@error')
+                        apm_error = outs[i:]
                         record_error = True
-                    if record_error:
-                        apm_error+=line
-                outs, errs = app.communicate()
+                else:
+                    # show each line as the solver writes it; wait for the process
+                    # only after its output has been read to the end
+                    for line in iter(app.stdout.readline, ""):
+                        if disp == True:
+                            try:
+                                print(line.replace('\n', ''))
+                            except:
+                                pass
+                        # Start recording output if error is detected
+                        if '@error' in line:
+                            record_error = True
+                        if record_error:
+                            apm_error+=line
+                    outs, errs = app.communicate()
+                if (legacy_exe is None or (self.options.IMODE > 3 and self.options.CYCLECOUNT > 0)
+                        or os.path.isfile(os.path.join(self._path, 'results.json'))
+                        or not any(k in errs for k in ('@refuse', 'unsupported syntax', 'not supported'))):
+                    break
+                # The Rust executable does not support this model and wrote no
+                # solution. The earlier one starts from the same input files. It
+                # cannot read the state of a sequence that has started.
+                if debug > 1:
+                    print('APMonitor:', errs)
+                declined = (outs, errs, record_error, apm_error)
+                apm_exe, legacy_exe = runnable(legacy_exe), None
+                self.__dict__.setdefault('_legacy_solves', set()).add(solve_kind)
+                penv = {"PATH" : self._path}
+                bundled_rust = rust_only = rust_apm = False
+                record_error = False
+                apm_error = ''
 
             if self.options.SOLVER == 4 and os.path.isfile(report):
                 import json as _json
@@ -2402,15 +2881,34 @@ class GEKKO(object):
                 print('solve', time.time() - t)
             if disp == True:
                 print(outs)
-            if errs and (self.options.SOLVER != 4 or disp or debug > 1
-                         or '@refuse' in errs or penv.get('CPOPT_APM_PROFILE') == '1'):
-                print('APMonitor:' if self.options.SOLVER == 4 else 'Error:', errs)
+            if errs and bundled_rust:
+                # The Rust executable writes diagnostics to stderr on every solve.
+                # Show them for debugging or when the solve did not succeed.
+                if (debug > 1 or '@refuse' in errs or penv.get('CPOPT_APM_PROFILE') == '1'
+                        or (record_error and disp and self.options.SOLVER != 0)):
+                    print('APMonitor:', errs)
+            elif errs:
+                print('Error:', errs)
             if rust_apm and errs and '@refuse' in errs:
                 # the Rust apm reports a model or option it does not port as
                 # '@refuse: <reason>' on stderr and solves nothing
                 record_error = True
+                for item, value, flag, measurement in retry_edits:
+                    if value.change is False:
+                        value.change = flag
+                    if measurement is not None and item.MEAS is None:
+                        # Restore the consumed input without marking a new edit.
+                        item.__dict__['MEAS'] = measurement
                 apm_error = '@error: Solution Not Found (apm refused the run)\n' + errs[errs.find('@refuse'):].splitlines()[0]
+                if legacy_exe is not None:
+                    apm_error += '\nSet the environment variable GEKKO_APM_RUST=0 before the first solve to use the earlier executable'
+            if (bundled_rust and not record_error
+                    and not os.path.isfile(os.path.join(self._path, 'results.json'))):
+                # The solver stopped at a point that has no valid results.
+                record_error = True
+                apm_error = '@error: Solution Not Found'
             if (debug >= 1) and record_error:
+                restore_control_edits()
                 raise Exception(apm_error)
         else: #solve on APM server
             def send_if_exists(extension):
@@ -2505,6 +3003,16 @@ class GEKKO(object):
         if timing == True:
             t = time.time()
         self.load_JSON()
+        if (eligible and rust_only and not record_error
+                and self._model != 'provided' and self._csv_status != 'provided'
+                and self.options.APPSTATUS == self.options.SOLVESTATUS == 1):
+            size = max((np.size(p.value.value) for p in self._parameters+self._variables),
+                       default=1) if self.options.IMODE == 2 else 1
+            self.__dict__['_rust_input_layout'] = (self.options.IMODE,
+                                                    (id(self),self._path,self._model_name),size,observed,
+                                                      (len(self._variables),len(self._parameters)))
+        else:
+            self.__dict__.pop('_rust_input_layout',None)
         if timing == True:
             print('load JSON', time.time() - t)
 
@@ -2523,6 +3031,31 @@ class GEKKO(object):
             self._gui_open = True
             self.gui = GK_GUI(self._path)
             self.gui.display()
+
+        if (local_rust and not extension and rust_only and not record_error
+                and self.options.SOLVER in (1,2,3) and self.options.IMODE==3
+                and self.options.APPSTATUS==1 and self.options.SOLVESTATUS==1
+                and any('$' in str(eq) for eq in self._equations)):
+            proof = self._rust_steady_start()
+            if proof:
+                self.__dict__['_rust_prior_steady'] = proof
+        if (local_rust and not extension and rust_only and not record_error
+                and self.options.SOLVER in (1,2,3) and self.options.IMODE == 4
+                and self.options.APPSTATUS == self.options.SOLVESTATUS == 1):
+            self.__dict__['_rust_last_simulation'] = (
+                id(self), self._path, self._model_name, self.options.SOLVER, self.options.CYCLECOUNT)
+
+        if (local_rust and not extension and rust_only and not record_error
+                and self.options.IMODE == 5 and self.options.APPSTATUS == self.options.SOLVESTATUS == 1):
+            key = self._rust_estimator_key()
+            if key:
+                from pathlib import Path as _Path
+                state = _Path(self._path)/{1:'apopt_opt.t0',2:'bpopt_opt.t0',3:'ipopt_opt.t0'}[key[3]]
+                try:
+                    st = state.stat()
+                    self.__dict__['_rust_last_estimator'] = (key,state,(st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns))
+                except OSError:
+                    pass
 
     #%% Name matching
     def get_names(self):
@@ -2559,6 +3092,7 @@ class GEKKO(object):
     def clear(self):
         '''Clear the gekko files but do not delete the application directory
         '''
+        self.__dict__.pop('_rust_input_layout',None)
         files = glob.glob(os.path.join(self._path,'*'))
         for f in files:
             os.remove(f)
@@ -2572,6 +3106,16 @@ class GEKKO(object):
     def clear_data(self):
         '''Remove the data (csv) file that contains input data
         '''
+        # A steady layout contains no observations or state. Keep its
+        # identity so the next solve can write the current fixed inputs.
+        if self.__dict__.get('_rust_input_layout', (None,))[0] not in (1,3):
+            self.__dict__.pop('_rust_input_layout',None)
+        if '_rust_last_estimator' in self.__dict__:
+            self.__dict__['_rust_cleared_fvs'] = self._rust_fv_memory()
+        prior = self.__dict__.pop('_rust_last_simulation', None)
+        if prior is not None:
+            self.__dict__.pop('_rust_cleared_cycle', None)
+        self.__dict__.pop('_rust_prior_steady', None)
         #csv file
         try:
             os.remove(os.path.join(self._path,self._model_name+'.csv'))
@@ -2582,7 +3126,11 @@ class GEKKO(object):
         for f in d:
             if f.endswith('.t0') or f.endswith('.dxdt'):
                 os.remove(os.path.join(self._path,f))
-                
+        if prior:
+            state = {1:'apopt_sim.t0', 2:'bpopt_sim.t0', 3:'ipopt_sim.t0'}[prior[3]]
+            if state in d and not os.path.lexists(os.path.join(self._path, state)):
+                self.__dict__['_rust_cleared_cycle'] = prior
+
     # check for +Inf / -Inf and replace with NaN
     def _sanitize_results_json(self):
         """Replace non-JSON Inf tokens with NaN in results.json so json.load succeeds."""

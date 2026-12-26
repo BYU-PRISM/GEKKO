@@ -820,18 +820,18 @@ Description: Solver options: 0 = Benchmark All Solvers, 1 = APOPT, 2 = BPOPT, 3 
 
 Explanation: SOLVER selects the solver to use in an attempt to find a solution. There are four solvers:
 
-=====  ======  ==========================================  =================
+=====  ======  ==========================================  ========================
 Value  Name    Problem types                               Integer variables
-=====  ======  ==========================================  =================
+=====  ======  ==========================================  ========================
 1      APOPT   LP, QP, NLP, MILP, MINLP                    Enforced
-2      BPOPT   LP, QP, NLP                                 Relaxed
+2      BPOPT   LP, QP, NLP, MILP and MINLP (steady state)  Enforced in steady state
 3      IPOPT   LP, QP, NLP (default)                       Relaxed
 4      CPOPT   LP, QP, NLP, MILP, MINLP                    Enforced
-=====  ======  ==========================================  =================
+=====  ======  ==========================================  ========================
 
-IPOPT is generally the best for problems with large numbers of degrees of freedom or when starting without a good initial guess. BPOPT has been found to be the best for systems biology applications. APOPT is generally the best when warm-starting from a prior solution or when the number of degrees of freedom (Number of Variables - Number of Equations) is less than 2000. APOPT and CPOPT are the solvers that handle Mixed Integer problems; BPOPT and IPOPT solve the problem with the integer requirement relaxed and Gekko prints a warning. Use option 0 to compare all available solvers.
+IPOPT is generally the best for problems with large numbers of degrees of freedom or when starting without a good initial guess. BPOPT has been found to be the best for systems biology applications. APOPT is generally the best when warm-starting from a prior solution or when the number of degrees of freedom (Number of Variables - Number of Equations) is less than 2000. APOPT and CPOPT are the solvers that handle Mixed Integer problems. BPOPT enforces integers in a steady-state optimization (``IMODE=3``) with a local solve. It solves other modes, and IPOPT solves every problem, with the integer requirement relaxed and Gekko prints a warning. Use option 0 to compare all available solvers.
 
-CPOPT is the solver of the Rust version of the APMonitor executable, which is distributed with Gekko for Windows, Linux, MacOS and Linux ARM. Gekko runs that executable for ``SOLVER=4`` and the original executable for the other solvers. CPOPT is a beta release and runs only with a local solve, ``GEKKO(remote=False)``. Set the environment variable ``GEKKO_APM_EXE`` to the full path of an executable to use it for every solver in place of those distributed with Gekko. After a CPOPT solve, ``m.model_class`` and ``m.solver_engine`` report the problem class that was detected and the engine that solved it.
+Gekko distributes the Rust version of the APMonitor executable for Windows, Linux, MacOS and Linux ARM. It runs all solvers. With solvers 0 to 3 the earlier executable solves the models that the Rust version does not support, such as models with ``gekko.chemical`` objects. Gekko selects it automatically. Set the environment variable ``GEKKO_APM_RUST=0`` to use the earlier executable for every model with solvers 0 to 3. CPOPT is a beta release and runs only with a local solve, ``GEKKO(remote=False)``. Set the environment variable ``GEKKO_APM_EXE`` to the full path of an executable to use it for every solver in place of those distributed with Gekko. After a CPOPT solve, ``m.model_class`` and ``m.solver_engine`` report the problem class that was detected and the engine that solved it.
 
 Values 5 to 8 and the names ``MINOS`` and ``SNOPT`` belong to solvers that are retired. They raise a ``ValueError`` when ``m.solve()`` is called, as does any other value that is not in the table.
 
@@ -1017,5 +1017,7 @@ Type: Integer, Input
 Default Value: 1
 
 Description: Options: 0 = Use Linux executable in WSL, 1 = Use Windows executable in WSL
+
+This option only applies to models that need the earlier executable. Gekko 1.4.2 and newer run the Linux build of the Rust executable in WSL for all other models.
 
 Explanation: WSL_EXE allows to select which executable is used if GEKKO is run in the Windows Subsystem for Linux (WSL). While the WSL itself is running on a Linux kernel and can therefore run the Linux binary, contrary to a pure Linux system, WSL can also run the Windows binary. Both have advantages and disadvantages. The Windows binary is 32-bit only at the moment, but has access to other features (e.g. IPOPT). When in doubt, try both options for a specific problem.

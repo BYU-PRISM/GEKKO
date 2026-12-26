@@ -1,7 +1,7 @@
 """Build per-platform wheels from GEKKO's complete wheel.
 
 Run after building the complete distribution, for example
-    python tools/platform_wheels.py dist/gekko-1.4.1-py3-none-any.whl
+    python tools/platform_wheels.py dist/gekko-1.4.2-py3-none-any.whl
 Requires wheel. All source modules and notices remain in each distribution.
 """
 import argparse
@@ -11,7 +11,8 @@ from pathlib import Path
 from wheel.wheelfile import WheelFile
 
 
-# WSL can use apm.exe for solver numbers 1–3. It uses the Linux build for 4.
+# apm_rust* runs all solvers. apm* is for models that it does not support, in
+# WSL as apm.exe unless WSL_EXE=0.
 TARGETS = {
     "win_amd64": ("win_amd64.pyd", ("apm.exe", "apm_rust.exe")),
     "manylinux_2_17_x86_64": ("linux_x86_64.so", ("apm", "apm_rust", "apm.exe")),

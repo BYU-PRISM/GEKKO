@@ -5,6 +5,25 @@ All notable changes to the GEKKO project are documented in this file.
 ### Added
 ### Changed
 
+## [v1.4.2]
+### Added
+- BPOPT (`SOLVER=2`) enforces integer variables in a steady-state optimization (`IMODE=3`) with `remote=False`. Gekko prints a warning when BPOPT relaxes them in other modes
+- `SOLVER=0` includes CPOPT in the comparison of the solvers
+- `GEKKO(remote=False)` on MacOS with Apple silicon runs APOPT, BPOPT and IPOPT without Rosetta
+### Changed
+- **One executable runs all solvers.** The Rust version of APMonitor (`apm_rust`), which ran CPOPT in version 1.4.1, now also runs APOPT, BPOPT and IPOPT. The earlier executables remain for models that the Rust version does not support, such as models with `gekko.chemical` objects. Gekko selects them automatically. `GEKKO_APM_RUST=0` selects them for every model with solvers 0 to 3
+- More test problems are solved within the time limit. Of 360 Gekko scripts with a 60 second limit, APOPT solves 319 (309 in version 1.4.1), BPOPT 289 (250), IPOPT 332 (327) and CPOPT 331 (328)
+- Results can differ slightly from version 1.4.1 because the solvers take different steps. Some problems have more than one local solution. A few scripts that version 1.4.1 solved now take longer or do not converge. Try another solver or `GEKKO_APM_RUST=0`
+- CPOPT is version 0.2.0-beta.18
+- A failed local solve reports `@error: Solution Not Found` in place of a missing `results.json`
+### Fixed
+- Repeated solves keep the measurements, inputs and starting values that changed between solves with every local solver
+- CPOPT with an `MV` that is an integer variable
+- `m.sysid` returns the gains `K` in the units of `u` and `y`. With the default `scale=True` they were the gains of the scaled data. The model parameters and predictions were correct
+- `sign2` and `if2` with CPOPT in dynamic optimization. The switch could stop between its two values when the objective opposed it
+- `arx` and `delay` with CPOPT start from zero before the first time point and keep their past values in repeated solves
+- CPOPT solves dynamic models with `sum`, `abs2`, `max2` and `min2`
+
 ## [v1.4.1]
 ### Added
 - **EOPT** is the name of the engine for embedded systems. Select it with `m.options.SOLVER_EXTENSION = "EOPT"` and `remote=False`. EOPT is based on [GEKKO-RS](https://github.com/abe-mart/gekko-rust) by [Abe Martin](https://github.com/abe-mart)

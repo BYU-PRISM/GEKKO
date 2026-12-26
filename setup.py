@@ -55,7 +55,7 @@ def package_files(directory):
 
 #gather all files for GUI support
 gui_files = package_files('gekko/static')
-#add APM executable files (apm_rust* is the Rust version, used for CPOPT)
+#add APM executable files (apm_rust* runs all solvers, apm* is for models that it does not support)
 extra_files = gui_files + ['bin/apm.exe','bin/apm','bin/apm_aarch64','bin/apm_arm','bin/apm_mac',
                            'bin/apm_rust.exe','bin/apm_rust','bin/apm_rust_aarch64','bin/apm_rust_arm',
                            'bin/apm_rust_mac']
@@ -65,7 +65,7 @@ engine_files = ['bin/*.pyd','bin/*.so','LICENSE-MIT','LICENSE-APACHE','THIRD-PAR
 # versions: a (alpha), b (beta), rc (release candidate)
 # update version here, __init__.py, and create a GitHub release
 setup(name='gekko',
-    version='1.4.1',
+    version='1.4.2',
     description='Machine learning and optimization for dynamic systems',
     long_description=long_description,
     long_description_content_type = 'text/markdown',

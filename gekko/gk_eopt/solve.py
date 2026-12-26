@@ -196,13 +196,19 @@ def _print_log(res: EoptResult, compiled: Any) -> None:
                 f" IMODE 7: integrated by {it['method']} ({it['steps']} steps, {it['rejected']}"
                 f" rejected, {it['newton_iterations']} Newton iterations on continuity)"
             )
-    if res.minlp is not None:
+    binary = res.solver_engine == "gekko-rs-binary"
+    if binary and res.minlp is not None:
+        print(f" Binary variables: {res.minlp['integers']}, local search with single-bit and variable-depth moves")
+        print(f" Incumbent {res.minlp['incumbent']:.10g}, no global bound")
+    elif res.minlp is not None:
         b = res.minlp
         inc = "none" if b["incumbent"] is None else f"{b['incumbent']:.10g}"
+        bound = ("no global bound" if res.solver_engine == "gekko-rs-bnb"
+                 else f"best bound {b['best_bound']:.10g}")
         print(
             f" Integer variables: {b['integers']}, branch and bound {b['stop']} after"
             f" {b['nodes']} node(s), {b['nlp_solves']} NLP solve(s); incumbent {inc},"
-            f" best bound {b['best_bound']:.10g}"
+            f" {bound}"
         )
         if b["unresolved"]:
             print(f" {b['unresolved']} node(s) unresolved: the search is not exhaustive")
@@ -220,7 +226,8 @@ def _print_log(res: EoptResult, compiled: Any) -> None:
             f" iteration(s); retried once from the sequential start (A-31), start {start}"
         )
     print("-" * 74)
-    print(" iter    objective      inf_pr    inf_du   lg(mu)  lg(rg)  alpha_du  alpha_pr  ls")
+    if not binary:
+        print(" iter    objective      inf_pr    inf_du   lg(mu)  lg(rg)  alpha_du  alpha_pr  ls")
     for r in res.log:
         lmu = math.log10(r["mu"]) if r["mu"] > 0 else float("-inf")
         lrg = f"{math.log10(r['delta_w']):6.1f}" if r["delta_w"] > 0 else "     -"
@@ -231,10 +238,14 @@ def _print_log(res: EoptResult, compiled: Any) -> None:
         )
     print("-" * 74)
     print(f" Status:        {res.status} ({res.message})")
-    print(f" Iterations:    {res.iterations}")
+    if binary:
+        print(f" Sweeps:        {res.iterations}")
+    else:
+        print(f" Iterations:    {res.iterations}")
     print(f" Objective:     {res.objective:.10e}")
     print(f" Primal infeas: {res.primal_infeasibility:.3e}")
-    print(f" Dual infeas:   {res.dual_infeasibility:.3e}")
+    if not binary:
+        print(f" Dual infeas:   {res.dual_infeasibility:.3e}")
     print(f" Solve time:    {res.solve_time:.4f} s")
     print("-" * 74)
 
@@ -292,6 +303,31 @@ def _clear_dropped_meas(m: Any) -> None:
             v.__dict__["MEAS"] = None
 
 
+def _control_outputs(m: Any, biases: dict | None = None) -> None:
+    """Clear the previous plan before solving or publish a successful one."""
+    if int(m.options.IMODE) not in (6, 9):
+        return
+    for v in list(m._parameters) + list(m._variables):
+        kind = v.__dict__.get("type")
+        if kind not in ("MV", "CV", "SV"):
+            continue
+        # APMonitor exposes at most the first 11 public grid points.
+        # The first point is the current input, followed by the next move.
+        plan = list(v.value[:11]) if biases is not None else []
+        if kind == "MV":
+            if not plan:
+                v.__dict__.update(NEWVAL=None, NXTVAL=None, PRED=None, DPRED=None)
+                continue
+            v.__dict__.update(PRED=plan, DPRED=[b - a for a, b in zip(plan, plan[1:])])
+            if v.__dict__.get("STATUS") == 1 and len(plan) >= 2:
+                v.__dict__.update(LSTVAL=plan[0], NEWVAL=plan[1], NXTVAL=plan[min(2, len(plan) - 1)])
+        elif plan:
+            bias = biases.get(v.__dict__["NAME"], 0.0)
+            v.__dict__.update(MODEL=plan[0], PRED=[p + bias for p in plan])
+        else:
+            v.__dict__.update(PRED=None, MODEL=None)
+
+
 def _write_cycle_state(m: Any, compiled: Any, res: EoptResult) -> None:
     # Cycling (A-26): BIAS is an inout CV option that GEKKO's load_JSON refreshes after every
     # solve, and the IMODE 5 estimation windows (measurements, priors and the solution at every
@@ -302,6 +338,7 @@ def _write_cycle_state(m: Any, compiled: Any, res: EoptResult) -> None:
         name = v.__dict__["NAME"]
         if name in biases:
             v.__dict__["BIAS"] = biases[name]
+    _control_outputs(m, biases)
     windows = {
         name: {
             "measurements": list(meas),
@@ -319,6 +356,152 @@ def _write_cycle_state(m: Any, compiled: Any, res: EoptResult) -> None:
         m.__dict__[REF_STARTS_ATTR] = starts
     else:
         m.__dict__.pop(REF_STARTS_ATTR, None)
+
+
+"""Two in-memory IMODE 6 compilations per live model, for repeated inputs."""
+import json
+import os
+from threading import RLock
+from weakref import WeakKeyDictionary
+
+_controllers = WeakKeyDictionary()
+_controller_lock = RLock()
+
+
+class _ControllerHistory:
+    def __init__(self):
+        self.entries = {}
+        self.misses = 0
+        self.skip = 0
+
+
+class _NumericController:
+    """Per-call parameter vector. The shared compiled object is read-only."""
+    def __init__(self, compiled, values):
+        self._compiled = compiled
+        self.parameter_values = values
+
+    def solve(self, **kw):
+        return self._compiled.solve(p=self.parameter_values, **kw)
+
+    def __getattr__(self, name):
+        return getattr(self._compiled, name)
+
+
+def _numeric_view(raw, opts):
+    if (opts.get("TIME_SHIFT") != 0 or opts.get("NODES") != 2
+            or raw.get("connections") or raw.get("objects")
+            or raw.get("raw_apm") or raw.get("solver_options")
+            or os.environ.get("GEKKO_RUST_PARAM_REUSE") != "1"):
+        return {}, None
+    columns = {}
+    fields = []
+    for param in raw.get("parameters", []):
+        value = param.get("value")
+        if (param.get("class") == "Param" and type(value) is float
+                and param.get("change") is True and not param.get("integer")
+                and not param.get("options") and param.get("lower") is None
+                and param.get("upper") is None and 0 < value < 1e6):
+            columns[param["name"]] = value
+            fields.append(dict(param, value=None))
+        else:
+            fields.append(param)
+    return columns, fields
+
+
+def _validated_binding(compiled, values, raw):
+    # Only the immutable compiled model and its verified layout are shared.
+    # The full signature includes the grid and ordered list of bound names.
+    if not values:
+        return None
+    size = len(raw.get("time") or [])
+    mapping = dict(compiled.trajectory_parameters)
+    names = compiled.parameter_names
+    base = tuple(compiled.parameter_values)
+    columns = []
+    if not size or len(base) != len(names):
+        return None
+    for name in values:
+        indices = tuple(mapping.get(name, ()))
+        if len(indices) != size:
+            return None
+        for k, idx in enumerate(indices):
+            if not 0 <= idx < len(base) or names[idx] != f"{name}[{k}]":
+                return None
+        columns.append((name, indices))
+    return base, tuple(columns)
+
+
+def _bind_controller(entry, values, raw):
+    compiled, binding = entry
+    if not values:
+        return compiled
+    if binding is None:
+        return _native.compile_raw(raw, "solve")
+    base, columns = binding
+    vector = list(base)
+    for name, indices in columns:
+        value = values[name]
+        for idx in indices:
+            vector[idx] = value
+    return _NumericController(compiled, vector)
+
+
+def _controller_model(m: Any, raw: dict):
+    """A cache hit requires the complete numeric and structural input."""
+    opts = raw.get("global_options", {})
+    count = opts.get("CYCLECOUNT", 0)
+    if (opts.get("IMODE") != 6 or opts.get("COLDSTART", 0) != 0
+            or type(count) is not int or count <= 0 or count > 2**31-1
+            or os.environ.get("GEKKO_RUST_COMPILED_CACHE") != "1"):
+        return _native.compile_raw(raw, "solve")
+    # Keep native objects out of GEKKO's serializable state. Changing
+    # measurements rarely repeat, so back off after consecutive misses.
+    with _controller_lock:
+        history = _controllers.get(m)
+        if history is None:
+            history = _controllers[m] = _ControllerHistory()
+        skip = history.skip > 0
+        if skip:
+            history.skip -= 1
+    if skip:
+        return _native.compile_raw(raw, "solve")
+    # The lowerer only distinguishes the first cycle. Python increments
+    # the real count after every successful solve, including cache hits.
+    view = dict(raw, global_options=dict(opts, CYCLECOUNT=1))
+    values, fields = _numeric_view(raw, opts)
+    if values:
+        view["parameters"] = fields
+        view["bound_parameters"] = list(values)
+    try:
+        signature = json.dumps(view, allow_nan=False, separators=(",", ":"))
+    except (TypeError, ValueError, OverflowError):
+        return _native.compile_raw(raw, "solve")
+    if len(signature) > 262144:
+        return _native.compile_raw(raw, "solve")
+    with _controller_lock:
+        if signature in history.entries:
+            history.misses = 0
+            hit = history.entries[signature]
+            if values:
+                history.entries.pop(signature)
+                history.entries[signature] = hit
+        else:
+            hit = None
+    if hit is not None:
+        return _bind_controller(hit, values, raw)
+    compiled = _native.compile_raw(raw, "solve")
+    binding = _validated_binding(compiled, values, raw)
+    with _controller_lock:
+        entries = history.entries
+        if signature not in entries and len(entries) >= 2:
+            entries.pop(next(iter(entries)))
+        entries[signature] = (compiled, binding)
+        history.misses = min(8, history.misses + 1)
+        if history.misses >= 4:
+            history.skip = 1 << (history.misses - 3)
+    return compiled
+
 
 
 def solve(
@@ -348,8 +531,9 @@ def solve(
     m._eopt_result = None
     _set_output(m, "APPSTATUS", 0)
     _set_output(m, "SOLVESTATUS", 0)
+    _control_outputs(m)
     raw = extract(m)
-    compiled = _native.compile_raw(raw, "solve")
+    compiled = _controller_model(m, raw)
     _clear_dropped_meas(m)
     options = solver_options(m)
     options["algorithm"] = algorithm
@@ -389,19 +573,25 @@ def solve(
         # Review R-13: the failed intermediates are written back as NaN (never left stale) and
         # the failure is reported; the solve itself succeeded (drop-in.md, "Intermediates").
         warnings.warn(
-            "gekko_rust: an intermediate could not be evaluated at the solution and is set to "
+            "EOPT: an intermediate could not be evaluated at the solution and is set to "
             f"NaN: {res.intermediates_error}",
             RuntimeWarning,
             stacklevel=2,
         )
-    if (
+    if res.success and res.solver_engine == "gekko-rs-binary" and res.termination == "feasible_limit":
+        warnings.warn(
+            "EOPT binary search returned an incumbent at the time limit",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+    elif (
         res.success
         and res.minlp is not None
         and (res.minlp["unresolved"] or res.minlp["stop"] in ("node_limit", "time_limit"))
     ):
         # Review S-10: the incumbent is written back, but the search did not finish.
         warnings.warn(
-            "gekko_rust: branch and bound stopped before the search was exhaustive "
+            "EOPT: branch and bound stopped before the search was exhaustive "
             f"({res.minlp['stop']}, {res.minlp['unresolved']} unresolved node(s)); the integer "
             "solution may not be optimal",
             RuntimeWarning,

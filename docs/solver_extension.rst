@@ -185,7 +185,7 @@ EOPT for Embedded Systems
 
     EOPT is based on `GEKKO-RS <https://github.com/abe-mart/gekko-rust>`_, created by
     `Abe Martin <https://github.com/abe-mart>`_, one of the original authors of the GEKKO
-    Optimization Suite. GEKKO 1.4.1 combines its modeling and differentiation code
+    Optimization Suite. GEKKO combines its modeling and differentiation code
     with CPOPT numerical routines linked into the same library.
 
     The compiler examines the objective, constraints and integer declarations
