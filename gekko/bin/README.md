@@ -47,7 +47,7 @@ A virtual machine runs the executable of its operating system and processor type
 
 The T3 instances of AWS are burstable. A long solve can use up the CPU credits of a small T3 instance and then run slower, unless the instance is in unlimited mode. This is a property of the instance type and not of the solver.
 
-These statements come from the format of each file, the libraries it needs and the instructions it uses. The executables were tested on a Linux x86-64 server, and on Windows and ARM under emulation. They were not run on each instance type that is listed.
+These statements come from the format of each file, the libraries it needs and the instructions it uses. The executables were tested on a Linux x86-64 server, on MacOS 27 with Apple silicon, and on Windows and ARM under emulation. The Intel part of the MacOS executable was tested on Apple silicon with Rosetta, not on an Intel Mac. They were not run on each instance type that is listed.
 
 ## Other computers
 
