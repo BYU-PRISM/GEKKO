@@ -40,6 +40,9 @@ Version 2.0.0 follows version 1.3.3. It includes the changes of versions 1.4.0 t
 ### Fixed
 - `m.sysid` returns the gains `K` in the units of `u` and `y`. With the default `scale=True` they were the gains of the scaled data. The model parameters and predictions were correct
 - `arx`, `axb`, `delay`, `bspline` and `Connection` accept the documented forms of their inputs. `axb` no longer prints its matrices
+- A dynamic solve could report success with a wrong trajectory when the states are close to the solver tolerance, such as the start of an epidemic model. This affected `IMODE=4` with APOPT, CPOPT or IPOPT and `IMODE=6` after a simulation with another solver. The local executable now compares the result with an interval by interval simulation. It solves again from that simulation, or reports `@error: Solution Not Found`
+- IPOPT continues from a simulation with APOPT, BPOPT or CPOPT
+- Syntax errors in the scripts of `docs/llm/train.jsonl`. The scripts use `GEKKO(remote=False)`
 - Results left by an earlier solve are not loaded after a failed solve
 - `support.agent().ask()` failed because the earlier service address is no longer available
 - Corrections in `ML`, `chemical`, `gk_mcp` and the debug checks

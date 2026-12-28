@@ -1,6 +1,6 @@
 """Solves with CPOPT (SOLVER=3) and the executable distributed with Gekko.
 
-Each case was a wrong or missing answer in Gekko 1.4.0.
+Each case was a wrong or missing answer in an earlier version.
 """
 import unittest
 
@@ -54,6 +54,43 @@ class TestCPOPT(unittest.TestCase):
         np.testing.assert_allclose(x.value, [1, 1.5, 2], atol=1e-5)
         self.solve(m)
         np.testing.assert_allclose(x.value, [2, 2.5, 3], atol=1e-5)
+
+    def epidemic(self, solver, imode):
+        # the states start near the tolerance, so "no epidemic" has small residuals
+        m = self.model(imode, np.insert(np.linspace(0, 200, 101), 1,
+                       [0.001, 0.002, 0.004, 0.008, 0.02, 0.04, 0.08, 0.2, 0.4, 0.8]))
+        m.options.SOLVER = solver
+        m.options.NODES = 3
+        u = m.MV(0, lb=0, ub=0.8)
+        s, e, i = m.Var(1-1e-5), m.Var(1e-5), m.Var(0)
+        k = 2.4/3.3
+        m.Equations([s.dt() == -(1-u)*k*s*i,
+                     e.dt() == (1-u)*k*s*i - e/5.1,
+                     i.dt() == e/5.1 - i/3.3])
+        self.solve(m)
+        return m, u, (s, e, i)
+
+    def test_simulation_from_very_small_states(self):
+        for solver in (1, 2, 3, 5):
+            i = self.epidemic(solver, 4)[2][2]
+            self.assertAlmostEqual(max(i.value), 0.0845, 3, 'solver %d' % solver)
+
+    def test_ipopt_control_after_simulation_with_another_solver(self):
+        for solver in (1, 3):
+            m, u, x = self.epidemic(solver, 7)
+            for v in x:
+                v.value = v.value.value
+            x[2].UPPER = 0.02
+            u.STATUS = 1
+            m.Minimize(u)
+            m.options.TIME_SHIFT = 0
+            m.options.IMODE = 6
+            m.options.SOLVER = 5
+            self.solve(m)
+            self.assertAlmostEqual(max(x[2].value), 0.02, 4)
+            # a single move cannot hold the limit
+            self.assertGreater(sum(v > 0.1 for v in u.value), 20)
+            self.assertAlmostEqual(x[0].value[-1], 0.258, 2)
 
     def test_steady_manipulated_variables(self):
         for imode in (1, 3):
