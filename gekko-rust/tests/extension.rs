@@ -29,7 +29,7 @@ use gekko::prelude::*;
 // Keep in step with tools/freeze_extension.py.
 
 fn linear() -> Gekko {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     let x = m.var(());
     let y = m.var(());
     m.equations([(3 * x + 2 * y).eq(1), (x + 2 * y).eq(0)]);
@@ -37,7 +37,7 @@ fn linear() -> Gekko {
 }
 
 fn expressions() -> Gekko {
-    let mut m = Gekko::named("expressions");
+    let mut m = Gekko::named("expressions").with_solver(gekko::Solver::Ipopt);
     let k = m.constant(Init::value(2.5).named("k"));
     let c = m.constant(3);
     let p = m.param(Init::value(1.5).named("Feed Rate"));
@@ -77,7 +77,7 @@ fn expressions() -> Gekko {
 }
 
 fn signs() -> Gekko {
-    let mut m = Gekko::named("signs");
+    let mut m = Gekko::named("signs").with_solver(gekko::Solver::Ipopt);
     let x = m.var(Init::value(1).named("x"));
     let y = m.var(Init::value(2).named("y"));
     m.equation(
@@ -106,7 +106,7 @@ struct Objects {
 }
 
 fn objects() -> Objects {
-    let mut m = Gekko::named("objects");
+    let mut m = Gekko::named("objects").with_solver(gekko::Solver::Ipopt);
     let x = m.var(Init::value(-2.0).named("x"));
     let y = m.var(Init::value(3).named("y"));
     let p = m.param(1.5);
@@ -124,7 +124,7 @@ fn objects() -> Objects {
 }
 
 fn integer() -> Gekko {
-    let mut m = Gekko::named("integer");
+    let mut m = Gekko::named("integer").with_solver(gekko::Solver::Ipopt);
     let x = m.var(Init::value(1.3).lb(0).ub(10).integer());
     let b = m.var(Init::value(0).lb(0).ub(1).integer().named("pick"));
     let y = m.var(Init::value(2.5).lb(0));
@@ -145,7 +145,7 @@ struct Dropped {
 }
 
 fn dropped() -> Dropped {
-    let mut m = Gekko::named("dropped");
+    let mut m = Gekko::named("dropped").with_solver(gekko::Solver::Ipopt);
     let f = m.fv(Init::value(3.3).lb(1).ub(5));
     m[f].status = Some(1);
     let u = m.mv(Init::value(4.4).free_initial());
@@ -239,29 +239,29 @@ fn python_error(name: &str) -> String {
 /// The models of `refused` in tools/freeze_extension.py.
 fn refused_models() -> Vec<(&'static str, Gekko)> {
     let mut out = Vec::new();
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.set_time([0, 1]);
     let x = m.var(());
     m.equation(x.dt().eq(1));
     out.push(("time_set", m));
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     let x = m.var(());
     m.equation(x.dt().eq(1));
     out.push(("derivative", m));
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.var(());
     m.raw("x = 1");
     out.push(("raw", m));
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     let x = m.var(());
     m.vsum(x);
     out.push(("vsum", m));
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     let x = m.var(());
     let y = m.var(());
     m.cspline(x, y, &[1.0, 2.0, 3.0, 4.0], &[1.0, 4.0, 9.0, 16.0], false).unwrap();
     out.push(("cspline", m));
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     let x = m.var(());
     let y = m.var(());
     m.pwl(x, y, &[1.0, 2.0], &[1.0, 4.0], false).unwrap();
@@ -339,7 +339,7 @@ fn extension_names_and_numbers() {
     }
     assert_eq!(SolverExtension::from_number(3).unwrap_err().to_string(), python_error("library_not_recognized"));
     // the option is written for APMonitor as Python writes it
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m.options.solver_extension = SolverExtension::Nl;
     assert!(m.options.list().contains(&("SOLVER_EXTENSION", "2".to_string())));
@@ -348,7 +348,7 @@ fn extension_names_and_numbers() {
 /// Where Python's text does not work in AMPL, the Rust text differs.
 #[test]
 fn ampl_text_where_python_fails() {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x = m.var(Init::value(1).named("x"));
     // Python leaves `sigmd` in an objective, which AMPL does not know
@@ -368,7 +368,7 @@ fn ampl_text_where_python_fails() {
 /// the text of every equation.
 #[test]
 fn ampl_text_of_an_equation_given_as_text() {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m.var(Init::value(1).named("x"));
     m.var(Init::value(1).named("y"));
@@ -398,7 +398,7 @@ fn objects_and_their_connections_are_read() {
 
 /// The model of tests/fixtures/ext_nl/lin.nl.
 fn nl_linear() -> Gekko {
-    let mut m = Gekko::named("lin");
+    let mut m = Gekko::named("lin").with_solver(gekko::Solver::Ipopt);
     let x = m.var(Init::value(1).lb(0));
     let y = m.var(Init::value(2.5).lb(0).ub(10));
     let z = m.var(());
@@ -414,7 +414,7 @@ fn nl_linear() -> Gekko {
 
 /// The model of tests/fixtures/ext_nl/mixed.nl.
 fn nl_mixed() -> Gekko {
-    let mut m = Gekko::named("mixed");
+    let mut m = Gekko::named("mixed").with_solver(gekko::Solver::Ipopt);
     let n = m.var(Init::value(2).lb(0).ub(10).integer());
     let b = m.var(Init::value(0).lb(0).ub(1).integer().named("pick"));
     let y = m.var(Init::value(2.5).lb(0));
@@ -431,7 +431,7 @@ fn nl_mixed() -> Gekko {
 
 /// The model of tests/fixtures/ext_nl/feat.nl.
 fn nl_features() -> Gekko {
-    let mut m = Gekko::named("feat");
+    let mut m = Gekko::named("feat").with_solver(gekko::Solver::Ipopt);
     let f = m.fv(Init::value(2.0).lb(0).ub(3));
     m[f].status = Some(1);
     let g = m.fv(1.5);
@@ -615,7 +615,7 @@ fn nl_text_keeps_status_fix_free_and_connections() {
 
 #[test]
 fn nl_refuses_what_it_cannot_write() {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x = m.var(Init::value(1).named("x"));
     m.equation_text("x=1");
@@ -626,7 +626,7 @@ fn nl_refuses_what_it_cannot_write() {
         "An equation given as text cannot be converted to an .nl file: `x=1`. Write it with m.equation and the model's variables."
     );
 
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x2 = m.var(());
     m.equation(x2.erf().eq(0.5));
@@ -635,13 +635,13 @@ fn nl_refuses_what_it_cannot_write() {
         "The function erf cannot be written to an .nl file: the format has no operator for it."
     );
 
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x3 = m.var(());
     m.equation((x3 + Expr::text("abs2_1.y")).eq(0));
     assert!(m.nl_text().unwrap_err().to_string().starts_with("Text in an expression cannot be converted"));
 
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let p = m.param(vec![1.0, 2.0, 3.0]);
     let x4 = m.var(());
@@ -651,7 +651,7 @@ fn nl_refuses_what_it_cannot_write() {
         "p1 has 3 values. Only a model with one value for each parameter and variable can be converted."
     );
 
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x5 = m.var(());
     m.fix_final(x5, Some(1.0.into())).unwrap();
@@ -666,7 +666,7 @@ fn nl_text_of_a_long_sum() {
     let handle = std::thread::Builder::new()
         .stack_size(512 * 1024)
         .spawn(|| {
-            let mut m = Gekko::new();
+            let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
             m.remove_files_on_drop(true);
             let x = m.array(20_000, |m| m.var(1.0));
             m.equation(x.iter().sum::<Expr>().eq(5));
@@ -1024,7 +1024,7 @@ fn nl_files_read_by_another_reader_give_the_values_of_the_model() {
     );
 
     // every function
-    let mut m = Gekko::named("functions");
+    let mut m = Gekko::named("functions").with_solver(gekko::Solver::Ipopt);
     let x = m.var(Init::value(0.5).named("x"));
     let y = m.var(Init::value(2).named("y"));
     m.equation((x.sin() + y.cos() + x.tan() + x.asin() + x.acos() + x.atan()).eq(0));
@@ -1247,7 +1247,7 @@ fn integer_model_with_an_installed_solver() {
         return;
     };
     // maximize 3x + 2y, x + y <= 4.5, x <= 2.5, integer: x = 2, y = 2
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x = m.var(Init::value(0).lb(0).ub(10).integer());
     let y = m.var(Init::value(0).lb(0).ub(10).integer());

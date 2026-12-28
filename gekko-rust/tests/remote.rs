@@ -176,7 +176,7 @@ fn cpopt_is_refused_for_a_remote_model() {
     let models::Hs71 { mut m, .. } = remote_hs71(&address);
     m.options.solver = Solver::Cpopt;
     let err = m.solve(Disp::Off).unwrap_err();
-    assert_eq!(err.to_string(), "Rust CPOPT requires a local model with a compatible Rust APMonitor executable.");
+    assert_eq!(err.to_string(), "CPOPT (SOLVER=3) requires a local model. IPOPT is SOLVER=5 in GEKKO 2.0.0 and newer.");
     assert!(log.lock().unwrap().is_empty(), "nothing is sent");
 }
 

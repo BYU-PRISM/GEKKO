@@ -278,6 +278,9 @@ def _generate_dbs_file(self):
     filename = 'measurements.dbs'
     #print all global options
     file_content = self.options.getOverridesString()
+    #APMonitor numbers the solvers 1=APOPT, 2=BPOPT, 3=IPOPT, 4=CPOPT
+    file_content = file_content.replace("APM.SOLVER = " + str(self.options.SOLVER) + "\n",
+                                        "APM.SOLVER = " + str(self._apm_solver()) + "\n")
     #cycle through all Params and Vars to find set options
     with open(os.path.join(self._path,filename), 'w+') as f:
         f.write(file_content)
@@ -302,14 +305,15 @@ def _write_solver_options(self):
     opt_file = ''
     if self.solver_options:
         #determine filename from solver number
-        if self.options.SOLVER == 1:
+        solver = self._apm_solver()
+        if solver == 1:
             filename = 'apopt.opt'
-        elif self.options.SOLVER == 3:
+        elif solver == 3:
             filename = 'ipopt.opt'
-        elif self.options.SOLVER == 4:
+        elif solver == 4:
             filename = 'cpopt.opt'
         else:
-            raise TypeError("Solver options only available for APOPT(1), IPOPT(3) and CPOPT(4)")
+            raise TypeError("Solver options only available for APOPT(1), CPOPT(3) and IPOPT(5)")
 
         #write each option to a line
         opt_file += '\n'.join(self.solver_options)

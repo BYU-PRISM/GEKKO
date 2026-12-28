@@ -49,7 +49,7 @@ m.Obj(myObj)
 m.options.IMODE = 6
 m.options.NODES = 3
 m.options.MV_TYPE = 1
-m.options.SOLVER = 3
+m.options.SOLVER = 5
 #################################################################
 #Set local options
 if hasattr(u,'STATUS'):

@@ -9,8 +9,10 @@
 use std::fs;
 
 use crate::error::{GekkoError, Result};
-use crate::model::{CsvStatus, Gekko};
-use crate::value::Change;
+use crate::model::{CsvStatus, Gekko, InputLayout, Observed};
+use crate::options::{Solver, SolverExtension};
+use crate::value::{Change, Value};
+use crate::vars::{ParamSlot, VarSlot};
 
 fn model_error(text: &str) -> GekkoError {
     GekkoError::Model(text.to_string())
@@ -298,7 +300,7 @@ impl Gekko {
             return Ok(None);
         }
         let file = self.options.solver.option_file().ok_or_else(|| {
-            model_error("Solver options only available for APOPT(1), IPOPT(3) and CPOPT(4)")
+            model_error("Solver options only available for APOPT(1), CPOPT(3) and IPOPT(5)")
         })?;
         let mut text = self.solver_options.join("\n");
         text.push('\n'); // the last option is ignored without it
@@ -346,12 +348,205 @@ impl Gekko {
     /// Write every input file without solving, for inspection or for
     /// running `apm` by hand.
     pub fn write_files(&mut self) -> Result<()> {
-        self.build_model()?;
-        self.write_csv()?;
+        let imode = self.options.imode;
+        let steady = imode == 1 || imode == 3;
+        // The distributed executable keeps nothing between solves. After a
+        // successful solve the values that did not change are supplied again.
+        let eligible = self.supplies_inputs_again();
+        let identity = (self.path.clone(), self.name.clone());
+        let previous = if eligible { self.input_layout.clone().filter(|layout| layout.identity == identity) } else { None };
+        let observed = if eligible && imode == 2 { self.observations(previous.as_ref()) } else { Observed::new() };
+        if previous.is_some() {
+            self.options.appstatus = 0;
+            self.options.solvestatus = 0;
+        }
+        match &previous {
+            Some(layout) if steady => self.write_inputs(true, &observed, layout)?,
+            _ => self.build_model()?,
+        }
+        // new measurements stay marked as changed until a solve has used them
+        let pending: Vec<usize> = (0..self.vars.len())
+            .filter(|&k| {
+                let base = self.vars[k].base();
+                base.value.change == Change::All && observed.contains_key(&base.name)
+            })
+            .collect();
+        let written = match &previous {
+            Some(layout) if imode == 2 || (imode >= 4 && (layout.imode == 1 || layout.imode == 3)) => {
+                self.write_inputs(false, &observed, layout)
+            }
+            _ => self.write_csv(),
+        };
+        for k in pending {
+            self.vars[k].base_mut().value.change = Change::All;
+        }
+        written?;
         self.generate_dbs_file()?;
         self.write_solver_options()?;
-        self.write_info()?;
+        let counts = (self.vars.len(), self.params.len());
+        match &previous {
+            // a steady model that grew: name the classes of the new items
+            Some(layout) if steady && self.options.cyclecount >= 1 && layout.counts != counts => {
+                fs::write(self.path.join(format!("{}.info", self.name)), self.info_text())?;
+            }
+            _ => self.write_info()?,
+        }
+        self.staged_inputs = eligible.then_some(observed);
         Ok(())
+    }
+
+    /// True when a repeated solve has to supply its inputs again: a local
+    /// solve of files that this crate wrote, with the distributed executable.
+    fn supplies_inputs_again(&self) -> bool {
+        let imode = self.options.imode;
+        !self.remote
+            && self.options.solver_extension == SolverExtension::Off
+            && self.options.solver != Solver::All
+            && self.apm_exe.is_none()
+            && std::env::var_os("GEKKO_APM_EXE").map_or(true, |v| v.is_empty())
+            && (self.options.csv_read == 2 || imode == 1 || imode == 3)
+            && (1..=9).contains(&imode)
+    }
+
+    /// The measured values of the controlled variables of a regression
+    /// (`_rust_observations` in Python). The solve replaces them with the
+    /// fitted values, so they are kept for the next solve.
+    fn observations(&self, previous: Option<&InputLayout>) -> Observed {
+        let mut observed = Observed::new();
+        for v in &self.vars {
+            let (VarSlot::Cv(_), Some(d)) = (v, v.sv()) else { continue };
+            let base = v.base();
+            if d.fstatus != Some(1.0) || d.meas.is_some() || !base.override_csv.is_empty() {
+                continue;
+            }
+            let value = &base.value;
+            if value.change == Change::All {
+                if !value.is_scalar() && !value.is_empty() && value.iter().all(|x| x.is_finite()) {
+                    observed.insert(base.name.clone(), (value.to_vec(), value.int));
+                }
+            } else if let Some((data, int)) = previous.and_then(|layout| layout.observed.get(&base.name)) {
+                let (mut data, mut int) = (data.clone(), *int);
+                if let Change::Some(changed) = &value.change {
+                    int = false;
+                    for &i in changed {
+                        if i < data.len() && i < value.len() {
+                            data[i] = value[i];
+                        }
+                    }
+                }
+                observed.insert(base.name.clone(), (data, int));
+            }
+        }
+        observed
+    }
+
+    /// Write the model file (`write_model`) or the data file with the
+    /// values that did not change since the last solve
+    /// (`_rust_write_inputs` in Python). The values of the model are left
+    /// as they were.
+    fn write_inputs(&mut self, write_model: bool, observed: &Observed, previous: &InputLayout) -> Result<()> {
+        let mode = self.options.imode;
+        let steady = mode == 1 || mode == 3;
+        let size = if mode > 3 {
+            match &self.time {
+                Some(time) => time.len(),
+                // the writer reports the missing time points
+                None => return self.write_csv(),
+            }
+        } else if mode == 2 {
+            self.vars
+                .iter()
+                .map(|v| &v.base().value)
+                .chain(self.params.iter().map(|p| &p.base().value))
+                .find(|value| value.change != Change::No && value.len() > 1)
+                .map_or(previous.size, |value| value.len())
+        } else {
+            1
+        };
+        let connected = !self.connections.is_empty();
+        let adjusted = self.params.iter().any(|p| p.fv().is_some_and(|d| d.status.unwrap_or(0) != 0));
+        // (variable or parameter, position, value for the file)
+        let mut staged: Vec<(bool, usize, Value)> = Vec::new();
+        for (k, p) in self.params.iter().enumerate() {
+            let base = p.base();
+            let value = &base.value;
+            // an FV that the solver does not adjust has one value
+            let fixed = match p {
+                ParamSlot::Fv(d) => {
+                    d.status.unwrap_or(0) == 0
+                        && (d.fstatus.unwrap_or(0.0) == 0.0 || steady)
+                        && (mode == 2 || (!connected && (write_model || !base.name.starts_with("int_"))))
+                        && base.override_csv.is_empty()
+                        && (d.meas.is_none() || write_model)
+                }
+                _ => false,
+            };
+            if (p.type_name().is_some() && !fixed) || (!write_model && value.change == Change::All) || value.is_scalar() {
+                continue;
+            }
+            let scalar = |x: f64, int: bool| Value { data: vec![x], scalar: true, int, change: value.change.clone() };
+            if fixed && write_model && value.change == Change::No {
+                // a new measurement alone: it is the value of a steady model
+                if let Some((fstatus, meas)) = p.fv().and_then(|d| d.fstatus.zip(d.meas)) {
+                    if fstatus > 0.0 && fstatus <= 1.0 && meas.is_finite() {
+                        staged.push((false, k, scalar(meas, false)));
+                        continue;
+                    }
+                }
+            }
+            if value.is_empty() {
+                continue;
+            }
+            let uniform = value.iter().all(|x| *x == value[0]);
+            if write_model && fixed && value.len() == 1 {
+                staged.push((false, k, scalar(value[0], value.int)));
+                continue;
+            }
+            if (fixed && !uniform) || (write_model && value.change == Change::All && value.len() > 1) {
+                continue;
+            }
+            if value.len() != size && !uniform {
+                return Err(model_error(&format!("Supply a new profile for {} after the horizon change", base.name)));
+            }
+            staged.push((
+                false,
+                k,
+                if write_model {
+                    scalar(value[0], value.int)
+                } else {
+                    let data = if uniform { vec![value[0]; size] } else { value.to_vec() };
+                    Value { data, scalar: false, int: value.int, change: Change::All }
+                },
+            ));
+        }
+        if !write_model {
+            for (k, v) in self.vars.iter().enumerate() {
+                let base = v.base();
+                let Some((data, int)) = observed.get(&base.name) else { continue };
+                if base.value.change == Change::All {
+                    continue;
+                }
+                if data.len() != size {
+                    if mode == 2 && !adjusted {
+                        // a prediction has nothing to fit: leave out the
+                        // measurements of the earlier data
+                        continue;
+                    }
+                    return Err(model_error(&format!("Supply new measurements for {} after the horizon change", base.name)));
+                }
+                staged.push((true, k, Value { data: data.clone(), scalar: false, int: *int, change: Change::All }));
+            }
+        }
+        for (is_var, k, value) in staged.iter_mut() {
+            let base = if *is_var { self.vars[*k].base_mut() } else { self.params[*k].base_mut() };
+            std::mem::swap(&mut base.value, value);
+        }
+        let written = if write_model { self.build_model() } else { self.write_csv() };
+        for (is_var, k, value) in staged {
+            let base = if is_var { self.vars[k].base_mut() } else { self.params[k].base_mut() };
+            base.value = value;
+        }
+        written
     }
 
     /// Add one of the solver's own options, written as `name value`.

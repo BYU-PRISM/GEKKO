@@ -36,12 +36,13 @@ sys.path.insert(0, HERE)
 
 import numpy as np                  # noqa: E402
 from gekko import GEKKO, gk_mcp     # noqa: E402
+import frozen_solver                # noqa: E402,F401  IPOPT unless a model selects a solver
 import freeze_fixtures              # noqa: E402
 
 OUT = os.path.join(CRATE, 'tests', 'fixtures')
 RUNS = os.path.join(OUT, 'mcp_runs')
 EXPECTED = os.path.join(OUT, 'mcp_expected')
-APM = os.path.join(REPO, 'gekko', 'bin', 'apm.exe' if os.name == 'nt' else 'apm')
+APM = os.path.join(REPO, 'gekko', 'bin', 'apm_rust.exe' if os.name == 'nt' else 'apm_rust')
 
 MODEL_FOLDERS = ['arx', 'connections', 'estimation', 'expressions', 'hs71', 'integer', 'linear', 'logic2',
                  'logic3', 'mpc', 'simulation', 'splines', 'statespace', 'sums', 'vsum']

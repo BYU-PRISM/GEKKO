@@ -20,12 +20,6 @@
  ---------------------------------------
  Degrees of freedom       :              2
  
- **********************************************
- Steady State Optimization with Interior Point Solver
- **********************************************
-  
-  
- Info: Exact Hessian
 
 ******************************************************************************
 This program contains Ipopt, a library for large-scale nonlinear optimization.
@@ -33,7 +27,7 @@ This program contains Ipopt, a library for large-scale nonlinear optimization.
          For more information visit https://github.com/coin-or/Ipopt
 ******************************************************************************
 
-This is Ipopt version 3.14.20, running with linear solver ma27.
+This is Ipopt version 3.14.20, running with linear solver gekko-rs.
 
 Number of nonzeros in equality constraint Jacobian...:        9
 Number of nonzeros in inequality constraint Jacobian.:        0
@@ -62,23 +56,28 @@ Number of Iterations....: 6
 
                                    (scaled)                 (unscaled)
 Objective...............:   1.7014017127073458e+01    1.7014017127073458e+01
-Dual infeasibility......:   6.0264909357782899e-07    6.0264909357782899e-07
-Constraint violation....:   3.9234873865121673e-07    3.9234873865121673e-07
+Dual infeasibility......:   6.0264909240714815e-07    6.0264909240714815e-07
+Constraint violation....:   3.9234873865106766e-07    3.9234873865106766e-07
 Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
-Complementarity.........:   7.2865190881096336e-08    7.2865190881096336e-08
-Overall NLP error.......:   6.0264909357782899e-07    6.0264909357782899e-07
+Complementarity.........:   7.2865190881096495e-08    7.2865190881096495e-08
+Overall NLP error.......:   6.0264909240714815e-07    6.0264909240714815e-07
 
 
 Number of objective function evaluations             = 7
-Number of objective gradient evaluations             = 7
-Number of equality constraint evaluations            = 7
+Number of objective gradient evaluations             = 8
+Number of equality constraint evaluations            = 8
 Number of inequality constraint evaluations          = 0
-Number of equality constraint Jacobian evaluations   = 7
+Number of equality constraint Jacobian evaluations   = 8
 Number of inequality constraint Jacobian evaluations = 0
 Number of Lagrangian Hessian evaluations             = 6
-Total seconds in IPOPT                               = 0.002
+Total seconds in IPOPT                               = 0.001
 
 EXIT: Optimal Solution Found.
+  x[1] v1 = 1.000000056980e0
+  x[2] v2 = 4.742999630042e0
+  x[3] v3 = 3.821150028343e0
+  x[4] v4 = 1.379408179465e0
+  x[5] slk_1 = 6.880146494355e-9
  
  The solution was found.
  
@@ -86,8 +85,9 @@ EXIT: Optimal Solution Found.
  
  ---------------------------------------------------
  Solver         :  IPOPT (v3.14)
- Solution time  :   4.999999997380655E-003 sec
+ Solution time  :   0.000000000000000E+000 sec
  Objective      :    17.0140171270735     
  Successful solution
  ---------------------------------------------------
  
+ WRITE json FILE

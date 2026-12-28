@@ -36,6 +36,7 @@ sys.path.insert(0, HERE)
 
 import numpy as np                 # noqa: E402
 from gekko import GEKKO            # noqa: E402
+import frozen_solver                # noqa: E402,F401  IPOPT unless a model selects a solver
 import gekko.ML as ML              # noqa: E402
 import export_sklearn as ex        # noqa: E402
 

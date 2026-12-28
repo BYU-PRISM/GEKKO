@@ -47,6 +47,16 @@ behave the same.
 * The model file, the data file, the info file, the solver option files and the files of the objects are
   byte-identical to Python's for the same model. This is tested against files frozen from Python
   (`tests/fixtures`, made by `tools/freeze_fixtures.py`).
+* The fixtures are from Python GEKKO 2.0.0 with IPOPT (`SOLVER=5`), which was the default solver when the
+  tests were written. `tools/frozen_solver.py` selects it for the tools and the tests select it with
+  `with_solver(Solver::Ipopt)`.
+* The distributed executable keeps nothing between solves. A repeated steady-state solve writes the values
+  that did not change into the model file again, and a repeated regression (`IMODE=2`) writes the data that
+  did not change into the data file again, as Python does. Python also restores estimator and simulation
+  state after `clear_data()`. The crate does not: set the values again after `clear_data()`.
+* A model with a feature that the distributed executable does not have gives the error
+  `@error: Solution Not Found` with the name of the feature, as in Python. This applies to most flowsheet
+  objects and many properties of `chemical`. A remote model solves them.
 * Files are written with `\n` line endings on every platform. Python on Windows writes `\r\n`. APMonitor
   reads both.
 * `measurements.dbs` is identical except for three lines on the first solve. Options are typed in Rust, so
@@ -68,8 +78,11 @@ behave the same.
   never leaves an earlier solution in the model.
 * `m.write_files()` writes the input files without solving and `m.run(..)` solves what is in the folder;
   `m.solve(..)` is the two together.
-* CPOPT (`Solver::Cpopt`, solver 4) needs a local model. It uses the Rust version of the executable
-  (`apm_rust*`), as Python does.
+* The solver numbers are those of Python GEKKO 2.0.0 (3 is CPOPT, 5 is IPOPT). Number 4, EOPT, is not
+  part of the crate and `Solver::from_number(4)` returns an error. A remote model starts with
+  `Solver::Ipopt`. In Python `m.options.SOLVER` stays 3 and the server solves with IPOPT.
+* CPOPT (`Solver::Cpopt`, solver 3) needs a local model. One executable (`apm_rust*`) runs all solvers,
+  as in Python.
 
 ## Remote solves
 

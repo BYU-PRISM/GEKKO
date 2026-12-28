@@ -44,6 +44,7 @@ amplpy.AMPL = AMPL
 sys.modules['amplpy'] = amplpy
 
 from gekko import GEKKO            # noqa: E402
+import frozen_solver                # noqa: E402,F401  IPOPT unless a model selects a solver
 
 OUT = os.path.join(os.path.dirname(HERE), 'tests', 'fixtures', 'ext_ampl')
 MODELS = {}

@@ -59,7 +59,7 @@ classdef Gekko < handle
             obj.interCounter = 0;
             obj.objectCounter = 0;
 
-            obj.solver = 'APOPT';
+            obj.solver = 'CPOPT';
             obj.remote = false;
             obj.server = 'http://byu.apmonitor.com';
             obj.time = [];
@@ -1204,11 +1204,11 @@ classdef Gekko < handle
             end
 
             % stop before any file is written or sent if the solver is not
-            % one of the four that APMonitor provides
+            % one that APMonitor provides
             solverCode = obj.normalizeSolverValue(obj.solver);
             if isequal(solverCode, 4) && obj.remote
-                error(['Rust CPOPT requires m.remote = false with a ' ...
-                       'compatible Rust APMonitor executable.']);
+                error(['CPOPT (solver 3) requires m.remote = false. ' ...
+                       'IPOPT is solver 5.']);
             end
 
             tempDir = tempname;
@@ -2411,21 +2411,32 @@ classdef Gekko < handle
         end
 
         function value = normalizeSolverValue(obj, value) %#ok<MANU>
-            % Solver number for APMonitor:
+            % Returns the solver number that APMonitor uses:
             %   0 = all, 1 = APOPT, 2 = BPOPT, 3 = IPOPT, 4 = CPOPT
-            retired = 'Retired solver. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4.';
-            choices = 'Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4 (0 tries all available solvers).';
+            % m.solver takes a name or the number of Gekko 2.0.0:
+            %   0 = all, 1 = APOPT, 2 = BPOPT, 3 = CPOPT, 5 = IPOPT
+            % Number 4 is EOPT, which is not part of this interface.
+            retired = 'Retired solver. Select APOPT=1, BPOPT=2, CPOPT=3 or IPOPT=5.';
+            choices = 'Select APOPT=1, BPOPT=2, CPOPT=3 or IPOPT=5 (0 tries all available solvers).';
 
             if isnumeric(value) || islogical(value)
                 if ~isscalar(value)
                     error('Solver must be one name or one number. %s', choices);
                 end
                 value = double(value);
-                if any(value == [5 6 7 8])
+                if any(value == [6 7 8])
                     error(retired);
                 end
-                if ~any(value == [0 1 2 3 4])
+                if value == 4
+                    error('EOPT (solver 4) is not available in gekko-matlab. %s', choices);
+                end
+                if ~any(value == [0 1 2 3 5])
                     error('Solver %g not found. %s', value, choices);
+                end
+                if value == 3
+                    value = 4; % CPOPT
+                elseif value == 5
+                    value = 3; % IPOPT
                 end
                 return;
             end

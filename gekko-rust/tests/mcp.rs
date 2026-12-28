@@ -566,7 +566,7 @@ fn the_wrapper_calls_the_functions() {
 
 #[test]
 fn a_model_that_cannot_be_written_is_reported_in_the_notes() {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m.var(1.0);
     m.options.imode = 6; // a dynamic mode without time points

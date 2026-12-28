@@ -33,6 +33,7 @@ from contextlib import redirect_stdout
 sys.path.insert(0, os.environ.get('GEKKO_REPO') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from gekko import GEKKO  # noqa: E402
+import frozen_solver                # noqa: E402,F401  IPOPT unless a model selects a solver
 from gekko.utilities.apm2gekko import convertAPM  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))

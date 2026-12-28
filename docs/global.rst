@@ -816,28 +816,33 @@ Type: Integer*, Input
 
 Default Value: 3
 
-Description: Solver options: 0 = Benchmark All Solvers, 1 = APOPT, 2 = BPOPT, 3 = IPOPT, 4 = CPOPT
+Description: Solver options: 0 = Benchmark All Solvers, 1 = APOPT, 2 = BPOPT, 3 = CPOPT, 4 = EOPT, 5 = IPOPT
 
-Explanation: SOLVER selects the solver to use in an attempt to find a solution. There are four solvers:
+Explanation: SOLVER selects the solver to use in an attempt to find a solution. There are five solvers:
 
 =====  ======  ==========================================  ========================
 Value  Name    Problem types                               Integer variables
 =====  ======  ==========================================  ========================
 1      APOPT   LP, QP, NLP, MILP, MINLP                    Enforced
 2      BPOPT   LP, QP, NLP, MILP and MINLP (steady state)  Enforced in steady state
-3      IPOPT   LP, QP, NLP (default)                       Relaxed
-4      CPOPT   LP, QP, NLP, MILP, MINLP                    Enforced
+3      CPOPT   LP, QP, NLP, MILP, MINLP (default)          Enforced
+4      EOPT    LP, QP, NLP, MILP, MINLP                    Enforced
+5      IPOPT   LP, QP, NLP                                 Relaxed
 =====  ======  ==========================================  ========================
+
+The numbers changed in Gekko 2.0.0. Earlier versions used 3 for IPOPT and 4 for CPOPT, and IPOPT was the default. A script that sets ``m.options.SOLVER=3`` to select IPOPT now needs ``m.options.SOLVER=5`` or ``m.options.SOLVER='IPOPT'``.
+
+CPOPT and EOPT run only with a local solve, ``GEKKO(remote=False)``. A remote solve uses IPOPT until a solver is selected. Selecting CPOPT for a remote solve raises a ``ValueError``. EOPT (:ref:`eopt`) solves the model inside the Python process and is the same engine as ``m.options.SOLVER_EXTENSION = "EOPT"``.
 
 IPOPT is generally the best for problems with large numbers of degrees of freedom or when starting without a good initial guess. BPOPT has been found to be the best for systems biology applications. APOPT is generally the best when warm-starting from a prior solution or when the number of degrees of freedom (Number of Variables - Number of Equations) is less than 2000. APOPT and CPOPT are the solvers that handle Mixed Integer problems. BPOPT enforces integers in a steady-state optimization (``IMODE=3``) with a local solve. It solves other modes, and IPOPT solves every problem, with the integer requirement relaxed and Gekko prints a warning. Use option 0 to compare all available solvers.
 
-Gekko distributes the Rust version of the APMonitor executable for Windows, Linux, MacOS and Linux ARM. It runs all solvers. With solvers 0 to 3 the earlier executable solves the models that the Rust version does not support, such as models with ``gekko.chemical`` objects. Gekko selects it automatically. Set the environment variable ``GEKKO_APM_RUST=0`` to use the earlier executable for every model with solvers 0 to 3. CPOPT is a beta release and runs only with a local solve, ``GEKKO(remote=False)``. Set the environment variable ``GEKKO_APM_EXE`` to the full path of an executable to use it for every solver in place of those distributed with Gekko. After a CPOPT solve, ``m.model_class`` and ``m.solver_engine`` report the problem class that was detected and the engine that solved it.
+Gekko distributes the Rust version of the APMonitor executable for Windows, Linux, MacOS and Linux ARM. It runs all solvers. The earlier executables are no longer distributed. A few model features are not yet in the new executable: some ``gekko.chemical`` properties and flowsheet objects, and objects such as ``vsum``. The error message names the item. Solve those models with ``GEKKO(remote=True)``. CPOPT is a beta release and runs only with a local solve, ``GEKKO(remote=False)``. Set the environment variable ``GEKKO_APM_EXE`` to the full path of an executable to use it for every solver in place of those distributed with Gekko. After a CPOPT solve, ``m.model_class`` and ``m.solver_engine`` report the problem class that was detected and the engine that solved it.
 
-Values 5 to 8 and the names ``MINOS`` and ``SNOPT`` belong to solvers that are retired. They raise a ``ValueError`` when ``m.solve()`` is called, as does any other value that is not in the table.
+Values 6 to 8 and the names ``MINOS`` and ``SNOPT`` belong to solvers that are retired. They raise a ``ValueError`` when ``m.solve()`` is called, as does any other value that is not in the table.
 
 Solver options in ``m.solver_options`` are written for APOPT (``apopt.opt``), IPOPT (``ipopt.opt``) and CPOPT (``cpopt.opt``). There is `additional information on solver options <https://apmonitor.com/wiki/index.php/Main/OptionApmSolver>`_.
 
-\* SOLVER can also be declared with a string such as ``'APOPT'`` or ``'cpopt'`` (required for solver_extension module). It is converted to integer prior to passing to APMonitor.
+\* SOLVER can also be declared with a string such as ``'APOPT'`` or ``'cpopt'`` (required for solver_extension module). It is converted to integer when the model is solved. Gekko writes the number that APMonitor uses for the solver to ``measurements.dbs`` (3 for IPOPT and 4 for CPOPT).
 
 
 .. _solve_extension:
@@ -853,7 +858,7 @@ Description: Solver extension module, 0=Off, 1=AMPLPY, 2=PYOMO, "EOPT"=engine fo
 
 Explanation: Set SOLVER_EXTENSION to 1 (AMPLPY) or 2 (PYOMO) to use the solver extension module to solve, allowing access to a wider range of solvers. Set it to ``"EOPT"`` to solve inside the Python process with :ref:`EOPT <eopt>`, the engine for embedded systems based on GEKKO-RS by Abe Martin, which selects an LP, MILP, QP, MIQP, NLP or MINLP method in process. For more information see the `solver extension <solver_extension.html>`_ module.
 
-\* SOLVER_EXTENSION also allows both the strings ``AMPLPY`` and ``PYOMO`` instead of the corresponding number. EOPT is selected only with the string ``EOPT``. It was named ``RUST`` in GEKKO 1.4.0.
+\* SOLVER_EXTENSION also allows both the strings ``AMPLPY`` and ``PYOMO`` instead of the corresponding number. EOPT is selected with the string ``EOPT`` or with ``m.options.SOLVER = 4``.
 
 
 .. _solvestatus:
@@ -1016,8 +1021,6 @@ Type: Integer, Input
 
 Default Value: 1
 
-Description: Options: 0 = Use Linux executable in WSL, 1 = Use Windows executable in WSL
+Description: No effect in Gekko 2.0.0 and newer, which run the Linux executable in the Windows Subsystem for Linux (WSL). In earlier versions: 0 = Use Linux executable in WSL, 1 = Use Windows executable in WSL
 
-This option only applies to models that need the earlier executable. Gekko 1.4.2 and newer run the Linux build of the Rust executable in WSL for all other models.
-
-Explanation: WSL_EXE allows to select which executable is used if GEKKO is run in the Windows Subsystem for Linux (WSL). While the WSL itself is running on a Linux kernel and can therefore run the Linux binary, contrary to a pure Linux system, WSL can also run the Windows binary. Both have advantages and disadvantages. The Windows binary is 32-bit only at the moment, but has access to other features (e.g. IPOPT). When in doubt, try both options for a specific problem.
+Explanation: The option remains so that scripts that set it continue to run.

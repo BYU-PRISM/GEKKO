@@ -780,8 +780,11 @@ def run_python_script(
             check=False,
         )
     except subprocess.TimeoutExpired as exc:
-        stdout = exc.stdout or ""
-        stderr = exc.stderr or ""
+        # the partial output of a stopped process can be bytes
+        stdout, stderr = [
+            text.decode("utf-8", "replace") if isinstance(text, bytes) else (text or "")
+            for text in (exc.stdout, exc.stderr)
+        ]
         io_paths["stdout"].write_text(stdout, encoding="utf-8")
         io_paths["stderr"].write_text(stderr, encoding="utf-8")
         metadata = {

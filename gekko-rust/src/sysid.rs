@@ -283,6 +283,7 @@ impl Gekko {
                 self.warn("sysid recommendation: switch to pred='meas' for faster solution");
             }
             let mut syid = Gekko::builder().remote(self.remote).server(self.server.clone()).build()?;
+            syid.options.solver = crate::options::Solver::Ipopt;
             if let Some(exe) = &self.apm_exe {
                 syid.set_apm_exe(exe.clone());
             }
@@ -503,6 +504,14 @@ impl Gekko {
                 for j in 0..ny {
                     row[j] = row[j] * y_range[j] + y_min[j];
                 }
+            }
+        }
+        // steady-state gains in the units of u and y
+        for j in 0..ny {
+            let sa: f64 = (0..na).map(|i| alpha[i][j]).sum();
+            for k in 0..nu {
+                let sb: f64 = (0..nbk).map(|i| beta[j][i][k]).sum();
+                gain[j][k] = sb / (1.0 - sa);
             }
         }
         let model = ArxModel { a: alpha, b: beta, c: gamma };

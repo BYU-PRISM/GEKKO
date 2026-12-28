@@ -18,7 +18,7 @@
     "BAD_CYCLES" : 0,
     "BNDS_CHK" : 1,
     "COLDSTART" : 0,
-    "CSV_READ" : 2,
+    "CSV_READ" : 0,
     "CSV_WRITE" : 1,
     "CTRL_HOR" : 1,
     "CTRL_TIME" :  6.0000000000E+01,

@@ -84,7 +84,8 @@ pub fn assert_folder_matches(m: &Gekko, folder: &str) {
     for entry in std::fs::read_dir(&dir).unwrap_or_else(|err| panic!("{}: {err}", dir.display())) {
         let path = entry.unwrap().path();
         let file = path.file_name().unwrap().to_string_lossy().to_string();
-        if !path.is_file() || file.ends_with(".json") {
+        // local_error.txt is Python's error of the solve, not an input file
+        if !path.is_file() || file.ends_with(".json") || file == "local_error.txt" {
             continue;
         }
         let python = std::fs::read_to_string(&path).unwrap().replace("\r\n", "\n");
@@ -150,7 +151,7 @@ pub fn assert_all_values_match(m: &Gekko, name: &str) {
 
 /// True when an apm executable is available for solving.
 pub fn apm_available() -> bool {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m.find_apm().is_ok()
 }

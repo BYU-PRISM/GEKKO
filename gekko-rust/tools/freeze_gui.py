@@ -43,6 +43,7 @@ sys.modules['flask_cors'] = cors
 
 import numpy as np  # noqa: E402
 from gekko import GEKKO  # noqa: E402
+import frozen_solver                # noqa: E402,F401  IPOPT unless a model selects a solver
 from gekko import gk_gui  # noqa: E402
 
 m = GEKKO(remote=False, name='gui')

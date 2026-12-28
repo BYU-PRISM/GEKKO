@@ -29,6 +29,7 @@ sys.path.insert(0, REPO)          # use the GEKKO source of the repository
 
 import numpy as np                 # noqa: E402
 from gekko import GEKKO            # noqa: E402
+import frozen_solver                # noqa: E402,F401  IPOPT unless a model selects a solver
 from gekko.brain import Brain      # noqa: E402
 
 OUT = os.path.join(os.path.dirname(HERE), 'tests', 'fixtures')

@@ -46,7 +46,7 @@ s.Equation(rho*Cp*V* T.dt() == q*rho*Cp*(T0-T) + V*mdelH*rate + UA*(Tc-T))
 #Options
 s.options.IMODE = 4 #dynamic simulation
 s.options.NODES = 3
-s.options.SOLVER = 3
+s.options.SOLVER = 5
 
 
 #%% MHE
@@ -107,7 +107,7 @@ m.Equation(rho*Cp*V* T_mhe.dt() == q*rho*Cp*(T0-T_mhe) + V*mdelH*rate + UA_mhe*(
 m.options.IMODE = 5 #MHE
 m.options.EV_TYPE = 1
 m.options.NODES = 3
-m.options.SOLVER = 3 #IPOPT
+m.options.SOLVER = 5 #IPOPT
 
 #%% Loop
 

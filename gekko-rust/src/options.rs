@@ -6,7 +6,9 @@ use crate::error::{GekkoError, Result};
 use crate::json::Json;
 use crate::num::float_repr;
 
-/// Solver selection. `Ipopt` is the default.
+/// Solver selection. `Cpopt` is the default of a local model and `Ipopt`
+/// of a remote model. The numbers are those of `m.options.SOLVER` in Python
+/// GEKKO 2.0.0. Number 4 is EOPT, which is not part of this crate.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Solver {
     /// 0: try every available solver and keep the best answer.
@@ -15,35 +17,51 @@ pub enum Solver {
     Apopt = 1,
     /// 2: BPOPT, interior-point.
     Bpopt = 2,
-    /// 3: IPOPT, interior-point.
+    /// 3: CPOPT, handles integer variables. Local models only.
     #[default]
-    Ipopt = 3,
-    /// 4: CPOPT, handles integer variables. Local runs only, and only with
-    /// an `apm` executable that includes it.
-    Cpopt = 4,
+    Cpopt = 3,
+    /// 5: IPOPT, interior-point.
+    Ipopt = 5,
 }
 
-const RETIRED: &str = "Retired solver. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4.";
+const RETIRED: &str = "Retired solver. Select APOPT=1, BPOPT=2, CPOPT=3 or IPOPT=5.";
+const NOT_FOUND: &str = "not found. Select APOPT=1, BPOPT=2, CPOPT=3 or IPOPT=5 (0 tries all available solvers).";
 
 impl Solver {
-    /// The number APMonitor uses.
+    /// The number of `m.options.SOLVER`.
     pub fn number(self) -> i64 {
         self as i64
     }
 
-    /// Solver for a number 0 to 4.
+    /// The number that APMonitor uses and that is written to the files:
+    /// 1=APOPT, 2=BPOPT, 3=IPOPT, 4=CPOPT.
+    pub fn apm_number(self) -> i64 {
+        match self {
+            Solver::Cpopt => 4,
+            Solver::Ipopt => 3,
+            other => other as i64,
+        }
+    }
+
+    /// Solver for a number of `m.options.SOLVER`.
     pub fn from_number(number: i64) -> Result<Solver> {
         match number {
             0 => Ok(Solver::All),
             1 => Ok(Solver::Apopt),
             2 => Ok(Solver::Bpopt),
-            3 => Ok(Solver::Ipopt),
-            4 => Ok(Solver::Cpopt),
-            5..=8 => Err(GekkoError::Model(RETIRED.to_string())),
-            other => Err(GekkoError::Model(format!(
-                "Solver `{other}` not found. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4 (0 tries all available solvers)."
-            ))),
+            3 => Ok(Solver::Cpopt),
+            4 => Err(GekkoError::Model(
+                "EOPT (SOLVER=4) is not available in gekko-rust. Select APOPT=1, BPOPT=2, CPOPT=3 or IPOPT=5.".to_string(),
+            )),
+            5 => Ok(Solver::Ipopt),
+            6..=8 => Err(GekkoError::Model(RETIRED.to_string())),
+            other => Err(GekkoError::Model(format!("Solver `{other}` {NOT_FOUND}"))),
         }
+    }
+
+    /// Solver for a number that APMonitor uses (see `apm_number`).
+    pub fn from_apm_number(number: i64) -> Option<Solver> {
+        [Solver::All, Solver::Apopt, Solver::Bpopt, Solver::Ipopt, Solver::Cpopt].into_iter().find(|s| s.apm_number() == number)
     }
 
     /// Solver for a name, in any letter case: `ALL`, `APOPT`, `BPOPT`,
@@ -56,9 +74,7 @@ impl Solver {
             "IPOPT" => Ok(Solver::Ipopt),
             "CPOPT" => Ok(Solver::Cpopt),
             "MINOS" | "SNOPT" => Err(GekkoError::Model(RETIRED.to_string())),
-            _ => Err(GekkoError::Model(format!(
-                "Solver `{name}` not found. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4 (0 tries all available solvers)."
-            ))),
+            _ => Err(GekkoError::Model(format!("Solver `{name}` {NOT_FOUND}"))),
         }
     }
 
@@ -206,10 +222,10 @@ impl OptionValue for f64 {
 
 impl OptionValue for Solver {
     fn option_text(&self) -> String {
-        self.number().to_string()
+        self.apm_number().to_string()
     }
     fn option_read(&mut self, value: &Json) {
-        if let Some(Ok(solver)) = value.as_f64().map(|v| Solver::from_number(v as i64)) {
+        if let Some(Some(solver)) = value.as_f64().map(|v| Solver::from_apm_number(v as i64)) {
             *self = solver;
         }
     }
@@ -306,7 +322,7 @@ global_options! {
         /// SEQUENTIAL: 1 solves simulation and optimization in sequence.
         sequential: i64 = 0, "SEQUENTIAL";
         /// SOLVER: the solver.
-        solver: Solver = Solver::Ipopt, "SOLVER";
+        solver: Solver = Solver::Cpopt, "SOLVER";
         /// SOLVER_EXTENSION: solve somewhere other than APMonitor.
         solver_extension: SolverExtension = SolverExtension::Off, "SOLVER_EXTENSION";
         /// SPC_CHART: statistical process control chart selection.
@@ -379,9 +395,17 @@ mod tests {
     #[test]
     fn solver_names_and_numbers() {
         assert_eq!(Solver::from_name("apopt").unwrap(), Solver::Apopt);
-        assert_eq!(Solver::from_number(4).unwrap(), Solver::Cpopt);
+        assert_eq!(Solver::from_number(3).unwrap(), Solver::Cpopt);
+        assert_eq!(Solver::from_number(5).unwrap(), Solver::Ipopt);
         assert_eq!(Solver::from_number(0).unwrap(), Solver::All);
-        for retired in [5, 6, 7, 8] {
+        assert!(Solver::from_number(4).unwrap_err().to_string().contains("EOPT"));
+        assert_eq!(Solver::default(), Solver::Cpopt);
+        for solver in [Solver::All, Solver::Apopt, Solver::Bpopt, Solver::Cpopt, Solver::Ipopt] {
+            assert_eq!(Solver::from_number(solver.number()).unwrap(), solver);
+            assert_eq!(Solver::from_apm_number(solver.apm_number()), Some(solver));
+        }
+        assert_eq!((Solver::Cpopt.apm_number(), Solver::Ipopt.apm_number()), (4, 3));
+        for retired in [6, 7, 8] {
             assert!(Solver::from_number(retired).unwrap_err().to_string().starts_with("Retired solver"));
         }
         assert!(Solver::from_name("SNOPT").unwrap_err().to_string().starts_with("Retired solver"));
@@ -395,7 +419,7 @@ mod tests {
         let text = Options::default().overrides_string();
         assert!(text.starts_with("APM.AUTO_COLD = 0\nAPM.BNDS_CHK = 1\n"));
         assert!(text.contains("APM.MAX_TIME = 1e+20\n"));
-        assert!(text.contains("APM.SOLVER = 3\n"));
+        assert!(text.contains("APM.SOLVER = 4\n")); // CPOPT in APMonitor's numbers
         assert!(text.ends_with("APM.PRED_TIME = 60.0\n"));
         assert!(!text.contains("OBJFCNVAL"));
         assert_eq!(text.lines().count(), Options::INPUTS.len() + Options::INOUT.len());

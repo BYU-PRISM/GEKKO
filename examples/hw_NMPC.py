@@ -44,7 +44,7 @@ s.Equation(rho*Cp*V* s.T.dt() == q*rho*Cp*(T0-s.T) + V*mdelH*rate + UA*(s.Tc-s.T
 #Options
 s.options.IMODE = 4 #dynamic simulation
 s.options.NODES = 3
-s.options.SOLVER = 3
+s.options.SOLVER = 5
 s.options.TIME_SHIFT = 1
 
 
@@ -80,7 +80,7 @@ m.Equation(V* Ca.dt() == q*(Ca0-Ca)-V*rate)
 m.Equation(rho*Cp*V* T.dt() == q*rho*Cp*(T0-T) + V*mdelH*rate + UA*(Tc-T))
 
 #Global options
-m.options.SOLVER = 3
+m.options.SOLVER = 5
 m.options.MAX_ITER = 500
 m.options.IMODE = 6
 m.options.NODES = 3

@@ -1,4 +1,4 @@
-"""Solves with CPOPT (SOLVER=4) and the executable distributed with Gekko.
+"""Solves with CPOPT (SOLVER=3) and the executable distributed with Gekko.
 
 Each case was a wrong or missing answer in Gekko 1.4.0.
 """
@@ -13,7 +13,7 @@ class TestCPOPT(unittest.TestCase):
     def model(self, imode, time=None):
         m = GEKKO(remote=False)
         self.addCleanup(m.cleanup)
-        m.options.SOLVER = 4
+        m.options.SOLVER = 3
         m.options.IMODE = imode
         if time is not None:
             m.time = time

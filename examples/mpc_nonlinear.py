@@ -81,7 +81,7 @@ mCa.TR_INIT = 0
 
 m.options.CV_TYPE = 1
 m.options.IMODE = 6
-m.options.SOLVER = 3
+m.options.SOLVER = 5
 
 #%% define CSTR model
 def cstr(x,t,u,Tf,Caf):

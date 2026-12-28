@@ -35,7 +35,7 @@ fn functions_with_binary_variables() {
 
 #[test]
 fn a_solver_that_handles_integers_is_kept() {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m.options.solver = Solver::Cpopt;
     let x = m.var(1.0);
@@ -81,7 +81,7 @@ fn vsum_over_data() {
 #[test]
 fn covariance() {
     check(models::cov(), "cov");
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x = m.param(1.0);
     let none: Vec<Expr> = Vec::new();
@@ -102,7 +102,7 @@ fn covariance() {
 
 #[test]
 fn objects_check_their_arguments() {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x = m.param(1.0);
     let y = m.var(());
@@ -163,7 +163,7 @@ fn system_identification_matches_python() {
         let close = |got: f64, want: f64, what: &str| {
             assert!((got - want).abs() <= tol * (1.0 + want.abs()), "{options:?} {what}: got {got}, Python {want}");
         };
-        let mut m = Gekko::new();
+        let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
         m.remove_files_on_drop(true);
         let fit = m.sysid(&t, &u, &y, &options).unwrap();
         let a = matrix(case.get("a").unwrap());

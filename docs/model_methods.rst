@@ -318,7 +318,7 @@ Model Functions
         m = GEKKO()
         m.solver_options = ['max_iter 100','max_cpu_time 100']
 
-    A dictionary of option names and values is also accepted. Solver options are available for APOPT (``SOLVER=1``), IPOPT (``SOLVER=3``) and CPOPT (``SOLVER=4``). The option names are those of the selected solver.
+    A dictionary of option names and values is also accepted. Solver options are available for APOPT (``SOLVER=1``), CPOPT (``SOLVER=3``) and IPOPT (``SOLVER=5``). The option names are those of the selected solver.
 
 .. _valid_eq_funcs:
 

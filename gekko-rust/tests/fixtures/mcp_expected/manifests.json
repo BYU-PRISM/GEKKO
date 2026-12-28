@@ -7,12 +7,10 @@
     {
      "bundle_subdir": "models/0",
      "files": [
-      "dbs_read.rpt",
+      "cpopt_solution.json",
       "gekko_model.apm",
       "gekko_model.csv",
-      "gekko_model.dbs",
       "gekko_model.info",
-      "ipopt.out",
       "measurements.dbs",
       "options.json",
       "results.csv",
@@ -36,7 +34,7 @@
    "bundle_dir": "<ROOT>/.mcp/runs/<RUN>",
    "runner_exit_code": 0,
    "runner_stdout": "{'run_id': '<RUN>', 'status': 'success'}",
-   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+   "runner_stderr": "<frozen runpy>:128: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
   },
   "bundle_files": [
    "metadata.json",
@@ -62,7 +60,7 @@
    "bundle_dir": "<ROOT>/.mcp/runs/<RUN>",
    "runner_exit_code": 1,
    "runner_stdout": "{'run_id': '<RUN>', 'status': 'runtime_error'}",
-   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+   "runner_stderr": "<frozen runpy>:128: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
   },
   "bundle_files": [
    "metadata.json",
@@ -104,7 +102,7 @@
    "bundle_dir": "<ROOT>/.mcp/runs/<RUN>",
    "runner_exit_code": 1,
    "runner_stdout": "{'run_id': '<RUN>', 'status': 'runtime_error'}",
-   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+   "runner_stderr": "<frozen runpy>:128: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
   },
   "bundle_files": [
    "metadata.json",
@@ -132,7 +130,7 @@
    "bundle_dir": "<ROOT>/.mcp/runs/<RUN>",
    "runner_exit_code": 1,
    "runner_stdout": "{'run_id': '<RUN>', 'status': 'syntax_error'}",
-   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+   "runner_stderr": "<frozen runpy>:128: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
   },
   "bundle_files": [
    "metadata.json",
@@ -151,7 +149,7 @@
    "duration_seconds": 2,
    "models": [],
    "runner_stdout": "",
-   "runner_stderr": "<frozen runpy>:129: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
+   "runner_stderr": "<frozen runpy>:128: RuntimeWarning: 'gekko.gk_mcp' found in sys.modules after import of package 'gekko', but prior to execution of 'gekko.gk_mcp'; this may result in unpredictable behaviour\n"
   },
   "bundle_files": [
    "metadata.json",

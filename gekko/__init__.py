@@ -6,4 +6,4 @@ from . import gk_mcp
 Gekko = GEKKO
 gekko = GEKKO
 
-__version__ = '1.4.2'
+__version__ = '2.0.0'

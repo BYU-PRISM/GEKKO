@@ -18,7 +18,7 @@
     "BAD_CYCLES" : 0,
     "BNDS_CHK" : 1,
     "COLDSTART" : 0,
-    "CSV_READ" : 2,
+    "CSV_READ" : 0,
     "CSV_WRITE" : 1,
     "CTRL_HOR" : 1,
     "CTRL_TIME" :  6.0000000000E+01,
@@ -63,7 +63,7 @@
     "SEQUENTIAL" : 0,
     "SOLVER" : 3,
     "SOLVESTATUS" : 1,
-    "SOLVETIME" :  5.0000000047E-03,
+    "SOLVETIME" :  0.0000000000E+00,
     "SPECS" : 1,
     "SPC_CHART" : 0,
     "STREAM_LEVEL" : 0,
@@ -118,9 +118,9 @@
     "FSTATUS" :  0.0000000000E+00,
     "LOWER" :  0.0000000000E+00,
     "MEAS" :  0.0000000000E+00,
-    "MODEL" :  6.8801464945E-09,
-    "PRED[0]" :  6.8801464945E-09,
-    "PRED[1]" :  6.8801464945E-09,
+    "MODEL" :  6.8801464944E-09,
+    "PRED[0]" :  6.8801464944E-09,
+    "PRED[1]" :  6.8801464944E-09,
     "UPPER" :  1.2345678900E+20 
   }
 }

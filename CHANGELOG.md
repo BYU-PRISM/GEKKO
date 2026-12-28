@@ -5,67 +5,41 @@ All notable changes to the GEKKO project are documented in this file.
 ### Added
 ### Changed
 
-## [v1.4.2]
+## [v2.0.0]
+Version 2.0.0 follows version 1.3.3. It includes the changes of versions 1.4.0 to 1.4.2.
 ### Added
+- **CPOPT** solves LP, QP, NLP, MILP, MIQP and MINLP models with `GEKKO(remote=False)`. CPOPT version 0.2.0-beta.18 is included. Treat it as a beta release: compare results with another solver before you rely on them
+- **EOPT** is an engine for embedded systems. It solves the model inside the Python process, with no APMonitor executable and no model files. Select it with `m.options.SOLVER = 4` (or `'EOPT'`), or with `m.options.SOLVER_EXTENSION = "EOPT"`, and `remote=False`. EOPT is based on [GEKKO-RS](https://github.com/abe-mart/gekko-rust) by [Abe Martin](https://github.com/abe-mart), one of the original authors of Gekko
+  - EOPT classifies steady-state models as LP, MILP, QP, MIQP, NLP or MINLP and selects a GEKKO-RS or CPOPT routine for that class. Dynamic models use the GEKKO-RS methods
+  - EOPT checks integer solutions and warns when the search stops early. Read `m._eopt_result.termination` for the outcome
+  - Limitation: it needs CPython 3.9 or newer and does not support `gekko.chemical` or remote solves
+- `m.model_class` and `m.solver_engine` report the detected problem class and the engine that solved it after a CPOPT or EOPT solve
 - BPOPT (`SOLVER=2`) enforces integer variables in a steady-state optimization (`IMODE=3`) with `remote=False`. Gekko prints a warning when BPOPT relaxes them in other modes
 - `SOLVER=0` includes CPOPT in the comparison of the solvers
-- `GEKKO(remote=False)` on MacOS with Apple silicon runs APOPT, BPOPT and IPOPT without Rosetta
-### Changed
-- **One executable runs all solvers.** The Rust version of APMonitor (`apm_rust`), which ran CPOPT in version 1.4.1, now also runs APOPT, BPOPT and IPOPT. The earlier executables remain for models that the Rust version does not support, such as models with `gekko.chemical` objects. Gekko selects them automatically. `GEKKO_APM_RUST=0` selects them for every model with solvers 0 to 3
-- More test problems are solved within the time limit. Of 360 Gekko scripts with a 60 second limit, APOPT solves 319 (309 in version 1.4.1), BPOPT 289 (250), IPOPT 332 (327) and CPOPT 331 (328)
-- Results can differ slightly from version 1.4.1 because the solvers take different steps. Some problems have more than one local solution. A few scripts that version 1.4.1 solved now take longer or do not converge. Try another solver or `GEKKO_APM_RUST=0`
-- CPOPT is version 0.2.0-beta.18
-- A failed local solve reports `@error: Solution Not Found` in place of a missing `results.json`
-### Fixed
-- Repeated solves keep the measurements, inputs and starting values that changed between solves with every local solver
-- CPOPT with an `MV` that is an integer variable
-- `m.sysid` returns the gains `K` in the units of `u` and `y`. With the default `scale=True` they were the gains of the scaled data. The model parameters and predictions were correct
-- `sign2` and `if2` with CPOPT in dynamic optimization. The switch could stop between its two values when the objective opposed it
-- `arx` and `delay` with CPOPT start from zero before the first time point and keep their past values in repeated solves
-- CPOPT solves dynamic models with `sum`, `abs2`, `max2` and `min2`
-
-## [v1.4.1]
-### Added
-- **EOPT** is the name of the engine for embedded systems. Select it with `m.options.SOLVER_EXTENSION = "EOPT"` and `remote=False`. EOPT is based on [GEKKO-RS](https://github.com/abe-mart/gekko-rust) by [Abe Martin](https://github.com/abe-mart)
-- EOPT classifies steady-state models as LP, MILP, QP, MIQP, NLP or MINLP and selects a GEKKO-RS or CPOPT routine for that class. Version 1.4.0 was limited to NLP. Dynamic models use the GEKKO-RS methods
-- Read `m.model_class`, `m.solver_engine` and `m._eopt_result.termination` to distinguish the problem class, method and outcome. EOPT checks integer solutions and warns when the search stops early
-- Unit tests of CPOPT with the distributed executable (`gekko/gk_cpopt_test.py`)
-### Changed
-- `SOLVER_EXTENSION = "RUST"` from version 1.4.0 is renamed `"EOPT"`. The old name raises an error that gives the new one. `gekko.gk_rust` is now `gekko.gk_eopt` and `m._rust_result` is `m._eopt_result`
-- CPOPT (`SOLVER=4`) and EOPT use GEKKO-RS and CPOPT sparse linear algebra. The original `apm` executables for solvers 0 to 3 are unchanged
-- CPOPT solves about 330 of 360 Gekko test scripts within 60 seconds, from 309 in version 1.4.0. One script that version 1.4.0 solved now fails: a measles estimation with vaccination data
-- `m.cspline` with many points is much faster with CPOPT
-### Fixed
-- **Wrong answers with CPOPT (`SOLVER=4`) in version 1.4.0 when a model is solved more than once.** Update if you use CPOPT in a loop, in a controller or in an estimator
-  - A repeated steady-state solve reset the parameters that had not changed to 1
-  - A repeated dynamic solve ignored new values of an `FV` and some new values of an `MV`
-  - A repeated `IMODE=7` simulation restarted from the first step in place of the last state
-- CPOPT with `FV`, `MV` and `CV` types in `IMODE=1` and `IMODE=3`
-- CPOPT keeps the limits of the `sign2` result
-- CPOPT uses the initial values of steady-state models
-- A failed EOPT compilation clears the previous solve status and diagnostics
-
-## [v1.4.0]
-### Added
-- **CPOPT is solver 4.** `m.options.SOLVER = 4` (or `'CPOPT'`) solves LP, QP, NLP, MILP, MIQP and MINLP models with `GEKKO(remote=False)`. CPOPT version 0.2.0-beta.17 is included. Treat it as a beta release: compare results with another solver before you rely on them
-- `m.model_class` and `m.solver_engine` report the detected problem class and the engine that solved it after a CPOPT solve
-- Rust version of the APMonitor executable in the `bin` folder for Windows (`apm_rust.exe`), Linux (`apm_rust`), MacOS on Intel and Apple silicon (`apm_rust_mac`), Linux ARM 64-bit (`apm_rust_aarch64`) and Linux ARM 32-bit (`apm_rust_arm`). Gekko runs it for CPOPT. The existing `apm` executables remain and still run solvers 0 to 3
-- **Rust engine for embedded systems** with `m.options.SOLVER_EXTENSION = "RUST"`. It solves the model inside the Python process, with no APMonitor executable and no model files. The engine is [GEKKO-RS](https://github.com/abe-mart/gekko-rust) by [Abe Martin](https://github.com/abe-mart), one of the original authors of Gekko
-  - Limitation: the first release is a nonlinear programming (NLP) solver. Use `SOLVER=1` (APOPT) or `SOLVER=4` (CPOPT) with the APMonitor executable for problems with integer variables
-  - Limitation: it needs CPython 3.9 or newer and does not support `gekko.chemical` or remote solves
-- `GEKKO_APM_EXE` environment variable to run another `apm` executable in place of the ones distributed with Gekko
+- `GEKKO(remote=False)` on MacOS with Apple silicon runs without Rosetta
+- `GEKKO_APM_EXE` environment variable to run another `apm` executable in place of the one distributed with Gekko
 - Gekko Rust implementation in `gekko-rust`: a Rust crate with the modeling features of the Python package that runs the `apm` executable
-- Unit tests for the Python front end (`gekko/gk_frontend_test.py`), remote requests (`gekko/apm_test.py`) and the Rust engine (`gekko/gk_rust_test.py`)
+- Unit tests for the Python front end (`gekko/gk_frontend_test.py`), remote requests (`gekko/apm_test.py`), EOPT (`gekko/gk_eopt_test.py`) and CPOPT with the distributed executable (`gekko/gk_cpopt_test.py`)
 ### Changed
-- Solvers are APOPT (1), BPOPT (2), IPOPT (3) and CPOPT (4). Values 5 to 8, are retired and raise a `ValueError`
-- Logic functions with binary variables (`abs3`, `if3`, `max3`, `min3`, `sign3`, `sos1`) keep CPOPT when it is selected. They switch to APOPT otherwise
+- **CPOPT is the default solver and the solver numbers changed.** `m.options.SOLVER` is 1=APOPT, 2=BPOPT, 3=CPOPT, 4=EOPT and 5=IPOPT. In version 1.3.3 the default was IPOPT with number 3. A script that sets `m.options.SOLVER=3` to select IPOPT now needs `m.options.SOLVER=5` or `m.options.SOLVER='IPOPT'`. The names APOPT, BPOPT and IPOPT select the same solvers as before. Values 6 to 8 and the names `MINOS` and `SNOPT` are retired and raise a `ValueError`
+- CPOPT and EOPT run only with `remote=False`. A remote solve (`m=GEKKO()`) uses IPOPT until a solver is selected. `m.options.SOLVER=3` with a remote solve raises a `ValueError`
+- **One executable runs all solvers.** A Rust version of APMonitor is in the `bin` folder for Windows (`apm_rust.exe`), Linux (`apm_rust`), MacOS on Intel and Apple silicon (`apm_rust_mac`), Linux ARM 64-bit (`apm_rust_aarch64`) and Linux ARM 32-bit (`apm_rust_arm`). It runs APOPT, BPOPT, CPOPT and IPOPT. The earlier executables (`apm.exe`, `apm`, `apm_mac`, `apm_aarch64` and `apm_arm`) are no longer distributed. The README file in the `bin` folder lists the operating systems, processors and cloud servers for each file
+- **Some models need `GEKKO(remote=True)`.** The new executable does not yet have every feature of the earlier one. Of the `gekko.chemical` library it has properties such as `thermo('mw')` and `thermo('lvp')`. It does not have other properties such as `thermo('tc')` or most flowsheet objects (streams, reserves, flash and others). It also does not have a few other objects, such as `vsum`. A local solve of such a model raises an error that names the item
+- Results can differ slightly from version 1.3.3 because the solvers take different steps. Some problems have more than one local solution. A few scripts that version 1.3.3 solved now take longer or do not converge. Try another solver or `GEKKO(remote=True)`
+- Of 360 Gekko test scripts with a 60 second limit, APOPT solves 319, BPOPT 289, IPOPT 332 and CPOPT 331
+- `WSL_EXE` has no effect. Gekko runs the Linux executable in the Windows Subsystem for Linux
+- Logic functions with binary variables (`abs3`, `if3`, `max3`, `min3`, `sign3`, `sos1`) keep APOPT or CPOPT when one is selected. They switch to APOPT otherwise
 - Unnamed remote models have a unique name on the server so that users behind the same network address do not clear each other's models
 - A solve that exceeds `MAX_TIME` stops the solver process and every process it started
 - The Linux and MacOS executables are made executable at the first solve when the install did not keep the permission
+- A failed local solve reports `@error: Solution Not Found` in place of a missing `results.json`
+- `gekko-rust` and `gekko-matlab` use the same solver numbers and default. EOPT is not part of them
 ### Fixed
+- `m.sysid` returns the gains `K` in the units of `u` and `y`. With the default `scale=True` they were the gains of the scaled data. The model parameters and predictions were correct
 - `arx`, `axb`, `delay`, `bspline` and `Connection` accept the documented forms of their inputs. `axb` no longer prints its matrices
 - Results left by an earlier solve are not loaded after a failed solve
 - Corrections in `ML`, `chemical`, `gk_mcp` and the debug checks
+- `gk_mcp.run_python_script` reports a script that exceeds its time limit. It raised a `TypeError` when the script had printed output
 
 ## [v1.3.3]
 ### Added
@@ -377,9 +351,8 @@ All notable changes to the GEKKO project are documented in this file.
 ## 0.0.1a1 - Version 0.0.1 Alpha 1, Date: 2018-01-05
 ### Initial GEKKO public release, alpha version
 
-[Unreleased]: https://github.com/BYU-PRISM/GEKKO/compare/v1.4.1...HEAD
-[v1.4.1]: https://github.com/BYU-PRISM/GEKKO/compare/v1.4.0...v1.4.1
-[v1.4.0]: https://github.com/BYU-PRISM/GEKKO/compare/v1.3.3...v1.4.0
+[Unreleased]: https://github.com/BYU-PRISM/GEKKO/compare/v2.0.0...HEAD
+[v2.0.0]: https://github.com/BYU-PRISM/GEKKO/compare/v1.3.3...v2.0.0
 [v1.3.3]: https://github.com/BYU-PRISM/GEKKO/compare/v1.3.2...v1.3.3
 [v1.3.2]: https://github.com/BYU-PRISM/GEKKO/compare/v1.3.0...v1.3.2
 [v1.3.0]: https://github.com/BYU-PRISM/GEKKO/compare/v1.2.1...v1.3.0

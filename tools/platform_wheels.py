@@ -1,7 +1,7 @@
 """Build per-platform wheels from GEKKO's complete wheel.
 
 Run after building the complete distribution, for example
-    python tools/platform_wheels.py dist/gekko-1.4.2-py3-none-any.whl
+    python tools/platform_wheels.py dist/gekko-2.0.0-py3-none-any.whl
 Requires wheel. All source modules and notices remain in each distribution.
 """
 import argparse
@@ -11,14 +11,13 @@ from pathlib import Path
 from wheel.wheelfile import WheelFile
 
 
-# apm_rust* runs all solvers. apm* is for models that it does not support, in
-# WSL as apm.exe unless WSL_EXE=0.
+# One executable per platform runs all solvers.
 TARGETS = {
-    "win_amd64": ("win_amd64.pyd", ("apm.exe", "apm_rust.exe")),
-    "manylinux_2_17_x86_64": ("linux_x86_64.so", ("apm", "apm_rust", "apm.exe")),
-    "manylinux_2_17_aarch64": ("linux_aarch64.so", ("apm_aarch64", "apm_rust_aarch64")),
-    "linux_armv6l.linux_armv7l": ("linux_armhf.so", ("apm_arm", "apm_rust_arm")),
-    "macosx_11_0_universal2": ("macos_universal2.so", ("apm_mac", "apm_rust_mac")),
+    "win_amd64": ("win_amd64.pyd", ("apm_rust.exe",)),
+    "manylinux_2_17_x86_64": ("linux_x86_64.so", ("apm_rust",)),
+    "manylinux_2_17_aarch64": ("linux_aarch64.so", ("apm_rust_aarch64",)),
+    "linux_armv6l.linux_armv7l": ("linux_armhf.so", ("apm_rust_arm",)),
+    "macosx_11_0_universal2": ("macos_universal2.so", ("apm_rust_mac",)),
 }
 
 

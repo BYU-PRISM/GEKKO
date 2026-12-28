@@ -138,7 +138,7 @@ fn a_second_solve_starts_from_the_first() {
 #[test]
 fn an_infeasible_model_is_an_error() {
     need_apm!();
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x = m.var(Init::value(1.0).lb(0.0).ub(1.0));
     m.equation(x.eq(5));
@@ -146,7 +146,7 @@ fn an_infeasible_model_is_an_error() {
     assert!(matches!(err, GekkoError::Apm(_)), "{err:?}");
     assert!(err.to_string().contains("@error"), "{err}");
     // debug 0: no error is returned for a failed solve
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x = m.var(Init::value(1.0).lb(0.0).ub(1.0));
     m.equation(x.eq(5));
@@ -158,7 +158,7 @@ fn an_infeasible_model_is_an_error() {
 fn the_time_limit_stops_the_run() {
     need_apm!();
     // a large dynamic problem that cannot finish in a tenth of a second
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m.set_time(linspace(0.0, 10.0, 4001));
     let xs = m.array(40, |m| m.var(1.0));
@@ -180,7 +180,7 @@ fn the_time_limit_stops_the_run() {
 
 #[test]
 fn a_missing_executable_is_reported() {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m.set_apm_exe("no/such/apm");
     // the explicit path is searched first and listed when nothing is found
@@ -234,8 +234,7 @@ fn a_regression_with_data_solves_like_python() {
     }
 }
 
-/// CPOPT runs in the Rust version of the executable (`apm_rust*`), which is
-/// chosen when CPOPT is the solver.
+/// CPOPT runs in the same executable (`apm_rust*`) as the other solvers.
 #[test]
 fn cpopt_solves_continuous_and_integer_models() {
     let mut t = models::hs71();
@@ -252,7 +251,7 @@ fn cpopt_solves_continuous_and_integer_models() {
     assert_eq!(t.m.model_class(), Some("NLP"));
     assert!((t.m.options.objfcnval - 17.0140171).abs() < 1e-5);
 
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m.options.solver = Solver::Cpopt;
     let x = m.var(Init::value(1).lb(0).ub(4).integer());

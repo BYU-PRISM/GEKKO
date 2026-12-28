@@ -1,0 +1,3 @@
+@error: Solution Not Found
+apm-steady: parse: unsupported syntax: line 100: object type 'thermo_sd' is accepted via the `info_`/`thermo_` prefix arms (custom.f90:2947-2966; witness migration/runs/ife-g-info-alias) but not modeled by this frontend; refused, not dropped
+The local executable does not have this feature. A remote solve may have it.

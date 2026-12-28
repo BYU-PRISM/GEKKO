@@ -28,8 +28,8 @@ root, run `python -m unittest gekko.gk_frontend_test -v`. A stand-in for the
 `apm` process records the files and environment that `m.solve()` passes and
 returns a prepared answer. These cover loading of results and options
 (`PRED`, `DPRED`, a missing `results.json`, results left by an earlier solve),
-the model text and option files that are written, the debug checks, the four
-solvers (APOPT=1, BPOPT=2, IPOPT=3, CPOPT=4) by name and number, the retired
+the model text and option files that are written, the debug checks, the
+solvers (APOPT=1, BPOPT=2, CPOPT=3, EOPT=4, IPOPT=5) by name and number, the retired
 and unknown solver values that are rejected, and the settings passed to a Rust
 `apm` executable.
 

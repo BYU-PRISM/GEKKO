@@ -10,7 +10,7 @@ pub struct Hs71 {
 }
 
 pub fn hs71() -> Hs71 {
-    hs71_in(Gekko::named("hs71"))
+    hs71_in(Gekko::named("hs71").with_solver(gekko::Solver::Ipopt))
 }
 
 /// The hs71 problem in a model that was created by the caller.
@@ -28,7 +28,7 @@ pub fn hs71_in(mut m: Gekko) -> Hs71 {
 }
 
 pub fn expressions() -> Gekko {
-    let mut m = Gekko::named("expressions");
+    let mut m = Gekko::named("expressions").with_solver(gekko::Solver::Ipopt);
     let k = m.constant(Init::value(2.5).named("k"));
     let c = m.constant(3);
     let p = m.param(Init::value(1.5).named("Feed Rate"));
@@ -69,7 +69,7 @@ pub struct Mpc {
 }
 
 pub fn mpc() -> Mpc {
-    let mut m = Gekko::named("mpc");
+    let mut m = Gekko::named("mpc").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 20.0, 11));
     let u = m.mv(Init::value(0.0).lb(0.0).ub(100.0).named("u"));
     m[u].status = Some(1);
@@ -97,7 +97,7 @@ pub struct Estimation {
 }
 
 pub fn estimation() -> Estimation {
-    let mut m = Gekko::named("estimation");
+    let mut m = Gekko::named("estimation").with_solver(gekko::Solver::Ipopt);
     m.set_time([0, 1, 2, 3, 4, 5]);
     let k = m.fv(Init::value(1.0).lb(0.1).ub(10.0).named("k"));
     m[k].status = Some(1);
@@ -122,7 +122,7 @@ pub struct Connections {
 }
 
 pub fn connections() -> Connections {
-    let mut m = Gekko::named("connections");
+    let mut m = Gekko::named("connections").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 1.0, 6));
     let x = m.var(Init::value(1.0).named("x"));
     let y = m.var(Init::value(2.0).free_initial().named("y"));
@@ -154,7 +154,7 @@ pub struct Integer {
 }
 
 pub fn integer() -> Integer {
-    let mut m = Gekko::named("integer");
+    let mut m = Gekko::named("integer").with_solver(gekko::Solver::Ipopt);
     let x1 = m.var(Init::value(1).lb(1).ub(5));
     let x2 = m.var(Init::value(5).lb(1).ub(5));
     let x3 = m.var(Init::value(5).lb(1).ub(5).integer());
@@ -176,7 +176,7 @@ pub struct Simulation {
 }
 
 pub fn simulation() -> Simulation {
-    let mut m = Gekko::named("simulation");
+    let mut m = Gekko::named("simulation").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 5.0, 11));
     let k = m.param(0.3);
     let mut step = vec![0.0; 11];
@@ -201,7 +201,7 @@ pub struct Cycle {
 /// A controller that is solved several times. `cycle_step` makes the
 /// changes before each solve.
 pub fn cycle() -> Cycle {
-    let mut m = Gekko::named("cycle");
+    let mut m = Gekko::named("cycle").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 10.0, 6));
     let u = m.mv(Init::value(1.0).lb(0.0).ub(10.0).named("u"));
     m[u].status = Some(1);
@@ -255,7 +255,7 @@ pub struct Regression {
 
 /// Steady-state estimation with data (IMODE 2).
 pub fn regression() -> Regression {
-    let mut m = Gekko::named("regression");
+    let mut m = Gekko::named("regression").with_solver(gekko::Solver::Ipopt);
     let a = m.fv(Init::value(0.5).lb(-10.0).ub(10.0).named("a"));
     m[a].status = Some(1);
     let b = m.fv(Init::value(0.0).named("b"));
@@ -280,7 +280,7 @@ pub fn regression_step(t: &mut Regression, step: usize) {
 // ------------------------------------------------------------------ objects
 
 pub fn logic2() -> Gekko {
-    let mut m = Gekko::named("logic2");
+    let mut m = Gekko::named("logic2").with_solver(gekko::Solver::Ipopt);
     let p = m.param(-2.0);
     let x = m.var(Init::value(1.5).named("x"));
     m.equation(x.eq(1.5));
@@ -295,7 +295,7 @@ pub fn logic2() -> Gekko {
 }
 
 pub fn logic3() -> Gekko {
-    let mut m = Gekko::named("logic3");
+    let mut m = Gekko::named("logic3").with_solver(gekko::Solver::Ipopt);
     let p = m.param(-2.0);
     let x = m.var(Init::value(1.5).named("x"));
     m.equation(x.eq(1.5));
@@ -313,7 +313,7 @@ pub fn logic3() -> Gekko {
 }
 
 pub fn splines() -> Gekko {
-    let mut m = Gekko::named("splines");
+    let mut m = Gekko::named("splines").with_solver(gekko::Solver::Ipopt);
     let xd = [3.0, 1.0, 2.0, 4.0, 5.0];
     let yd = [9.0, 1.0, 4.0, 16.0, 25.0];
     let x1 = m.param(2.5);
@@ -334,7 +334,7 @@ pub fn splines() -> Gekko {
 }
 
 pub fn arx() -> Gekko {
-    let mut m = Gekko::named("arx");
+    let mut m = Gekko::named("arx").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 9.0, 10));
     let p = ArxModel {
         a: vec![vec![0.7], vec![0.1]],
@@ -356,7 +356,7 @@ pub fn arx() -> Gekko {
 }
 
 pub fn statespace() -> Gekko {
-    let mut m = Gekko::named("statespace");
+    let mut m = Gekko::named("statespace").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 5.0, 11));
     let a = vec![vec![-0.5, 0.0], vec![0.2, -1.0]];
     let b = vec![vec![1.0], vec![0.0]];
@@ -371,7 +371,7 @@ pub fn statespace() -> Gekko {
 }
 
 pub fn linear() -> Gekko {
-    let mut m = Gekko::named("linear");
+    let mut m = Gekko::named("linear").with_solver(gekko::Solver::Ipopt);
     let _x = m.axb(&Axb::dense(vec![vec![1.0, 2.0], vec![3.0, 4.0]], vec![5.0, 11.0])).unwrap();
     let z = m.array(3, |m| m.var(Init::new().lb(0.0)));
     let sparse = Axb::sparse([vec![1.0, 1.0, 2.0], vec![1.0, 3.0, 2.0], vec![1.0, 1.0, 1.0]], [vec![1.0, 2.0], vec![4.0, 3.0]]);
@@ -386,7 +386,7 @@ pub fn linear() -> Gekko {
 }
 
 pub fn sums() -> Gekko {
-    let mut m = Gekko::named("sums");
+    let mut m = Gekko::named("sums").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 4.0, 5));
     let xs: Vec<Var> = (0..3).map(|i| m.var(Init::value(i as f64).named(format!("x{i}")))).collect();
     for (i, xi) in xs.iter().enumerate() {
@@ -408,7 +408,7 @@ pub fn sums() -> Gekko {
 }
 
 pub fn vsum() -> Gekko {
-    let mut m = Gekko::named("vsum");
+    let mut m = Gekko::named("vsum").with_solver(gekko::Solver::Ipopt);
     let x = m.param(Init::value([1.0, 2.0, 3.0, 4.0]).named("x"));
     let y = m.var(Init::new().named("y"));
     m.equation(y.eq(x * 2));
@@ -420,7 +420,7 @@ pub fn vsum() -> Gekko {
 // ------------------------------------------- models of the Python e2e tests
 
 pub fn e2e_cruise() -> Gekko {
-    let mut m = Gekko::named("e2e_cruise");
+    let mut m = Gekko::named("e2e_cruise").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 20.0, 41));
     let mass = 500;
     let b = m.param(50);
@@ -442,7 +442,7 @@ pub fn e2e_cruise() -> Gekko {
 }
 
 pub fn e2e_fishing() -> Gekko {
-    let mut m = Gekko::named("e2e_fishing");
+    let mut m = Gekko::named("e2e_fishing").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 10.0, 101));
     let (e, c, r, k, u_max) = (1, 17.5, 0.71, 80.5, 20);
     let u = m.mv(Init::value(1).lb(0).ub(1));
@@ -462,7 +462,7 @@ pub fn e2e_fishing() -> Gekko {
 }
 
 pub fn e2e_benchmark2() -> Gekko {
-    let mut m = Gekko::named("e2e_benchmark2");
+    let mut m = Gekko::named("e2e_benchmark2").with_solver(gekko::Solver::Ipopt);
     let nt = 101;
     m.set_time(linspace(0.0, 1.0, nt));
     let u = m.mv(Init::value(9).lb(-4).ub(10));
@@ -490,7 +490,7 @@ pub fn e2e_benchmark2() -> Gekko {
 }
 
 pub fn cov() -> Gekko {
-    let mut m = Gekko::named("cov");
+    let mut m = Gekko::named("cov").with_solver(gekko::Solver::Ipopt);
     let xs: Vec<Param> = [1.0, 2.0, 4.0].iter().map(|v| m.param(*v)).collect();
     let p = m.param(3.0);
     let ys: Vec<Expr> = vec![Expr::from(2.0), Expr::from(p), Expr::from(7)];
@@ -502,7 +502,7 @@ pub fn cov() -> Gekko {
 }
 
 pub fn e2e_benchmark3() -> Gekko {
-    let mut m = Gekko::named("e2e_benchmark3");
+    let mut m = Gekko::named("e2e_benchmark3").with_solver(gekko::Solver::Ipopt);
     let nt = 101;
     m.set_time(linspace(0.0, 1.0, nt));
     let x1 = m.var(1);
@@ -519,7 +519,7 @@ pub fn e2e_benchmark3() -> Gekko {
 }
 
 pub fn e2e_benchmark4() -> Gekko {
-    let mut m = Gekko::named("e2e_benchmark4");
+    let mut m = Gekko::named("e2e_benchmark4").with_solver(gekko::Solver::Ipopt);
     let nt = 101;
     m.set_time(linspace(0.0, 1.0, nt));
     let x1 = m.var(1);
@@ -548,7 +548,7 @@ pub struct Hiv {
 }
 
 pub fn e2e_hiv() -> Hiv {
-    let mut m = Gekko::named("e2e_hiv");
+    let mut m = Gekko::named("e2e_hiv").with_solver(gekko::Solver::Ipopt);
     m.set_time(linspace(0.0, 15.0, 61));
     let mut lg10_kr = vec![m.fv(3)];
     for value in [0.1_f64, 2e-7, 0.5, 5.0, 100.0] {
@@ -596,7 +596,7 @@ pub fn e2e_hiv_step(t: &mut Hiv, step: usize, log_v: &[f64]) {
 }
 
 pub fn bspline_knots() -> Gekko {
-    let mut m = Gekko::named("bspline_knots");
+    let mut m = Gekko::named("bspline_knots").with_solver(gekko::Solver::Ipopt);
     let tx = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
     let ty = vec![0.0, 0.0, 0.0, 0.0, 2.0, 2.0, 2.0, 2.0];
     let c: Vec<f64> = (0..16).map(|i| 0.5 * i as f64 + 0.25 * (i % 4) as f64).collect();

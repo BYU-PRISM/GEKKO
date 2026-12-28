@@ -24,7 +24,7 @@ s.Equation(V* Ca.dt() == q*(Ca0-Ca)-V*rate)
 s.Equation(rho*Cp*V* T.dt() == q*rho*Cp*(T0-T) + V*mdelH*rate + UA*(Tc-T))
 s.options.IMODE = 4 #dynamic simulation
 s.options.NODES = 3
-s.options.SOLVER = 3
+s.options.SOLVER = 5
 s.solve()
 plt.plot(s.time,T)
 plt.show()

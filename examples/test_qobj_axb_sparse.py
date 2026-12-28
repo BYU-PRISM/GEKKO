@@ -25,7 +25,7 @@ m.qobj(c_sparse,A=A1_sparse,x=x,otype='min',sparse=True)
 
 x[1].lower = -3
 
-m.options.SOLVER = 3
+m.options.SOLVER = 5
 m.solve(disp=True)
 print(m.options.OBJFCNVAL)
 print('x: ' + str(x))

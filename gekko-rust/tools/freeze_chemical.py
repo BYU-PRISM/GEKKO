@@ -36,6 +36,7 @@ for repo in (os.environ.get('GEKKO_REPO'), os.path.dirname(os.path.dirname(HERE)
 
 import numpy as np                      # noqa: E402
 from gekko import GEKKO, chemical       # noqa: E402
+import frozen_solver                # noqa: E402,F401  IPOPT unless a model selects a solver
 
 OUT = os.path.join(os.path.dirname(HERE), 'tests', 'fixtures')
 FIXTURES = {}
@@ -546,7 +547,16 @@ def freeze(name, build, do_solve):
     if do_solve:
         # a second model: the writers above changed value states of the first
         m = build()
-        m.solve(disp=False)
+        try:
+            m.solve(disp=False)
+        except Exception as err:            # noqa: BLE001
+            if 'The local executable does not have this feature' not in str(err):
+                raise
+            # the files are compared; the tests expect this error from the solve
+            with open(os.path.join(folder, 'local_error.txt'), 'w', newline='\n') as f:
+                f.write(str(err).replace('\r', '') + '\n')
+            m.cleanup()
+            return sorted(os.listdir(folder))
         for item in ('results.json', 'options.json'):
             copy_lf(os.path.join(m._path, item), os.path.join(folder, item))
         expected = {

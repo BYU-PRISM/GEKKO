@@ -61,8 +61,8 @@
   "flash_column_level0": {"type": "Exception", "message": "Stream level required >=1 for flash calculation"},
   "stream_no_compounds": {"type": "IndexError", "message": "list index out of range"},
   "reserve_no_compounds": {"type": "IndexError", "message": "list index out of range"},
-  "solve_unknown_property": {"type": "Exception", "message": "@error: Property Unavailable\n Thermo property xyz not available\n Creating thermo.txt with list of available thermo properties\n Stopping...\n"},
-  "solve_unknown_compound": {"type": "Exception", "message": "@error: Compound Not Found\n Chemical compound not found: unobtainium\n All         111  available compounds are now listed in compounds.txt\n STOPPING...\n"}
+  "solve_unknown_property": {"type": "Exception", "message": "@error: Solution Not Found\napm-steady: parse: unsupported syntax: line 12: object type 'thermo_xyz' is accepted via the `info_`/`thermo_` prefix arms (custom.f90:2947-2966; witness migration/runs/ife-g-info-alias) but not modeled by this frontend; refused, not dropped\nThe local executable does not have this feature. A remote solve may have it."},
+  "solve_unknown_compound": {"type": "Exception", "message": "@error: Solution Not Found\napm-steady: parse: unsupported syntax: line 12: @error: Compound Not Found / Chemical compound not found: unobtainium (apm.f90:1333-1336 plus the compounds.txt dump and STOP). The engine looks up the WHOLE blank-stripped line against the 111-record DIPPR table - common name, IUPAC name, CAS number, \nThe local executable does not have this feature. A remote solve may have it."}
  },
  "unknown_keys": ["water"],
  "phase_returned": ["VAPOR", "liquid"],

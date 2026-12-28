@@ -69,8 +69,8 @@ for in this order:
 5. the `bin` folder of an installed Python GEKKO (`pip install gekko`)
 6. `PATH`
 
-In steps 4 to 6 `Solver::Cpopt` uses the Rust version of the executable (`apm_rust.exe`, `apm_rust`,
-`apm_rust_mac`, `apm_rust_aarch64` or `apm_rust_arm`). The other solvers use `apm`.
+In steps 4 to 6 the file is `apm_rust.exe`, `apm_rust`, `apm_rust_mac`, `apm_rust_aarch64` or `apm_rust_arm`.
+It runs all solvers.
 
 Without an executable, a model can be solved on an APMonitor server:
 `Gekko::builder().remote(true).build()?`. The public server uses https, which needs the cargo feature
@@ -83,8 +83,8 @@ Without an executable, a model can be solved on an APMonitor server:
 | `Solver::All` | 0 | Try each solver |
 | `Solver::Apopt` | 1 | Nonlinear and mixed-integer programs |
 | `Solver::Bpopt` | 2 | Nonlinear programs |
-| `Solver::Ipopt` | 3 | Nonlinear programs (the default) |
-| `Solver::Cpopt` | 4 | Linear, quadratic, nonlinear and mixed-integer programs. Local only, with the Rust version of `apm` |
+| `Solver::Cpopt` | 3 | Linear, quadratic, nonlinear and mixed-integer programs. The default of a local model. Local only |
+| `Solver::Ipopt` | 5 | Nonlinear programs. The default of a remote model |
 
 ## What is covered
 

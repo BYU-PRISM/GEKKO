@@ -1,0 +1,3 @@
+@error: Solution Not Found
+apm-steady: parse: unsupported syntax: line 67: object type 'reserve' is accepted by the pinned engine's dispatch (custom.f90:2968-3148) and builds a real object with members and rows, but it is NOT modeled by this frontend; refusing instead of silently dropping the object (declared first-slice limi
+The local executable does not have this feature. A remote solve may have it.

@@ -92,7 +92,7 @@ fn build(m: &mut Gekko, case: &Json) -> Vec<Var> {
 /// One frozen case: same files, same solution.
 fn replay(name: &str) {
     let case = case(name);
-    let mut m = Gekko::named(name);
+    let mut m = Gekko::named(name).with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let ys = build(&mut m, &case);
     let names: Vec<String> = ys.iter().map(|y| m.name_in_model(*y).unwrap().to_string()).collect();
@@ -215,7 +215,7 @@ fn inputs(m: &mut Gekko, values: &[f64]) -> Vec<Expr> {
 }
 
 fn new_model() -> Gekko {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m
 }
@@ -239,7 +239,7 @@ fn the_structs_build_what_the_json_builds() {
     };
     let mut written = Vec::new();
     for svr in [&from_json, &by_hand] {
-        let mut m = Gekko::named("ml_same");
+        let mut m = Gekko::named("ml_same").with_solver(gekko::Solver::Ipopt);
         m.remove_files_on_drop(true);
         let x = inputs(&mut m, &[0.4, 0.6]);
         let (y, eps) = svr.predict_std(&mut m, &x).unwrap();
@@ -347,7 +347,7 @@ fn matrices_are_inverted() {
 
 #[test]
 fn kernels_write_the_text_of_python() {
-    let mut m = Gekko::named("ml_kernel_text");
+    let mut m = Gekko::named("ml_kernel_text").with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x = inputs(&mut m, &[0.3, 0.6]);
     let train = rows(&[&[0.25, 0.5]]);
@@ -490,7 +490,7 @@ fn a_gpr_standard_deviation_is_that_of_the_formulas() {
 
 #[test]
 fn networks_write_the_text_of_python() {
-    let mut m = Gekko::named("ml_net_text");
+    let mut m = Gekko::named("ml_net_text").with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let x = inputs(&mut m, &[0.3, 0.6]);
     let net = GekkoNnSklearn::new(

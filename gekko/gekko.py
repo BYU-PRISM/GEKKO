@@ -8,7 +8,7 @@ import uuid
 import numpy as np
 from shutil import rmtree
 from .apm import cmd, get_file # remote solve functions
-from .gk_global_options import GKGlobalOptions
+from .gk_global_options import GKGlobalOptions, DefaultSolver
 from .gk_parameter import GKParameter, GK_MV, GK_FV
 from .gk_variable import GKVariable, GK_CV, GK_SV
 from .gk_operators import GK_Operators, GK_Intermediate
@@ -278,18 +278,28 @@ class GEKKO(object):
         self._unnamed_count += 1
         return name
 
+    def _apm_solver(self):
+        '''Number of the selected solver in APMonitor: 1=APOPT, 2=BPOPT,
+        3=IPOPT, 4=CPOPT (0 compares all). m.options.SOLVER has the numbers
+        of Gekko: 1=APOPT, 2=BPOPT, 3=CPOPT, 4=EOPT, 5=IPOPT. CPOPT runs
+        only with remote=False. A remote solve uses IPOPT until a solver is
+        selected.'''
+        solver = self.options.SOLVER
+        if isinstance(solver, str):
+            names = {'ALL': 0, 'APOPT': 1, 'BPOPT': 2, 'IPOPT': 3, 'CPOPT': 4}
+            return names.get(solver.upper(), solver)
+        if isinstance(solver, bool) or not isinstance(solver, (int, float)):
+            return solver
+        if self._remote and isinstance(solver, DefaultSolver):
+            return 3
+        return {3: 4, 5: 3}.get(solver, solver)
+
     def _use_integer_solver(self):
         '''Select APOPT for an object that adds binary variables, unless the
         selected solver already enforces integer variables (APOPT or CPOPT).'''
-        solver = self.options.SOLVER
-        if isinstance(solver, str):
-            enforces = solver.upper() in ('APOPT', 'CPOPT')
-        else:
-            enforces = solver in (1, 4)
-        if not enforces:
+        if self._apm_solver() not in (1, 4):
             self.options.SOLVER = 1
 
-    #%% Connections
     def Connection(self,var1, var2=None, pos1=None, pos2=None, node1='end', node2='end'):
         '''Connect two variables or a variable to a value. When
         Variables are connected, they become a single entity and are merged.
@@ -1904,6 +1914,7 @@ class GEKKO(object):
                print("sysid recommendation: switch to pred='meas' for faster solution")
             # create new GEKKO model
             syid = GEKKO(remote=self._remote,server=self._server)
+            syid.options.SOLVER = 5 # IPOPT
             #syid.open_folder()
 
             syid.Raw('Objects')
@@ -2273,10 +2284,10 @@ class GEKKO(object):
     def _rust_estimator_key(self):
         """Identify the same generated estimator across clear_data()."""
         if (self._model == 'provided' or self._csv_status == 'provided'
-                or self._connections or self._objects or self.time is None or self.options.IMODE != 5 or self.options.SOLVER not in (1,2,3)
+                or self._connections or self._objects or self.time is None or self.options.IMODE != 5 or self._apm_solver() not in (1,2,3)
                 or not any(p.type == 'FV' for p in self._parameters)):
             return None
-        return (id(self), self._path, self._model_name, self.options.SOLVER,
+        return (id(self), self._path, self._model_name, self._apm_solver(),
                 self.options.CYCLECOUNT, self.options.NODES, tuple(self.time),
                 tuple((id(p),p.name,p.type) for p in self._parameters+self._variables),
                 tuple(map(str,self._equations)),tuple(self._inter_equations),
@@ -2418,32 +2429,25 @@ class GEKKO(object):
             if check:
                 return None
             initial = ';'.join(v.name+'='+repr(vals[v.name]) for v in self._variables)
-            return id(self),self._path,self._model_name,self.options.SOLVER,lines,restart,vals,initial
+            return id(self),self._path,self._model_name,self._apm_solver(),lines,restart,vals,initial
         except (AttributeError, KeyError, IndexError, ValueError, OSError, TypeError, OverflowError):
             return None
 
-    def _legacy_exe(self):
-        """Path of the earlier APMonitor executable for this platform."""
+    def _local_exe(self):
+        """Path of the APMonitor executable for this platform. It runs all solvers."""
         folder = os.path.join(os.path.dirname(os.path.realpath(__file__)),'bin')
-        if sys.platform in ('win32','win64'): # Windows 32 or 64 bit
-            name = 'apm.exe'
-        elif sys.platform=='darwin': # MacOS
-            name = 'apm_mac'
+        if sys.platform in ('win32','win64'): # Windows 64 bit
+            name = 'apm_rust.exe'
+        elif sys.platform=='darwin': # MacOS (Intel and Apple silicon)
+            name = 'apm_rust_mac'
         elif sys.platform in ('linux','linux2'): # Linux
             machine = os.uname()[4]
             if machine.startswith(('aarch64','arm64')): # ARM64 / AARCH64 processor
-                name = 'apm_aarch64'
+                name = 'apm_rust_aarch64'
             elif machine.startswith(('arm','aarch')): # ARM / AARCH processor 32-bit
-                name = 'apm_arm'
-            elif "Microsoft" in os.uname().release or "WSL" in os.uname().release:
-                if self.options.WSL_EXE==0:
-                    name = 'apm' # Linux binary
-                elif self.options.WSL_EXE==1:
-                    name = 'apm.exe' # WSL is able to run win32 binaries
-                else:
-                    raise ValueError("WSL executable selection not recognized. Use 0 for Linux executable, or 1 (default) for Windows executable.")
-            else: # Other Linux
-                name = 'apm'
+                name = 'apm_rust_arm'
+            else: # Other Linux, and Windows Subsystem for Linux (WSL)
+                name = 'apm_rust'
         else:
             raise Exception('Platform '+sys.platform+' not supported for local solve, set remote=True')
         return os.path.join(folder,name)
@@ -2455,7 +2459,7 @@ class GEKKO(object):
         -Validates the model and write .apm file (if .apm not supplied)
         -Validate and write .csv file (if none provided)
         -Write options to dbs file
-        -Solve the problem using the apm.exe commandline interface.
+        -Solve the problem using the apm commandline interface.
         -Load results into python variables.
         """
         cleared_fvs = self.__dict__.pop('_rust_cleared_fvs',None)
@@ -2474,35 +2478,37 @@ class GEKKO(object):
             for v in (self._variables + self._parameters)
         )
         extension = self.options.SOLVER_EXTENSION
-        # Gekko runs its Rust executable for every solver. The earlier one is
-        # kept for what the Rust executable does not support: gekko.chemical
-        # objects and any solve that it refuses. GEKKO_APM_RUST=0 selects the
-        # earlier executable for solvers 0 to 3.
+        if (not extension or str(extension).upper() == 'GEKKO') and (
+                (self.options.SOLVER == 4 and not isinstance(self.options.SOLVER, bool))
+                or str(self.options.SOLVER).upper() == 'EOPT'):
+            # EOPT is the engine for embedded systems. It solves in this process.
+            self.options.SOLVER = 4
+            self.options.SOLVER_EXTENSION = 'EOPT'
+            try:
+                return self.solve(disp=disp,debug=debug,GUI=GUI,**kwargs)
+            finally:
+                self.options.SOLVER_EXTENSION = extension
+        # One local executable runs every solver. GEKKO_APM_EXE selects
+        # another executable.
         local_rust = (not self._remote and not extension
                       and not os.environ.get('GEKKO_APM_EXE'))
-        solve_kind = (self.options.IMODE, self.options.SOLVER)
-        if (local_rust and self.options.SOLVER != 4
-                and (os.environ.get('GEKKO_APM_RUST') == '0' or self._compounds
-                     or solve_kind in self.__dict__.get('_legacy_solves', ()))):
-            local_rust = not os.path.isfile(self._legacy_exe())
         if has_integer and not GEKKO.is_eopt(extension):
-            solver = self.options.SOLVER
-            # APOPT (1) and CPOPT (4, the pure-Rust CPOPT engines: cpopt-miplib /
-            # cpopt-minlp) both enforce integrality
-            supports_mip = solver in (1, 4) or str(solver).upper() in ('APOPT', 'CPOPT')
+            # APOPT and CPOPT enforce integer variables
+            solver = self._apm_solver()
+            supports_mip = solver in (1, 4)
             steady_bpopt = (not self._remote and not extension and self.options.IMODE == 3
-                            and (solver == 2 or str(solver).upper() == 'BPOPT'))
+                            and solver == 2)
             if steady_bpopt and local_rust:
                 supports_mip = os.environ.get('APM_BPOPT_MINLP') != '0'
             # Mode 2 may fix binary switches before the continuous solve.
             # Most general integer models remain unsupported in this mode.
             if (local_rust and not extension and self.options.IMODE == 2
-                    and (solver == 2 or str(solver).upper() == 'BPOPT')):
+                    and solver == 2):
                 if disp:
                     print('Rust BPOPT mode 2 supports limited binary switch models. '
                           'Check the solver output for integer verification.')
             elif (local_rust and not extension and self.options.IMODE == 6
-                  and (solver == 2 or str(solver).upper() == 'BPOPT')
+                  and solver == 2
                   and any(p.name.lower().startswith('int_') for p in self._parameters)
                   and os.environ.get('APM_BPOPT_CONTROL') == '1' and os.environ.get('APM_MV_MINLP','1') == '1'):
                 if disp:
@@ -2514,10 +2520,10 @@ class GEKKO(object):
                 print('WARNING: APM_BPOPT_MINLP=0. Integer constraints will be relaxed.')
             elif not supports_mip:
                 print("WARNING: Integer variables detected, but the selected solver "
-                      f"(SOLVER={solver})\n"
+                      f"(SOLVER={self.options.SOLVER})\n"
                       "         does not support mixed-integer optimization.\n"
                       "         Integer constraints will be relaxed.\n"
-                      "         Use SOLVER=1 (APOPT) or SOLVER=4 (Rust CPOPT) for integer enforcement.")
+                      "         Use SOLVER=1 (APOPT) or SOLVER=3 (CPOPT) for integer enforcement.")
 
         # allow solver options to be submitted as dictionary
         if isinstance(self.solver_options, dict):
@@ -2537,20 +2543,20 @@ class GEKKO(object):
             self.options.SOLVER = int(self.options.SOLVER)
         if isinstance(self.options.SOLVER, str):
             # allow solver to be specified by string
-            available_solvers = ["ALL", "APOPT", "BPOPT", "IPOPT", "CPOPT"]
+            available_solvers = ["ALL", "APOPT", "BPOPT", "CPOPT", "EOPT", "IPOPT"]
             if self.options.SOLVER.upper() in ("MINOS", "SNOPT"):
-                raise ValueError('Retired solver. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4.')
+                raise ValueError('Retired solver. Select APOPT=1, BPOPT=2, CPOPT=3, EOPT=4 or IPOPT=5.')
             try:
                 self.options.SOLVER = available_solvers.index(self.options.SOLVER.upper())
             except:
                 raise ValueError("Solver `%s` not found. If you are trying to use solver extension make sure you set m.options.SOLVER_EXTENSION = True." % self.options.SOLVER)
 
-        if self.options.SOLVER in (5, 6, 7, 8):
-            raise ValueError('Retired solver. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4.')
-        if self.options.SOLVER not in (0, 1, 2, 3, 4):
-            raise ValueError("Solver `%s` not found. Select APOPT=1, BPOPT=2, IPOPT=3 or Rust CPOPT=4 (0 tries all available solvers)." % self.options.SOLVER)
-        if self.options.SOLVER == 4 and self._remote:
-            raise ValueError('Rust CPOPT requires GEKKO(remote=False) with a compatible Rust APMonitor executable.')
+        if self.options.SOLVER in (6, 7, 8):
+            raise ValueError('Retired solver. Select APOPT=1, BPOPT=2, CPOPT=3, EOPT=4 or IPOPT=5.')
+        if self.options.SOLVER not in (0, 1, 2, 3, 5):
+            raise ValueError("Solver `%s` not found. Select APOPT=1, BPOPT=2, CPOPT=3, EOPT=4 or IPOPT=5 (0 tries all available solvers)." % self.options.SOLVER)
+        if self._apm_solver() == 4 and self._remote:
+            raise ValueError('CPOPT (SOLVER=3) requires GEKKO(remote=False). IPOPT is SOLVER=5 in Gekko 2.0.0 and newer.')
 
         timing = False
         if timing == True:
@@ -2564,7 +2570,7 @@ class GEKKO(object):
                    and self._csv_status != 'provided'
                    and (self.options.CSV_READ == 2 or self.options.IMODE in (1,3))
                    and not self._remote and not extension and not os.environ.get('GEKKO_APM_EXE')
-                   and (self.options.SOLVER == 4 or local_rust and self.options.SOLVER in (1,2,3))
+                   and (self._apm_solver() == 4 or local_rust and self._apm_solver() in (1,2,3))
                    and self.options.IMODE in range(1,10))
         # MEAS is a DBS input independent of the numeric CSV read mode.
         # A simultaneous value edit makes the CSV writer consume it even
@@ -2573,7 +2579,7 @@ class GEKKO(object):
                          and self._model != 'provided' and self._csv_status != 'provided'
                          and not os.environ.get('GEKKO_APM_EXE')
                          and self.options.CSV_READ in (0, 1, 2)
-                         and (self.options.SOLVER == 4 or local_rust and self.options.SOLVER in (1, 2, 3)))
+                         and (self._apm_solver() == 4 or local_rust and self._apm_solver() in (1, 2, 3)))
         if control_edits:
             self.options.APPSTATUS = (True, 0)
             self.options.SOLVESTATUS = (True, 0)
@@ -2693,7 +2699,7 @@ class GEKKO(object):
             # BPOPT rejects option files during staging, before process launch.
             # A preceding solve must not look successful after this failure.
             restore_control_edits()
-            if local_rust and self.options.SOLVER == 2:
+            if local_rust and self._apm_solver() == 2:
                 clear_local_result(True)
             raise
         if timing == True:
@@ -2733,28 +2739,16 @@ class GEKKO(object):
             penv = {"PATH" : self._path }
             if sys.platform in ('win32','win64') and not ipython:
                 sselect = True  # set shell=False for IPython
-            apm_exe = self._legacy_exe()
             # GEKKO_APM_EXE selects any other executable for every solver.
-            bundled_rust = (not os.environ.get('GEKKO_APM_EXE')
-                            and (self.options.SOLVER == 4 or
-                                 (local_rust and self.options.SOLVER in (0, 1, 2, 3))))
-            rust_apm = bundled_rust or os.environ.get('GEKKO_APM_EXE') or os.path.isfile(apm_exe + '.rust')
+            bundled_rust = rust_only = not os.environ.get('GEKKO_APM_EXE')
+            rust_apm = True
             clear_local_result(rust_apm)
-            rust_only = bundled_rust
-            legacy_exe = None
             if bundled_rust:
-                if self.options.SOLVER in (1, 2, 3) and os.path.isfile(apm_exe):
-                    legacy_exe = apm_exe
-                folder, file = os.path.split(apm_exe)
-                if sys.platform.startswith('linux'):
-                    file = os.path.splitext(file)[0] # WSL: always the Linux build
-                apm_exe = os.path.join(folder, file.replace('apm', 'apm_rust', 1))
+                apm_exe = self._local_exe()
                 if not os.path.isfile(apm_exe):
-                    if self.options.SOLVER == 4:
-                        raise Exception('CPOPT (SOLVER=4) needs the Rust apm executable, which was not found: ' + apm_exe)
                     raise FileNotFoundError('The local solver executable was not found: ' + apm_exe
                                             + '. Reinstall gekko or use GEKKO(remote=True).')
-            if self.options.SOLVER == 4:
+            if self._apm_solver() == 4:
                 # Each solve recompiles the model. Never reuse a previous type
                 # or derivative data after a change to a parameter or equation.
                 penv['CPOPT_APM_SOLUTION_FILE'] = '1'
@@ -2778,10 +2772,10 @@ class GEKKO(object):
                 # Keep explicit environment choices and installed routes.
                 # CPOPT can optimize active continuous FVs in a single steady
                 # data row. The CLI checks model structure before dispatch.
-                if rust_only and self.options.SOLVER == 4 and self.options.IMODE == 3:
+                if rust_only and self._apm_solver() == 4 and self.options.IMODE == 3:
                     penv.setdefault('APM_SHARED_OPT', '1')
-                if rust_only and self.options.SOLVER in (0, 1, 2, 3):
-                    if self.options.SOLVER in (0, 3):
+                if rust_only and self._apm_solver() in (0, 1, 2, 3):
+                    if self._apm_solver() in (0, 3):
                         penv.setdefault('APM_SHARED_IPOPT', '1')
                     for key in ('SIM', 'OPT', 'IVP', 'DAE'):
                         penv.setdefault('APM_SHARED_' + key, '1')
@@ -2794,7 +2788,7 @@ class GEKKO(object):
                 if (cleared_cycle and rust_only and self.options.IMODE == 4
                         and self._model != 'provided' and self._csv_status != 'provided'
                         and cleared_cycle == (id(self), self._path, self._model_name,
-                                              self.options.SOLVER, self.options.CYCLECOUNT)):
+                                              self._apm_solver(), self.options.CYCLECOUNT)):
                     penv['APM_GEKKO_CLEAR_CYCLE'] = str(self.options.CYCLECOUNT)
                 if (prior_steady and rust_only and self.options.IMODE==4
                         and prior_steady==self._rust_steady_start()):
@@ -2808,70 +2802,44 @@ class GEKKO(object):
                         pass
                 return exe
             runnable(apm_exe)
-            declined = None
-            while True:
-                try:
-                    app = subprocess.Popen([apm_exe, self._model_name], stdout=subprocess.PIPE, \
-                                           stderr=subprocess.PIPE, cwd = self._path, bufsize=4096, \
-                                           env = penv, universal_newlines=True, shell=sselect)
-                except OSError:
-                    if declined is None:
-                        raise
-                    # The earlier executable cannot start on this processor.
-                    outs, errs, record_error, apm_error = declined
-                    bundled_rust = rust_only = rust_apm = True
-                    break
+            app = subprocess.Popen([apm_exe, self._model_name], stdout=subprocess.PIPE, \
+                                   stderr=subprocess.PIPE, cwd = self._path, bufsize=4096, \
+                                   env = penv, universal_newlines=True, shell=sselect)
 
-                if debug<=1:
-                    if ver == 2:  # Python 2 doesn't have timeout
-                        outs, errs = app.communicate()
-                    else:  # Python 3+
-                        # limit max time to 1e6
-                        max_time = min(1e6,self.options.max_time)
-                        try:
-                            outs, errs = app.communicate(timeout=max_time)
-                        except subprocess.TimeoutExpired:
-                            _kill_process_tree(app)
-                            outs, errs = app.communicate()
-                            restore_control_edits()
-                            raise Exception('Time Limit Exceeded: ' + str(max_time))
-                    if '@error' in outs:
-                        i = outs.find('@error')
-                        apm_error = outs[i:]
-                        record_error = True
-                else:
-                    # show each line as the solver writes it; wait for the process
-                    # only after its output has been read to the end
-                    for line in iter(app.stdout.readline, ""):
-                        if disp == True:
-                            try:
-                                print(line.replace('\n', ''))
-                            except:
-                                pass
-                        # Start recording output if error is detected
-                        if '@error' in line:
-                            record_error = True
-                        if record_error:
-                            apm_error+=line
+            if debug<=1:
+                if ver == 2:  # Python 2 doesn't have timeout
                     outs, errs = app.communicate()
-                if (legacy_exe is None or (self.options.IMODE > 3 and self.options.CYCLECOUNT > 0)
-                        or os.path.isfile(os.path.join(self._path, 'results.json'))
-                        or not any(k in errs for k in ('@refuse', 'unsupported syntax', 'not supported'))):
-                    break
-                # The Rust executable does not support this model and wrote no
-                # solution. The earlier one starts from the same input files. It
-                # cannot read the state of a sequence that has started.
-                if debug > 1:
-                    print('APMonitor:', errs)
-                declined = (outs, errs, record_error, apm_error)
-                apm_exe, legacy_exe = runnable(legacy_exe), None
-                self.__dict__.setdefault('_legacy_solves', set()).add(solve_kind)
-                penv = {"PATH" : self._path}
-                bundled_rust = rust_only = rust_apm = False
-                record_error = False
-                apm_error = ''
+                else:  # Python 3+
+                    # limit max time to 1e6
+                    max_time = min(1e6,self.options.max_time)
+                    try:
+                        outs, errs = app.communicate(timeout=max_time)
+                    except subprocess.TimeoutExpired:
+                        _kill_process_tree(app)
+                        outs, errs = app.communicate()
+                        restore_control_edits()
+                        raise Exception('Time Limit Exceeded: ' + str(max_time))
+                if '@error' in outs:
+                    i = outs.find('@error')
+                    apm_error = outs[i:]
+                    record_error = True
+            else:
+                # show each line as the solver writes it; wait for the process
+                # only after its output has been read to the end
+                for line in iter(app.stdout.readline, ""):
+                    if disp == True:
+                        try:
+                            print(line.replace('\n', ''))
+                        except:
+                            pass
+                    # Start recording output if error is detected
+                    if '@error' in line:
+                        record_error = True
+                    if record_error:
+                        apm_error+=line
+                outs, errs = app.communicate()
 
-            if self.options.SOLVER == 4 and os.path.isfile(report):
+            if self._apm_solver() == 4 and os.path.isfile(report):
                 import json as _json
                 with open(report, encoding='utf-8') as _file:
                     _info = _json.load(_file)
@@ -2885,7 +2853,7 @@ class GEKKO(object):
                 # The Rust executable writes diagnostics to stderr on every solve.
                 # Show them for debugging or when the solve did not succeed.
                 if (debug > 1 or '@refuse' in errs or penv.get('CPOPT_APM_PROFILE') == '1'
-                        or (record_error and disp and self.options.SOLVER != 0)):
+                        or (record_error and disp and self._apm_solver() != 0)):
                     print('APMonitor:', errs)
             elif errs:
                 print('Error:', errs)
@@ -2900,13 +2868,19 @@ class GEKKO(object):
                         # Restore the consumed input without marking a new edit.
                         item.__dict__['MEAS'] = measurement
                 apm_error = '@error: Solution Not Found (apm refused the run)\n' + errs[errs.find('@refuse'):].splitlines()[0]
-                if legacy_exe is not None:
-                    apm_error += '\nSet the environment variable GEKKO_APM_RUST=0 before the first solve to use the earlier executable'
+                if bundled_rust:
+                    apm_error += '\nThe local executable does not have this feature. A remote solve may have it.'
             if (bundled_rust and not record_error
                     and not os.path.isfile(os.path.join(self._path, 'results.json'))):
                 # The solver stopped at a point that has no valid results.
                 record_error = True
                 apm_error = '@error: Solution Not Found'
+                for line in errs.splitlines():
+                    if 'unsupported syntax' in line or 'not supported' in line:
+                        # a model feature that the local executable does not have
+                        apm_error += ('\n' + line.strip()[:300]
+                                      + '\nThe local executable does not have this feature. A remote solve may have it.')
+                        break
             if (debug >= 1) and record_error:
                 restore_control_edits()
                 raise Exception(apm_error)
@@ -3033,17 +3007,17 @@ class GEKKO(object):
             self.gui.display()
 
         if (local_rust and not extension and rust_only and not record_error
-                and self.options.SOLVER in (1,2,3) and self.options.IMODE==3
+                and self._apm_solver() in (1,2,3) and self.options.IMODE==3
                 and self.options.APPSTATUS==1 and self.options.SOLVESTATUS==1
                 and any('$' in str(eq) for eq in self._equations)):
             proof = self._rust_steady_start()
             if proof:
                 self.__dict__['_rust_prior_steady'] = proof
         if (local_rust and not extension and rust_only and not record_error
-                and self.options.SOLVER in (1,2,3) and self.options.IMODE == 4
+                and self._apm_solver() in (1,2,3) and self.options.IMODE == 4
                 and self.options.APPSTATUS == self.options.SOLVESTATUS == 1):
             self.__dict__['_rust_last_simulation'] = (
-                id(self), self._path, self._model_name, self.options.SOLVER, self.options.CYCLECOUNT)
+                id(self), self._path, self._model_name, self._apm_solver(), self.options.CYCLECOUNT)
 
         if (local_rust and not extension and rust_only and not record_error
                 and self.options.IMODE == 5 and self.options.APPSTATUS == self.options.SOLVESTATUS == 1):

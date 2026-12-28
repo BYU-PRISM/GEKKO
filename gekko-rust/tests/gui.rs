@@ -15,7 +15,7 @@ use gekko::prelude::*;
 
 /// The model of `tools/freeze_gui.py`.
 fn model() -> Gekko {
-    let mut m = Gekko::named("gui");
+    let mut m = Gekko::named("gui").with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m.set_time(linspace(0.0, 5.0, 6));
     let k = m.param(Init::value(2.0).named("k"));

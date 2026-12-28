@@ -298,6 +298,10 @@ pub struct Gekko {
     pub(crate) output: String,
     pub(crate) remove_on_drop: bool,
     pub(crate) remote_cleared: bool,
+    /// What the last successful local solve was given, to supply it again.
+    pub(crate) input_layout: Option<InputLayout>,
+    /// The measured data of the files that were written last, until they are solved.
+    pub(crate) staged_inputs: Option<Observed>,
 }
 
 /// Python's `re.sub(r'\W+', '_', name).lower()`.
@@ -352,6 +356,12 @@ impl Gekko {
         Gekko::builder().name(name).build().expect("create the model folder")
     }
 
+    /// The model with another solver: `Gekko::new().with_solver(Solver::Ipopt)`.
+    pub fn with_solver(mut self, solver: crate::options::Solver) -> Gekko {
+        self.options.solver = solver;
+        self
+    }
+
     /// Settings for a new model.
     pub fn builder() -> GekkoBuilder {
         GekkoBuilder { remote: false, server: DEFAULT_SERVER.to_string(), name: None }
@@ -394,8 +404,13 @@ impl Gekko {
                 "no free folder name for the model",
             )));
         }
+        let mut options = Options::default();
+        if builder.remote {
+            // CPOPT, the default of a local model, is not on the server
+            options.solver = crate::options::Solver::Ipopt;
+        }
         Ok(Gekko {
-            options: Options::default(),
+            options,
             solver_options: Vec::new(),
             extension: crate::extension::ExtensionOptions::default(),
             id,
@@ -425,6 +440,8 @@ impl Gekko {
             output: String::new(),
             remove_on_drop: false,
             remote_cleared: false,
+            input_layout: None,
+            staged_inputs: None,
         })
     }
 
@@ -484,12 +501,12 @@ impl Gekko {
         &self.output
     }
 
-    /// Model class reported by CPOPT at the last solve (solver 4 only).
+    /// Model class reported by CPOPT at the last solve (CPOPT only).
     pub fn model_class(&self) -> Option<&str> {
         self.model_class.as_deref()
     }
 
-    /// Engine reported by CPOPT at the last solve (solver 4 only).
+    /// Engine reported by CPOPT at the last solve (CPOPT only).
     pub fn solver_engine(&self) -> Option<&str> {
         self.solver_engine.as_deref()
     }
@@ -944,6 +961,7 @@ impl Gekko {
 
     /// Delete the files of the model and keep its folder (`m.clear`).
     pub fn clear(&mut self) -> Result<()> {
+        self.input_layout = None;
         for entry in std::fs::read_dir(&self.path)? {
             let path = entry?.path();
             if path.is_file() {
@@ -962,6 +980,10 @@ impl Gekko {
 
     /// Delete the data file and the restart files (`m.clear_data`).
     pub fn clear_data(&mut self) -> Result<()> {
+        // a steady-state solve leaves no measurements or state behind
+        if self.input_layout.as_ref().is_some_and(|layout| layout.imode != 1 && layout.imode != 3) {
+            self.input_layout = None;
+        }
         let _ = std::fs::remove_file(self.path.join(format!("{}.csv", self.name)));
         for entry in std::fs::read_dir(&self.path)? {
             let path = entry?.path();
@@ -972,6 +994,25 @@ impl Gekko {
         }
         Ok(())
     }
+}
+
+/// Measured values of the controlled variables of a regression, by name:
+/// the numbers and whether they are whole numbers.
+pub(crate) type Observed = std::collections::HashMap<String, (Vec<f64>, bool)>;
+
+/// What a successful local solve was given. The distributed executable
+/// keeps nothing between solves, so the next solve supplies the values
+/// that did not change again (`_rust_input_layout` in Python).
+#[derive(Clone, Debug)]
+pub(crate) struct InputLayout {
+    pub(crate) imode: i64,
+    /// Folder and name of the model that was solved.
+    pub(crate) identity: (PathBuf, String),
+    /// Number of data rows of a regression (IMODE 2), otherwise 1.
+    pub(crate) size: usize,
+    pub(crate) observed: Observed,
+    /// Number of variables and of parameters.
+    pub(crate) counts: (usize, usize),
 }
 
 /// Size of a model, from `Gekko::counts`.

@@ -28,6 +28,13 @@ global_options_inout = ['BAD_CYCLES', 'COLDSTART', 'CTRL_HOR', 'CTRL_TIME',
 
 
 
+class DefaultSolver(int):
+    """The solver number before the user selects a solver (CPOPT). A remote
+    solve uses IPOPT while this is the value, because CPOPT runs only with
+    remote=False."""
+    __slots__ = ()
+
+
 class GKGlobalOptions():
     """Holds the global options for the application"""
 
@@ -80,7 +87,7 @@ class GKGlobalOptions():
         self.SCALING = 1
         self.SENSITIVITY = 0
         self.SEQUENTIAL = 0
-        self.SOLVER = 3
+        self.SOLVER = DefaultSolver(3)
         self.SOLVER_EXTENSION = 0
         self.SPC_CHART = 0
         self.SPECS = 1

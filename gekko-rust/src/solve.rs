@@ -66,48 +66,25 @@ pub struct ApmExe {
     pub path: PathBuf,
     /// True for the Rust build of APMonitor: named by `GEKKO_APM_EXE`, or
     /// with a file `<executable>.rust` next to it, or one of the `apm_rust*`
-    /// files that GEKKO distributes for CPOPT. It is given the
+    /// files that GEKKO distributes. It is given the
     /// `APM_*` and `CPOPT_*` environment variables.
     pub rust: bool,
 }
 
-/// File name of the executable for this platform. GEKKO distributes two:
-/// `apm*` runs APOPT, BPOPT and IPOPT, and `apm_rust*` runs CPOPT.
-fn platform_exe(solver: Solver, wsl_exe: i64) -> Result<&'static str> {
-    if solver == Solver::Cpopt {
-        // WSL runs the Linux build, which receives the environment variables
-        let wsl_exe = if is_wsl() { 0 } else { wsl_exe };
-        return Ok(match native_exe(wsl_exe)? {
-            "apm.exe" => "apm_rust.exe",
-            "apm_mac" => "apm_rust_mac",
-            "apm_aarch64" => "apm_rust_aarch64",
-            "apm_arm" => "apm_rust_arm",
-            _ => "apm_rust",
-        });
-    }
-    native_exe(wsl_exe)
-}
-
-fn native_exe(wsl_exe: i64) -> Result<&'static str> {
+/// File name of the executable for this platform. One executable runs all
+/// solvers. Windows Subsystem for Linux runs the Linux build.
+fn platform_exe() -> Result<&'static str> {
     if cfg!(windows) {
-        Ok("apm.exe")
+        Ok("apm_rust.exe")
     } else if cfg!(target_os = "macos") {
-        Ok("apm_mac")
+        Ok("apm_rust_mac")
     } else if cfg!(target_os = "linux") {
         if cfg!(target_arch = "aarch64") {
-            Ok("apm_aarch64")
+            Ok("apm_rust_aarch64")
         } else if cfg!(target_arch = "arm") {
-            Ok("apm_arm")
-        } else if is_wsl() {
-            match wsl_exe {
-                0 => Ok("apm"),
-                1 => Ok("apm.exe"), // Windows Subsystem for Linux runs Windows programs
-                _ => Err(GekkoError::Model(
-                    "WSL executable selection not recognized. Use 0 for Linux executable, or 1 (default) for Windows executable.".to_string(),
-                )),
-            }
+            Ok("apm_rust_arm")
         } else {
-            Ok("apm")
+            Ok("apm_rust")
         }
     } else {
         Err(GekkoError::Unsupported(format!(
@@ -115,12 +92,6 @@ fn native_exe(wsl_exe: i64) -> Result<&'static str> {
             std::env::consts::OS
         )))
     }
-}
-
-fn is_wsl() -> bool {
-    std::fs::read_to_string("/proc/sys/kernel/osrelease")
-        .map(|release| release.contains("Microsoft") || release.contains("WSL"))
-        .unwrap_or(false)
 }
 
 /// The `bin` folder of an installed Python GEKKO, asked from Python once.
@@ -160,8 +131,7 @@ fn is_rust_apm(path: &Path) -> bool {
 }
 
 impl Gekko {
-    /// Find the `apm` executable for a local solve: `apm_rust*` when the solver
-    /// is CPOPT and `apm*` for the other solvers. Searched in order:
+    /// Find the `apm` executable for a local solve (`apm_rust*`). Searched in order:
     ///
     /// 1. the path given to `set_apm_exe`
     /// 2. the environment variable `GEKKO_APM_EXE`
@@ -192,7 +162,7 @@ impl Gekko {
             }
             searched.push(path);
         }
-        let file = platform_exe(self.options.solver, self.options.wsl_exe)?;
+        let file = platform_exe()?;
         let in_repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("gekko").join("bin").join(file);
         if in_repository.is_file() {
             let rust = is_rust_apm(&in_repository);
@@ -207,13 +177,9 @@ impl Gekko {
             }
             searched.push(path);
         }
-        // CPOPT is only in the Rust version of the executable
-        let fallback = if self.options.solver == Solver::Cpopt { file } else { "apm" };
-        for name in [file, fallback] {
-            if let Some(path) = on_path(name) {
-                let rust = is_rust_apm(&path);
-                return Ok(ApmExe { path, rust });
-            }
+        if let Some(path) = on_path(file) {
+            let rust = is_rust_apm(&path);
+            return Ok(ApmExe { path, rust });
         }
         searched.push(PathBuf::from("PATH"));
         Err(GekkoError::ApmNotFound(searched))
@@ -240,7 +206,7 @@ impl Gekko {
         let has_integer = self.vars.iter().any(|v| v.base().integer) || self.params.iter().any(|p| p.base().integer);
         if has_integer && !solver.handles_integers() {
             let message = format!(
-                "WARNING: Integer variables detected, but the selected solver (SOLVER={})\n         does not support mixed-integer optimization.\n         Integer constraints will be relaxed.\n         Use SOLVER=1 (APOPT) or SOLVER=4 (Rust CPOPT) for integer enforcement.",
+                "WARNING: Integer variables detected, but the selected solver (SOLVER={})\n         does not support mixed-integer optimization.\n         Integer constraints will be relaxed.\n         Use SOLVER=1 (APOPT) or SOLVER=3 (CPOPT) for integer enforcement.",
                 solver.number()
             );
             if args.disp {
@@ -253,7 +219,7 @@ impl Gekko {
         }
         if solver == Solver::Cpopt && self.remote {
             return Err(GekkoError::Model(
-                "Rust CPOPT requires a local model with a compatible Rust APMonitor executable.".to_string(),
+                "CPOPT (SOLVER=3) requires a local model. IPOPT is SOLVER=5 in GEKKO 2.0.0 and newer.".to_string(),
             ));
         }
         self.write_files()?;
@@ -268,6 +234,36 @@ impl Gekko {
         if args.debug >= 3 {
             self.name_check()?;
         }
+        let staged = self.staged_inputs.take();
+        let solved = self.solve_and_load(args);
+        // what this solve was given, for the next solve of the same model
+        self.input_layout = match staged {
+            Some(observed) if solved.is_ok() && self.options.appstatus == 1 && self.options.solvestatus == 1 => {
+                let size = if self.options.imode == 2 {
+                    let values = self.params.iter().map(|p| p.base().value.len());
+                    values.chain(self.vars.iter().map(|v| v.base().value.len())).max().unwrap_or(1)
+                } else {
+                    1
+                };
+                Some(crate::model::InputLayout {
+                    imode: self.options.imode,
+                    identity: (self.path.clone(), self.name.clone()),
+                    size,
+                    observed,
+                    counts: (self.vars.len(), self.params.len()),
+                })
+            }
+            _ => None,
+        };
+        solved?;
+        if args.debug >= 3 {
+            self.verify_input_options()?;
+            self.gk_logic_tree();
+        }
+        Ok(())
+    }
+
+    fn solve_and_load(&mut self, args: SolveArgs) -> Result<()> {
         if self.remote {
             self.solve_remote(args)?;
         } else {
@@ -276,10 +272,6 @@ impl Gekko {
         self.sanitize_results_json()?;
         self.load_results()?;
         self.load_json()?;
-        if args.debug >= 3 {
-            self.verify_input_options()?;
-            self.gk_logic_tree();
-        }
         Ok(())
     }
 
@@ -293,12 +285,36 @@ impl Gekko {
             env.push(("APM_GEKKO_STORE".to_string(), "1".to_string()));
             let _ = std::fs::remove_file(&report);
         }
+        // the executable that GEKKO distributes, not one that the user named
+        let bundled = exe.rust
+            && self.apm_exe.as_ref().map_or(true, |path| *path != exe.path)
+            && std::env::var_os("GEKKO_APM_EXE").map_or(true, |v| v.is_empty());
         if exe.rust {
             env.push(("APM_GEKKO_STORE".to_string(), "1".to_string()));
             for (key, value) in std::env::vars() {
                 let upper = key.to_uppercase();
                 if upper.starts_with("CPOPT_") || upper.starts_with("APM_") {
                     env.push((key, value));
+                }
+            }
+        }
+        if bundled {
+            // the settings that Python GEKKO gives the executable for each solver
+            let mut defaults: Vec<&str> = Vec::new();
+            if solver == Solver::Cpopt {
+                if self.options.imode == 3 {
+                    defaults.push("OPT");
+                }
+            } else {
+                if matches!(solver, Solver::All | Solver::Ipopt) {
+                    defaults.push("IPOPT");
+                }
+                defaults.extend(["SIM", "OPT", "IVP", "DAE"]);
+            }
+            for name in defaults {
+                let key = format!("APM_SHARED_{name}");
+                if !env.iter().any(|(k, _)| *k == key) {
+                    env.push((key, "1".to_string()));
                 }
             }
         }
@@ -339,17 +355,32 @@ impl Gekko {
         };
         self.output = outs;
         let profile = env.iter().any(|(k, v)| k == "CPOPT_APM_PROFILE" && v == "1");
-        if !errs.trim().is_empty()
-            && (solver != Solver::Cpopt || args.disp || args.debug > 1 || errs.contains("@refuse") || profile)
-        {
-            let label = if solver == Solver::Cpopt { "APMonitor:" } else { "Error:" };
+        // the Rust executable writes diagnostics to the error stream on every solve
+        let show = if exe.rust {
+            args.disp || args.debug > 1 || errs.contains("@refuse") || profile
+        } else {
+            true
+        };
+        if !errs.trim().is_empty() && show {
+            let label = if exe.rust { "APMonitor:" } else { "Error:" };
             eprintln!("{label} {errs}");
         }
         if exe.rust {
             if let Some(i) = errs.find("@refuse") {
                 let line = errs[i..].lines().next().unwrap_or("");
-                apm_error = Some(format!("@error: Solution Not Found (apm refused the run)\n{line}"));
+                let hint = if bundled { "\nThe local executable does not have this feature. A remote solve may have it." } else { "" };
+                apm_error = Some(format!("@error: Solution Not Found (apm refused the run)\n{line}{hint}"));
             }
+        }
+        if bundled && apm_error.is_none() && !self.path.join("results.json").is_file() {
+            // the solver stopped at a point that has no valid results
+            let mut text = "@error: Solution Not Found".to_string();
+            // a model feature that the local executable does not have
+            if let Some(line) = errs.lines().find(|l| l.contains("unsupported syntax") || l.contains("not supported")) {
+                let line: String = line.trim().chars().take(300).collect();
+                text.push_str(&format!("\n{line}\nThe local executable does not have this feature. A remote solve may have it."));
+            }
+            apm_error = Some(text);
         }
         if args.debug >= 1 {
             if let Some(text) = apm_error {

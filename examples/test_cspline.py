@@ -23,7 +23,7 @@ c.cspline(x,y,x_data,y_data,True)
 c.Obj(y)
 c.options.IMODE = 3
 c.options.CSV_READ = 0
-c.options.SOLVER = 3
+c.options.SOLVER = 5
 c.solve(disp=True)
 
 if c.options.SOLVESTATUS == 1:

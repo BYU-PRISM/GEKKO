@@ -23,7 +23,7 @@ fn count(json: &Json, key: &str) -> usize {
 /// The network a fixture describes, in a model with the fixture's name.
 fn build(name: &str, data: &Json) -> Brain {
     let mut b = Brain::builder()
-        .model(Gekko::named(name))
+        .model(Gekko::named(name).with_solver(gekko::Solver::Ipopt))
         .bfgs(data.get("bfgs") == Some(&Json::Bool(true)))
         .explicit(data.get("explicit") == Some(&Json::Bool(true)))
         .seed(7)

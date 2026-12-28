@@ -33,7 +33,7 @@ def fishing():
 
     m.options.IMODE = 6
     m.options.NODES = 3
-    m.options.SOLVER = 3
+    m.options.SOLVER = 5
 
     m.solve(disp=False)
 

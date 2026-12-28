@@ -222,15 +222,14 @@ EOPT Example
         m.Equation(x1*x2*x3*x4>=25)
         m.Equation(x1**2+x2**2+x3**2+x4**2==40)
         m.Minimize(x1*x4*(x1+x2+x3)+x3)
-        # enable solver extension and use EOPT
-        m.options.SOLVER_EXTENSION = "EOPT"
+        # select EOPT (the same as m.options.SOLVER_EXTENSION = "EOPT")
+        m.options.SOLVER = 4
         m.solve(disp=False)    # solve
         print(x1.value,x2.value,x3.value,x4.value)
         print(m.options.OBJFCNVAL)
 
     Results are written back to the GEKKO variables and options as with any other solve.
-    EOPT chooses a method automatically and ignores ``m.options.SOLVER``. GEKKO 1.4.0
-    named this option ``"RUST"``. That name is no longer accepted.
+    EOPT chooses a method automatically. With ``m.options.SOLVER_EXTENSION = "EOPT"`` it ignores ``m.options.SOLVER``.
     The continuous minimizer below is 1.7. The integer minimizer is 2::
 
         m = GEKKO(remote=False)

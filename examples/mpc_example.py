@@ -76,7 +76,7 @@ m.Equation(V* Ca.dt() == q*(Ca0-Ca)-V*rate)
 m.Equation(rho*Cp*V* T.dt() == q*rho*Cp*(T0-T) + V*mdelH*rate + UA*(Tc-T))
 
 #Global options
-m.options.SOLVER = 3
+m.options.SOLVER = 5
 m.options.MAX_ITER = 500
 m.options.IMODE = 6
 m.options.NODES = 2

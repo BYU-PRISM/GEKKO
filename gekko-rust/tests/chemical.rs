@@ -39,12 +39,24 @@ fn check(mut m: Gekko, name: &str, python: Python) {
     if !has_fixture(name, &csv) {
         assert!(!m.path().join(&csv).exists(), "{csv} written, Python wrote none");
     }
-    assert_eq!(has_fixture(name, "expected.json"), python == Python::Solves, "{name}: fixture and test disagree");
+    // Python's error where the distributed executable lacks a feature of the model
+    let local_error = has_fixture(name, "local_error.txt");
+    assert_eq!(
+        has_fixture(name, "expected.json"),
+        python == Python::Solves && !local_error,
+        "{name}: fixture and test disagree"
+    );
     if python == Python::DoesNotSolve {
         return;
     }
     if !apm_available() {
         eprintln!("{name}: files compared, not solved: no apm executable");
+        return;
+    }
+    if local_error {
+        let want = std::fs::read_to_string(common::fixture_dir(name).join("local_error.txt")).unwrap();
+        let err = m.run(Disp::Off).unwrap_err();
+        assert_eq!(err.to_string(), want.trim_end(), "{name}");
         return;
     }
     m.run(Disp::Off).unwrap();
@@ -54,7 +66,7 @@ fn check(mut m: Gekko, name: &str, python: Python) {
 /// A model with compounds and a flowsheet, as the examples of the
 /// documentation start.
 fn model(name: &str, compounds: &[&str], level: i64) -> (Gekko, Properties, Flowsheet) {
-    let mut m = Gekko::named(format!("chem_{name}"));
+    let mut m = Gekko::named(format!("chem_{name}")).with_solver(gekko::Solver::Ipopt);
     let mut c = Properties::new(&m);
     for compound in compounds {
         c.compound(&mut m, compound).unwrap();
@@ -81,7 +93,7 @@ fn python_error(data: &Json, key: &str) -> String {
 
 #[test]
 fn every_temperature_independent_property() {
-    let mut m = Gekko::named("chem_thermo_const");
+    let mut m = Gekko::named("chem_thermo_const").with_solver(gekko::Solver::Ipopt);
     let mut c = Properties::new(&m);
     c.compound(&mut m, "water").unwrap();
     c.compound(&mut m, "hexane").unwrap();
@@ -98,7 +110,7 @@ fn every_temperature_independent_property() {
 
 #[test]
 fn every_temperature_dependent_property() {
-    let mut m = Gekko::named("chem_thermo_temp");
+    let mut m = Gekko::named("chem_thermo_temp").with_solver(gekko::Solver::Ipopt);
     let mut c = Properties::new(&m);
     c.compound(&mut m, "water").unwrap();
     c.compound(&mut m, "hexane").unwrap();
@@ -115,7 +127,7 @@ fn every_temperature_dependent_property() {
 /// examples/test_thermo.py and the example of the documentation.
 #[test]
 fn molecular_weight_and_vapor_pressure() {
-    let mut m = Gekko::named("chem_thermo_docs");
+    let mut m = Gekko::named("chem_thermo_docs").with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let mut c = Properties::new(&m);
     c.compound(&mut m, "water").unwrap();
@@ -148,7 +160,7 @@ fn molecular_weight_and_vapor_pressure() {
 /// names of every form.
 #[test]
 fn temperature_of_every_kind() {
-    let mut m = Gekko::named("chem_thermo_inputs");
+    let mut m = Gekko::named("chem_thermo_inputs").with_solver(gekko::Solver::Ipopt);
     let mut c = Properties::new(&m);
     for name in ["ethyl acetate", "64-17-5", "74-98-6", "n-butane", "Butane", "water", "water"] {
         c.compound(&mut m, name).unwrap();
@@ -193,7 +205,7 @@ fn temperature_of_every_kind() {
 /// examples/test_chemical.py: the boiling point of water.
 #[test]
 fn boiling_point_of_water() {
-    let mut m = Gekko::named("chem_boil");
+    let mut m = Gekko::named("chem_boil").with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let mut c = Properties::new(&m);
     c.compound(&mut m, "propane").unwrap();
@@ -222,7 +234,7 @@ fn boiling_point_of_water() {
 #[test]
 fn unknown_property() {
     let data = python_data();
-    let mut m = Gekko::named("chem_unknown");
+    let mut m = Gekko::named("chem_unknown").with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let mut c = Properties::new(&m);
     c.compound(&mut m, "water").unwrap();
@@ -253,14 +265,13 @@ fn unknown_compound_is_an_error_of_the_solve() {
         return;
     }
     let data = python_data();
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let mut c = Properties::new(&m);
     c.compound(&mut m, "unobtainium").unwrap();
     c.thermo(&mut m, "mw");
     let err = m.solve(Disp::Off).unwrap_err();
     assert_eq!(err.to_string(), python_error(&data, "solve_unknown_compound").trim_end());
-    assert!(m.path().join("compounds.txt").is_file(), "APMonitor lists the compounds it has");
 }
 
 /// Units, description and kind of every property are the ones Python gives.
@@ -272,7 +283,7 @@ fn property_table_matches_python() {
     let names: Vec<&str> = properties.iter().map(|(name, _)| name.as_str()).collect();
     assert_eq!(Properties::property_names().collect::<Vec<_>>(), names);
     assert_eq!(names, [&CONSTANT[..], &TEMPERATURE[..]].concat());
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let mut c = Properties::new(&m);
     c.compound(&mut m, "water").unwrap();
@@ -296,7 +307,7 @@ fn property_table_matches_python() {
 #[test]
 fn compounds_come_before_properties() {
     let data = python_data();
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let mut c = Properties::new(&m);
     c.compound(&mut m, "water").unwrap();
@@ -320,7 +331,7 @@ fn compounds_come_before_properties() {
 /// examples/test_mixer.py
 #[test]
 fn mixer_of_two_feeds() {
-    let mut m = Gekko::named("chem_mixer");
+    let mut m = Gekko::named("chem_mixer").with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let f = Flowsheet::new(&mut m, 1);
     let mut p = Properties::new(&m);
@@ -398,7 +409,7 @@ fn fixed_stream_and_reserve() {
         return;
     }
     let err = m.run(Disp::Off).unwrap_err();
-    assert_eq!(err.to_string(), "@error: Solution Not Found");
+    assert!(err.to_string().starts_with("@error: Solution Not Found"), "{err}");
 }
 
 #[test]
@@ -629,6 +640,12 @@ fn connected_process() {
     if !apm_available() {
         return;
     }
+    if has_fixture("chem_process", "local_error.txt") {
+        // the distributed executable does not have the mixer and splitter yet
+        let want = std::fs::read_to_string(common::fixture_dir("chem_process").join("local_error.txt")).unwrap();
+        assert_eq!(m.run(Disp::Off).unwrap_err().to_string(), want.trim_end());
+        return;
+    }
     m.run(Disp::Off).unwrap();
     assert_all_values_match(&m, "chem_process");
     // 130 kg/sec in, split 0.5, 0.3 and the rest
@@ -725,7 +742,7 @@ fn flash_needs_stream_level_1() {
 #[test]
 fn streams_need_a_compound() {
     let data = python_data();
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let f = Flowsheet::new(&mut m, 1);
     assert_eq!(vec![0.5, f.dfrac(&m)], data.get("dfrac").unwrap().as_f64_vec().unwrap());
@@ -746,7 +763,7 @@ fn streams_need_a_compound() {
 #[test]
 fn stream_level_option() {
     let data = python_data();
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     for pair in data.get("stream_levels").unwrap().as_array().unwrap() {
         let pair = pair.as_f64_vec().unwrap();

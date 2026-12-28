@@ -204,7 +204,7 @@ impl Gekko {
     pub(crate) fn solve_remote(&mut self, args: SolveArgs) -> Result<()> {
         if self.options.solver == Solver::Cpopt {
             return Err(GekkoError::Model(
-                "Rust CPOPT requires a local model with a compatible Rust APMonitor executable.".to_string(),
+                "CPOPT (SOLVER=3) requires a local model. IPOPT is SOLVER=5 in GEKKO 2.0.0 and newer.".to_string(),
             ));
         }
         if !self.remote_cleared {

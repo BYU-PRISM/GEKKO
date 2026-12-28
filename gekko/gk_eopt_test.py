@@ -64,6 +64,17 @@ class EoptTests(unittest.TestCase):
             self.solve(m)
             self.assertAlmostEqual(x.value[0], 2**0.5, places=6)
 
+    def test_solver_4_selects_eopt(self):
+        for value in (4, 'EOPT'):
+            m = GEKKO(remote=False)
+            self.addCleanup(m.cleanup)
+            m.options.SOLVER = value
+            x = m.Var(1)
+            m.Equation(x**2 == 2)
+            self.solve(m)
+            self.assertAlmostEqual(x.value[0], 2**0.5, places=6)
+            self.assertEqual((m.options.SOLVER, m.options.SOLVER_EXTENSION), (4, 0))
+
     def test_dynamic_simulation(self):
         m = self.model()
         m.time = np.linspace(0, 5, 51)

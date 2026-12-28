@@ -49,7 +49,7 @@ impl Drop for TempDir {
 }
 
 fn read(text: &str) -> Gekko {
-    let mut m = Gekko::from_apm_text(text).unwrap();
+    let mut m = Gekko::from_apm_text(text).unwrap().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m
 }
@@ -86,7 +86,7 @@ fn model_files_written_by_gekko_are_read_and_written_back_the_same() {
             continue;
         }
         let text = std::fs::read_to_string(&path).unwrap();
-        let mut m = Gekko::from_apm(&path).unwrap();
+        let mut m = Gekko::from_apm(&path).unwrap().with_solver(gekko::Solver::Ipopt);
         m.remove_files_on_drop(true);
         assert_eq!(m.model_text(), text, "{}", path.display());
         // a sum of about a thousand terms is nested deeper than the reader follows: that one
@@ -121,7 +121,7 @@ fn hand_written_files_give_the_model_of_python_s_tool() {
         assert_eq!(m.model_text(), fixture(&folder, "python.apm"), "{case}");
         assert!(m.warnings().is_empty(), "{case}: {:?}", m.warnings());
         // from a file the model has the name of the file
-        let mut named = Gekko::from_apm(fixture_dir(&folder).join("input.apm")).unwrap();
+        let mut named = Gekko::from_apm(fixture_dir(&folder).join("input.apm")).unwrap().with_solver(gekko::Solver::Ipopt);
         named.remove_files_on_drop(true);
         assert_eq!(named.name(), "input");
         assert_eq!(named.model_text(), fixture(&folder, "python.apm"), "{case}");
@@ -132,7 +132,7 @@ fn hand_written_files_give_the_model_of_python_s_tool() {
 /// the solution that Python had.
 #[test]
 fn hs71_has_python_s_solution_after_the_round_trip() {
-    let mut m = Gekko::from_apm(fixture_dir("hs71").join("hs71.apm")).unwrap();
+    let mut m = Gekko::from_apm(fixture_dir("hs71").join("hs71.apm")).unwrap().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     assert_eq!(m.name(), "hs71");
     assert_eq!(m.value_of("v2"), Some(&[5.0][..]));
@@ -277,7 +277,7 @@ fn what_is_not_a_model_file_is_an_error_with_its_line() {
     assert!(matches!(to_rust_source("Compounds\n water\nEnd Compounds\n"), Err(GekkoError::Unsupported(_))));
     assert_eq!(read(objects).model_text(), "Model\nObjects\n\ta = sum(2)\nEnd Objects\n\nEnd Model");
     // nothing is added by a text with an error
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     assert!(m.load_apm_text("Variables\n x = 1\nEnd Variables\nEquations\n x = 1\nEnd Equations\noutside\n").is_err());
     assert_eq!(m.model_text(), "Model\n\nEnd Model");
@@ -285,7 +285,7 @@ fn what_is_not_a_model_file_is_an_error_with_its_line() {
 
 #[test]
 fn a_file_is_added_to_a_model_that_exists() {
-    let mut m = Gekko::named("plant");
+    let mut m = Gekko::named("plant").with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     let k = m.constant(Init::value(2).named("k"));
     let u = m.param(Init::value(1.5).named("u"));

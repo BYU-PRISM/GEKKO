@@ -8,7 +8,7 @@ use common::apm_available;
 use gekko::prelude::*;
 
 fn model() -> Gekko {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     m.remove_files_on_drop(true);
     m
 }
@@ -162,7 +162,7 @@ fn an_option_that_apmonitor_changed_is_found() {
 
 #[test]
 fn files_are_removed() {
-    let mut m = Gekko::new();
+    let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
     let x = m.var(1.0);
     m.equation(x.eq(2));
     m.write_files().unwrap();
@@ -194,7 +194,7 @@ fn files_are_removed() {
 #[test]
 fn a_model_keeps_its_files_unless_asked_to_remove_them() {
     let kept = {
-        let mut m = Gekko::new();
+        let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
         let x = m.var(1.0);
         m.equation(x.eq(2));
         m.write_files().unwrap();
@@ -204,7 +204,7 @@ fn a_model_keeps_its_files_unless_asked_to_remove_them() {
     std::fs::remove_dir_all(&kept).unwrap();
 
     let removed = {
-        let mut m = Gekko::new();
+        let mut m = Gekko::new().with_solver(gekko::Solver::Ipopt);
         m.remove_files_on_drop(true);
         m.write_files().unwrap();
         m.path().to_path_buf()

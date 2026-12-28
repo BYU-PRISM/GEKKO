@@ -174,6 +174,9 @@ fn write_json_number(value: f64, integer: bool, out: &mut String) {
         out.push_str(if value > 0.0 { "Infinity" } else { "-Infinity" });
     } else if integer && value.fract() == 0.0 && value.abs() < 9.2e18 {
         out.push_str(&(value as i64).to_string());
+    } else if integer && value.fract() == 0.0 {
+        // a whole number past the 64-bit range, such as MAX_TIME 100000000000000000000
+        out.push_str(&format!("{value:.0}"));
     } else {
         out.push_str(&float_repr(value));
     }

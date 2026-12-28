@@ -26,6 +26,7 @@ sys.path.insert(0, REPO)          # use the GEKKO source of this repository
 
 import numpy as np                 # noqa: E402
 from gekko import GEKKO            # noqa: E402
+import frozen_solver                # noqa: E402,F401  IPOPT unless a model selects a solver
 
 OUT = os.path.join(os.path.dirname(HERE), 'tests', 'fixtures')
 FIXTURES = {}
@@ -409,7 +410,7 @@ def e2e_fishing():
     m.Obj(-Jf)
     m.options.IMODE = 6
     m.options.NODES = 3
-    m.options.SOLVER = 3
+    m.options.SOLVER = 5
     return m
 
 
@@ -438,7 +439,7 @@ def e2e_benchmark2():
     m.options.IMODE = 6
     m.options.NODES = 4
     m.options.MV_TYPE = 1
-    m.options.SOLVER = 3
+    m.options.SOLVER = 5
     return m
 
 

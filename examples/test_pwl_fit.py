@@ -4,7 +4,7 @@ from gekko import GEKKO
 import numpy as np
 
 m = GEKKO()
-m.options.SOLVER = 3
+m.options.SOLVER = 5
 m.options.IMODE = 2
 
 xzd = np.linspace(1,5,100)
