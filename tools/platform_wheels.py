@@ -3,6 +3,8 @@
 Run after building the complete distribution, for example
     python tools/platform_wheels.py dist/gekko-2.0.0-py3-none-any.whl
 Requires wheel. All source modules and notices remain in each distribution.
+Each wheel stays under the 100 MB file limit of PyPI; the complete wheel does not,
+so upload only the sdist and the platform wheels. The Linux binaries need glibc 2.17.
 """
 import argparse
 from copy import copy
@@ -16,7 +18,8 @@ TARGETS = {
     "win_amd64": ("win_amd64.pyd", ("apm_rust.exe",)),
     "manylinux_2_17_x86_64": ("linux_x86_64.so", ("apm_rust",)),
     "manylinux_2_17_aarch64": ("linux_aarch64.so", ("apm_rust_aarch64",)),
-    "linux_armv6l.linux_armv7l": ("linux_armhf.so", ("apm_rust_arm",)),
+    # PyPI accepts only manylinux or musllinux tags for Linux, not linux_armv6l.
+    "manylinux_2_17_armv7l": ("linux_armhf.so", ("apm_rust_arm",)),
     "macosx_11_0_universal2": ("macos_universal2.so", ("apm_rust_mac",)),
 }
 

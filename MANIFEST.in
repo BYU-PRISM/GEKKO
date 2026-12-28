@@ -1,0 +1,5 @@
+# Leave the native binaries out of the sdist so it stays under the 100 MB file
+# limit of PyPI. The platform wheels (tools/platform_wheels.py) carry them.
+# An install from the sdist solves with GEKKO(remote=True).
+exclude gekko/bin/apm_rust*
+recursive-exclude gekko/gk_eopt/bin *
