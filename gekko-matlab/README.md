@@ -95,7 +95,7 @@ unless APOPT or CPOPT is already selected. A local solve (`m.remote = false`) ru
 that the `APM_EXE` environment variable names. One executable runs all four
 solvers, and CPOPT is available only in a local solve. The executable is
 `apm_rust.exe` (Windows), `apm_rust` (Linux) or `apm_rust_mac` (MacOS) in
-the `gekko/bin` folder of the repository or of the installed Python package. Solvers 5 to 8, `MINOS` and `SNOPT` are retired and `m.solve()`
+the `gekko/bin` folder of the repository or of the installed Python package. Solvers 6 to 8, `MINOS` and `SNOPT` are retired and `m.solve()`
 reports an error for them. `test_solver_selection.m` checks this behavior.
 
 ## Installation

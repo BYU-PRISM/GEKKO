@@ -42,7 +42,7 @@ Python process, without the APMonitor executable, for embedded systems.
 - [Gekko Documentation](https://gekko.readthedocs.io/en/latest/)
 - [Gekko Examples](https://apmonitor.com/wiki/index.php/Main/GekkoPythonOptimization)
 - [Get Gekko Help on Stack Overflow](https://stackoverflow.com/questions/tagged/gekko)
-- [Get Gekko Help with GenAI](https://chatgpt.com/g/g-sl8WNWdO7-gekko-support)
+- [Get Gekko Help with GenAI](https://gekko.readthedocs.io/en/latest/support.html)
 
 """
 

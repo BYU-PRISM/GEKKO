@@ -21,7 +21,7 @@ y = m.Var();
 % residuals to be zero at the solution.
 m.Equations({@() 3*x() + 2*y() - 1, @() x() + 2*y()});
 
-% Solve the system.  The default solver is APOPT.
+% Solve the system.  The default solver is CPOPT.
 m.solve();
 
 % Display the solution values.

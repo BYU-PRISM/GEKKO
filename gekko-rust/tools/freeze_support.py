@@ -17,8 +17,10 @@ Each case is a conversation of an agent:
                    the `connects` made (uri, and whether an ssl context
                    that does not verify was passed)
 
-The last cases record how Python answers a connection that fails: it
-connects again with the verification of the certificate turned off. The
+`sent` has <REFERENCE> in place of the text in `reference`.
+
+The last cases record how Python answers a certificate that cannot be
+verified: it connects again with the verification turned off. The
 Rust crate does not do that (see src/support.rs); the record is kept to
 document the difference.
 """
@@ -39,6 +41,10 @@ LOG = {'connects': [], 'sent': []}
 SCRIPT = {'chunks': [], 'fail': 0}
 
 
+class ConnectionClosedOK(Exception):
+    pass
+
+
 class FakeSocket:
     def __init__(self, chunks):
         self._chunks = list(chunks)
@@ -46,12 +52,9 @@ class FakeSocket:
     async def send(self, message):
         LOG['sent'].append(message)
 
-    def __aiter__(self):
-        return self
-
-    async def __anext__(self):
+    async def recv(self):
         if not self._chunks:
-            raise StopAsyncIteration
+            raise ConnectionClosedOK
         return self._chunks.pop(0)
 
 
@@ -69,7 +72,7 @@ class FakeConnect:
     async def __aenter__(self):
         if SCRIPT['fail'] > 0:
             SCRIPT['fail'] -= 1
-            raise OSError('certificate verify failed (played back)')
+            raise ssl.SSLCertVerificationError(1, 'certificate verify failed (played back)')
         return FakeSocket(SCRIPT['chunks'])
 
     async def __aexit__(self, *exc):
@@ -79,8 +82,10 @@ class FakeConnect:
 fake = types.ModuleType('websockets')
 fake.connect = FakeConnect
 sys.modules['websockets'] = fake
+sys.modules['websockets.exceptions'] = types.ModuleType('websockets.exceptions')
+sys.modules['websockets.exceptions'].ConnectionClosedOK = ConnectionClosedOK
 
-from gekko.support import agent  # noqa: E402
+from gekko.support import SUPPORT_REFERENCE, agent  # noqa: E402
 
 CONVERSATION = [
     ('How do I set an upper bound?', ['Use ', 'the `ub` ', 'argument: ', '`m.Var(ub=5)`.']),
@@ -107,7 +112,7 @@ def converse(context_size, fail_first=()):
         steps.append({
             'question': question,
             'chunks': chunks,
-            'sent': list(LOG['sent']),
+            'sent': [text.replace(SUPPORT_REFERENCE, '<REFERENCE>') for text in LOG['sent']],
             'printed': out.getvalue(),
             'answer': answer,
             'context': [list(pair) for pair in a.history()],
@@ -170,6 +175,7 @@ if __name__ == '__main__':
         untrusted_tls_server(sys.argv[2], sys.argv[3])
         sys.exit(0)
     cases = {
+        'reference': SUPPORT_REFERENCE,
         'conversations': [converse(size) for size in (None, 1, 2, 3, 4, 10, 0)],
         'python_retry_without_verification': converse(None, fail_first=(1,)),
         'python_both_connections_fail': failing(),

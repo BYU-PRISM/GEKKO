@@ -17,7 +17,7 @@ If you would like to contribute to GEKKO development, please make pull requests 
 Questions
 ---------
 
-Further clarification regarding GEKKO, please visit `Stack Overflow <https://stackoverflow.com/questions/tagged/gekko>`_ with questions tagged `gekko` for human-generated questions and answers. Generative AI is built into Gekko with the `support` module. Queries are sent to a web service and a text response is returned. The web service searches a list of hundreds of related `Gekko questions and answers <https://github.com/BYU-PRISM/GEKKO/blob/master/docs/llm/train.jsonl>`_ to add question context and receive a more relevant answer.
+Further clarification regarding GEKKO, please visit `Stack Overflow <https://stackoverflow.com/questions/tagged/gekko>`_ with questions tagged `gekko` for human-generated questions and answers. Generative AI is built into Gekko with the `support` module. Queries are sent to a web service and a text response is returned. It is the same web service as `Clara <https://apmonitor.com/clara>`_, the APMonitor assistant. A short Gekko reference is sent with each question to receive a more relevant answer. The module requires the `websockets` package (`pip install websockets`).
 
 ::
 
@@ -37,11 +37,7 @@ The files read/written by GEKKO are in the folder indicated in `m._path`. Inform
 Generative AI
 ------------------
 
-Generative AI can also help with basic and advanced questions. Most Large Language Models (LLMs) have knowledge of the Gekko syntax and are able to help with generating prototype applications, suggesting performance improvements, answering questions that would be found in the documentation, designing applications, and working through errors. A context aware OpenAI GPT model is available for `Gekko GenAI Support <https://chat.openai.com/g/g-sl8WNWdO7-gekko-support>`_.
-
-.. image:: /ML_Gekko_pics/gekko_gpt.png
-   :width: 100%
-   :align: center
+Generative AI can also help with basic and advanced questions. Most Large Language Models (LLMs) have knowledge of the Gekko syntax and are able to help with generating prototype applications, suggesting performance improvements, answering questions that would be found in the documentation, designing applications, and working through errors. All of the major LLM providers now support Gekko Optimization Suite help.
 
 Gekko Skill for AI Tools
 ------------------------

@@ -43,7 +43,7 @@ m.options.SOLVER = 4   # or m.options.SOLVER_EXTENSION = "EOPT"
 m.solve()
 ```
 
-EOPT is based on [GEKKO-RS](https://github.com/abe-mart/gekko-rust), created by [Abe Martin](https://github.com/abe-mart), one of the original authors of GEKKO. EOPT classifies a model as LP, MILP, QP, MIQP, NLP or MINLP and selects a routine for that class. Inspect `m.model_class`, `m.solver_engine` and `m._eopt_result.termination` after solving. A local solution or an incumbent at a search limit may be suboptimal. The APMonitor executables remain the default. See the [documentation](https://gekko.readthedocs.io/en/latest/solver_extension.html) for the platforms and limitations.
+EOPT is based on [GEKKO-RS](https://github.com/abe-mart/gekko-rust), created by [Abe Martin](https://github.com/abe-mart), one of the original authors of GEKKO. EOPT classifies a model as LP, MILP, QP, MIQP, NLP or MINLP and selects a routine for that class. Inspect `m.model_class`, `m.solver_engine` and `m._eopt_result.termination` after solving. A local solution or an incumbent at a search limit may be suboptimal. The APMonitor executable remains the default. See the [documentation](https://gekko.readthedocs.io/en/latest/solver_extension.html) for the platforms and limitations.
 
 ## What does GEKKO do?
 

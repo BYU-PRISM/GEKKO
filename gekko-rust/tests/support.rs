@@ -17,7 +17,7 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use gekko::json::Json;
-use gekko::support::{Agent, Connection, Transport, WebSocketTransport, SUPPORT_URI};
+use gekko::support::{support_reference, Agent, Connection, Transport, WebSocketTransport, SUPPORT_URI};
 use gekko::GekkoError;
 use tungstenite::protocol::frame::coding::CloseCode;
 use tungstenite::protocol::CloseFrame;
@@ -109,6 +109,10 @@ fn pairs(value: &Json) -> Vec<(String, String)> {
         .collect()
 }
 
+fn with_reference(message: &str) -> String {
+    format!("{}\n\n{message}", support_reference())
+}
+
 fn cases() -> Json {
     Json::parse(&common::fixture("support_conversation", "cases.json")).unwrap()
 }
@@ -119,6 +123,8 @@ fn cases() -> Json {
 #[test]
 fn conversations_are_held_as_python_holds_them() {
     let cases = cases();
+    // the fixture holds the reference once, and a mark for it in each message
+    assert_eq!(support_reference(), cases.get("reference").unwrap().as_str().unwrap());
     let mut steps_compared = 0;
     for conversation in cases.get("conversations").unwrap().as_array().unwrap() {
         let context_size = conversation.get("context_size").unwrap().as_f64().map(|n| n as usize);
@@ -141,7 +147,9 @@ fn conversations_are_held_as_python_holds_them() {
             let connects = step.get("connects").unwrap().as_array().unwrap();
             assert_eq!(connects.len(), 1);
             assert_eq!(log.borrow().connects, [connects[0].get("uri").unwrap().as_str().unwrap()], "{at}");
-            assert_eq!(log.borrow().sent, strings(step.get("sent").unwrap()), "{at}");
+            let sent: Vec<String> =
+                log.borrow().sent.iter().map(|text| text.replace(support_reference(), "<REFERENCE>")).collect();
+            assert_eq!(sent, strings(step.get("sent").unwrap()), "{at}");
             // every part is given out as it arrives: together they are what Python printed
             assert_eq!(given, chunks, "{at}");
             assert_eq!(given.concat(), step.get("printed").unwrap().as_str().unwrap(), "{at}");
@@ -169,7 +177,7 @@ fn context_size_zero_sends_the_question_alone() {
         let mut transport = Replay::new(&["an answer"]);
         let log = transport.log.clone();
         agent.ask_with(&mut transport, question, |_| {}).unwrap();
-        assert_eq!(log.borrow().sent, [format!("### New Question: {question}")]);
+        assert_eq!(log.borrow().sent, [with_reference(&format!("### New Question: {question}"))]);
         // what Python sent holds every earlier question
         let python = &strings(step.get("sent").unwrap())[0];
         assert_eq!(python.matches("### Prior Question for Context: ").count(), i);
@@ -240,12 +248,13 @@ fn an_agent_starts_as_python_s_does() {
     assert_eq!(agent.context_size, 3);
     assert!(agent.context.is_empty());
     assert!(agent.history().is_empty());
-    assert_eq!(agent.uri(), "wss://hedengren.net/gekko");
+    assert_eq!(agent.uri(), "wss://hedengren.net/apmchat");
     assert_eq!(Agent::with_context_size(7).context_size, 7);
     assert_eq!(Agent::new().with_uri("ws://127.0.0.1:1/x").uri(), "ws://127.0.0.1:1/x");
     let transport = WebSocketTransport::default();
     assert_eq!(transport.connect_timeout, Duration::from_secs(10));
     assert_eq!(transport.read_timeout, Some(Duration::from_secs(120)));
+    assert_eq!(transport.idle_timeout, Duration::from_secs(3));
 }
 
 // ------------------------------------------- WebSocket servers on 127.0.0.1
@@ -263,8 +272,8 @@ enum Play {
     ServerError,
     /// Send a part, then drop the connection without closing it.
     Drop,
-    /// Send a part, then nothing.
-    Stall,
+    /// Send the parts, then nothing: what the support server does.
+    Stall(Vec<&'static str>),
 }
 
 /// Start a WebSocket server on a free port of 127.0.0.1. Gives its
@@ -312,8 +321,10 @@ fn server(play: Play) -> (String, mpsc::Receiver<String>) {
                     socket.send(Message::text("partial ")).unwrap();
                     drop(socket);
                 }
-                Play::Stall => {
-                    socket.send(Message::text("partial ")).unwrap();
+                Play::Stall(parts) => {
+                    for part in parts {
+                        socket.send(Message::text(part)).unwrap();
+                    }
                     std::thread::sleep(Duration::from_secs(5));
                 }
             }
@@ -323,7 +334,11 @@ fn server(play: Play) -> (String, mpsc::Receiver<String>) {
 }
 
 fn fast() -> WebSocketTransport {
-    WebSocketTransport { connect_timeout: Duration::from_secs(10), read_timeout: Some(Duration::from_secs(20)) }
+    WebSocketTransport {
+        connect_timeout: Duration::from_secs(10),
+        read_timeout: Some(Duration::from_secs(20)),
+        idle_timeout: Duration::from_secs(1),
+    }
 }
 
 #[test]
@@ -334,14 +349,16 @@ fn an_answer_is_put_together_from_a_websocket() {
     let answer = agent.ask_with(&mut fast(), "How do I set a bound?", |chunk| given.push(chunk.to_string())).unwrap();
     assert_eq!(answer, "Use the `ub` argument \u{2603}\n");
     assert_eq!(given, ["Use ", "the `ub` ", "", "argument \u{2603}", "\n"]);
-    assert_eq!(received.recv().unwrap(), "### New Question: How do I set a bound?");
+    assert_eq!(received.recv().unwrap(), with_reference("### New Question: How do I set a bound?"));
     // the next question takes the answer along, on a new connection
     let answer = agent.ask_with(&mut fast(), "And \u{00b0}C?", |_| {}).unwrap();
     assert_eq!(answer, "Use the `ub` argument \u{2603}\n");
     assert_eq!(
         received.recv().unwrap(),
-        "### Prior Question for Context: How do I set a bound? ### Prior Answer for Context: \
-         Use the `ub` argument \u{2603}\n\n\n### New Question: And \u{00b0}C?"
+        with_reference(
+            "### Prior Question for Context: How do I set a bound? ### Prior Answer for Context: \
+             Use the `ub` argument \u{2603}\n\n\n### New Question: And \u{00b0}C?"
+        )
     );
     assert_eq!(agent.history().len(), 2);
 
@@ -367,7 +384,7 @@ fn a_broken_websocket_is_an_error() {
         let mut given = Vec::new();
         let error = agent.ask_with(&mut transport, "q", |chunk| given.push(chunk.to_string())).unwrap_err();
         assert!(agent.history().is_empty());
-        assert_eq!(received.recv().unwrap(), "### New Question: q");
+        assert_eq!(received.recv().unwrap(), with_reference("### New Question: q"));
         // the question was sent once
         assert!(received.recv_timeout(Duration::from_millis(300)).is_err());
         assert!(matches!(error, GekkoError::Remote(_)), "{error:?}");
@@ -383,10 +400,28 @@ fn a_broken_websocket_is_an_error() {
     assert!(message.starts_with("The connection to the support server broke: "), "{message}");
     assert_eq!(given, ["partial "]);
     let started = Instant::now();
-    let (message, given) = failure(Play::Stall, 1);
+    // white space is not yet an answer
+    let (message, given) = failure(Play::Stall(vec!["\n"]), 1);
     assert_eq!(message, "The connection to the support server broke: no answer within 1 seconds");
-    assert_eq!(given, ["partial "]);
+    assert_eq!(given, ["\n"]);
     assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+/// The support server keeps the connection open after an answer.
+#[test]
+fn an_answer_ends_with_silence_or_a_mark() {
+    let started = Instant::now();
+    let (address, _received) = server(Play::Stall(vec!["\n\nUse ", "CPOPT."]));
+    let mut agent = Agent::new().with_uri(address);
+    assert_eq!(agent.ask_with(&mut fast(), "q", |_| {}).unwrap(), "\n\nUse CPOPT.");
+    assert_eq!(agent.history().len(), 1);
+    assert!(started.elapsed() < Duration::from_secs(4));
+
+    let mut transport = Replay::new(&["one", "[DONE]", "not part of the answer"]);
+    let mut given = Vec::new();
+    let answer = Agent::new().ask_with(&mut transport, "q", |chunk| given.push(chunk.to_string())).unwrap();
+    assert_eq!(answer, "one");
+    assert_eq!(given, ["one"]);
 }
 
 #[test]
@@ -397,7 +432,7 @@ fn a_server_that_cannot_be_reached_is_an_error() {
         listener.local_addr().unwrap().port()
     };
     let mut agent = Agent::new().with_uri(format!("ws://127.0.0.1:{free}/gekko"));
-    let mut transport = WebSocketTransport { connect_timeout: Duration::from_secs(3), read_timeout: None };
+    let mut transport = WebSocketTransport { connect_timeout: Duration::from_secs(3), read_timeout: None, ..WebSocketTransport::default() };
     let error = agent.ask_with(&mut transport, "q", |_| {}).unwrap_err();
     let message = error.to_string();
     assert!(message.starts_with(&format!("Could not connect to the support server ws://127.0.0.1:{free}/gekko: ")), "{message}");
@@ -446,7 +481,7 @@ fn a_tls_failure_is_an_error_and_is_not_tried_without_verification() {
         }
     });
     let mut agent = Agent::new().with_uri(format!("wss://127.0.0.1:{port}/gekko"));
-    let mut transport = WebSocketTransport { connect_timeout: Duration::from_secs(5), read_timeout: None };
+    let mut transport = WebSocketTransport { connect_timeout: Duration::from_secs(5), read_timeout: None, ..WebSocketTransport::default() };
     let mut given = Vec::new();
     let error = agent.ask_with(&mut transport, "a private question", |chunk| given.push(chunk.to_string())).unwrap_err();
     assert!(matches!(error, GekkoError::Remote(_)), "{error:?}");
@@ -471,7 +506,7 @@ fn a_certificate_that_is_not_trusted_is_refused() {
         return;
     };
     let mut agent = Agent::new().with_uri(format!("wss://127.0.0.1:{port}/gekko"));
-    let mut transport = WebSocketTransport { connect_timeout: Duration::from_secs(5), read_timeout: None };
+    let mut transport = WebSocketTransport { connect_timeout: Duration::from_secs(5), read_timeout: None, ..WebSocketTransport::default() };
     let error = agent.ask_with(&mut transport, "a private question", |_| {}).unwrap_err();
     let message = error.to_string();
     eprintln!("{message}");

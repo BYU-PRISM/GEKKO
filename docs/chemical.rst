@@ -7,6 +7,12 @@ Chemical Library
     module extends GEKKO with chemical compounds, thermodynamic 
     properties, and flowsheet objects.
 
+    The examples on this page use a remote solve, ``m = GEKKO()``. The local
+    executable of Gekko 2.0.0 has some of the properties, such as ``mw`` and
+    ``lvp``. It does not yet have other properties, such as ``tc``, or most
+    flowsheet objects. A local solve of such a model raises an error that
+    names the item.
+
 .. toctree::
 	:maxdepth: 2
 

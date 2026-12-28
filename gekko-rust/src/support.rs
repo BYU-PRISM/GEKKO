@@ -17,22 +17,19 @@
 //! ```
 //!
 //! The question leaves this computer: it is sent to [`SUPPORT_URI`], with
-//! up to [`Agent::context_size`] earlier questions and answers.
+//! a short reference of GEKKO ([`support_reference`]) and up to
+//! [`Agent::context_size`] earlier questions and answers.
 //!
 //! # Differences from Python
 //!
 //! * A notebook has no counterpart. [`Agent::ask`] prints each part of
 //!   the answer as it arrives and returns the whole answer;
 //!   [`Agent::ask_streaming`] gives each part to a function instead.
-//! * When the connection fails, Python connects a second time with the
-//!   verification of the server's certificate turned off and sends the
-//!   question again. This crate does not: a connection that cannot be
-//!   made or verified is an error, and the question is sent once at most.
+//! * When the server's certificate cannot be verified, Python connects a
+//!   second time with the verification turned off. This crate does not: a
+//!   connection that cannot be made or verified is an error.
 //! * The connection is behind the trait [`Transport`], so that an agent
 //!   can be used and tested without a network ([`Agent::ask_with`]).
-//! * [`WebSocketTransport`] gives up when the server sends nothing for
-//!   [`WebSocketTransport::read_timeout`]. Python waits as long as the
-//!   server answers its pings.
 //! * With `context_size` 0 nothing of the conversation is sent. Python
 //!   sends all of it then.
 
@@ -48,7 +45,18 @@ use tungstenite::{HandshakeError, Message, WebSocket};
 use crate::error::{GekkoError, Result};
 
 /// Address of the GEKKO support agent (the `uri` in Python's `ask`).
-pub const SUPPORT_URI: &str = "wss://hedengren.net/gekko";
+/// It is the chat service of <https://apmonitor.com/clara>.
+pub const SUPPORT_URI: &str = "wss://hedengren.net/apmchat";
+
+/// What the service is told about GEKKO with each question
+/// (`SUPPORT_REFERENCE` in Python). It knows nothing about the program
+/// that asks.
+const REFERENCE: &str = include_str!("support_reference.md");
+
+/// The text that is sent before the conversation and the new question.
+pub fn support_reference() -> &'static str {
+    REFERENCE.trim_end()
+}
 
 /// An open connection to the support server.
 pub trait Connection {
@@ -158,8 +166,9 @@ impl Agent {
         self.ask_with(&mut WebSocketTransport::default(), q, on_chunk)
     }
 
-    /// Ask a question over a transport of your own. The message of
-    /// [`build_context`](Agent::build_context) is sent, the parts of the
+    /// Ask a question over a transport of your own. The text of
+    /// [`support_reference`] and the message of
+    /// [`build_context`](Agent::build_context) are sent, the parts of the
     /// answer are given to `on_chunk` and joined, and the question with
     /// its answer is added to the conversation.
     ///
@@ -168,9 +177,12 @@ impl Agent {
     pub fn ask_with(&mut self, transport: &mut dyn Transport, q: &str, mut on_chunk: impl FnMut(&str)) -> Result<String> {
         let message = self.build_context(q);
         let mut connection = transport.connect(&self.uri)?;
-        connection.send(&message)?;
+        connection.send(&format!("{}\n\n{message}", support_reference()))?;
         let mut answer = String::new();
         while let Some(chunk) = connection.recv()? {
+            if chunk.trim() == "[DONE]" {
+                break;
+            }
             answer.push_str(&chunk);
             on_chunk(&chunk);
         }
@@ -196,20 +208,39 @@ pub struct WebSocketTransport {
     /// Longest wait for the connection and its handshake. 10 seconds
     /// unless changed, as in Python.
     pub connect_timeout: Duration,
-    /// Longest wait for the next part of an answer. `None` waits without
-    /// end. 120 seconds unless changed.
+    /// Longest wait for the start of an answer. `None` waits without
+    /// end. 120 seconds unless changed, as in Python.
     pub read_timeout: Option<Duration>,
+    /// Silence that ends an answer that has started. The server keeps the
+    /// connection open after the last part. 3 seconds unless changed, as
+    /// in Python.
+    pub idle_timeout: Duration,
 }
 
 impl Default for WebSocketTransport {
     fn default() -> WebSocketTransport {
-        WebSocketTransport { connect_timeout: Duration::from_secs(10), read_timeout: Some(Duration::from_secs(120)) }
+        WebSocketTransport {
+            connect_timeout: Duration::from_secs(10),
+            read_timeout: Some(Duration::from_secs(120)),
+            idle_timeout: Duration::from_secs(3),
+        }
     }
 }
 
 struct WebSocketConnection {
     socket: WebSocket<MaybeTlsStream<TcpStream>>,
     read_timeout: Option<Duration>,
+    idle_timeout: Duration,
+    /// Text of the answer has arrived.
+    started: bool,
+}
+
+fn set_read_timeout(socket: &WebSocket<MaybeTlsStream<TcpStream>>, timeout: Option<Duration>) -> std::io::Result<()> {
+    match socket.get_ref() {
+        MaybeTlsStream::Plain(stream) => stream.set_read_timeout(timeout),
+        MaybeTlsStream::Rustls(stream) => stream.get_ref().set_read_timeout(timeout),
+        _ => Ok(()),
+    }
 }
 
 impl Transport for WebSocketTransport {
@@ -248,13 +279,13 @@ impl Transport for WebSocketTransport {
             Err(HandshakeError::Interrupted(_)) => return Err(remote(&what, "the server did not answer in time")),
         };
         // the handshake is done: from here the wait is for the parts of an answer
-        let timeout = match socket.get_ref() {
-            MaybeTlsStream::Plain(stream) => stream.set_read_timeout(self.read_timeout),
-            MaybeTlsStream::Rustls(stream) => stream.get_ref().set_read_timeout(self.read_timeout),
-            _ => Ok(()),
-        };
-        timeout.map_err(|err| remote(&what, err))?;
-        Ok(Box::new(WebSocketConnection { socket, read_timeout: self.read_timeout }))
+        set_read_timeout(&socket, self.read_timeout).map_err(|err| remote(&what, err))?;
+        Ok(Box::new(WebSocketConnection {
+            socket,
+            read_timeout: self.read_timeout,
+            idle_timeout: self.idle_timeout,
+            started: false,
+        }))
     }
 }
 
@@ -267,7 +298,13 @@ impl Connection for WebSocketConnection {
         let broken = "The connection to the support server broke";
         loop {
             match self.socket.read() {
-                Ok(Message::Text(text)) => return Ok(Some(text.as_str().to_string())),
+                Ok(Message::Text(text)) => {
+                    if !self.started && !text.as_str().trim().is_empty() {
+                        self.started = true;
+                        set_read_timeout(&self.socket, Some(self.idle_timeout)).map_err(|err| remote(broken, err))?;
+                    }
+                    return Ok(Some(text.as_str().to_string()));
+                }
                 // Python adds each message to a str: bytes are an error there too
                 Ok(Message::Binary(_)) => return Err(remote(broken, "the server sent a binary message")),
                 Ok(Message::Close(frame)) => {
@@ -288,6 +325,9 @@ impl Connection for WebSocketConnection {
                 Err(tungstenite::Error::Io(err))
                     if matches!(err.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) =>
                 {
+                    if self.started {
+                        return Ok(None); // the answer is complete
+                    }
                     let seconds = self.read_timeout.map_or(0.0, |timeout| timeout.as_secs_f64());
                     return Err(remote(broken, format!("no answer within {seconds} seconds")));
                 }
@@ -305,7 +345,7 @@ mod tests {
     fn the_latest_pairs_are_sent_along() {
         let mut agent = Agent::new();
         assert_eq!(agent.context_size, 3);
-        assert_eq!(agent.uri(), "wss://hedengren.net/gekko");
+        assert_eq!(agent.uri(), "wss://hedengren.net/apmchat");
         assert_eq!(agent.build_context("q0"), "### New Question: q0");
         for i in 1..=5 {
             agent.context.push((format!("q{i}"), format!("a{i}")));

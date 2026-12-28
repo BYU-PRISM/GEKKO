@@ -236,9 +236,10 @@ is given as plain data:
 * `Agent::new().ask("question")?` sends the question and the recent questions and answers to the GEKKO
   support server and returns the answer. `ask_streaming` gives each piece as it arrives.
 * **The server's certificate is always checked.** Python tries again with the check turned off when the
-  first try fails; the crate returns the error and sends the question once at most.
+  certificate cannot be verified. The crate returns the error.
 * `with_context_size(0)` sends no earlier questions. Python sends the whole history in that case.
-* There is a read timeout (120 s). A binary frame and an abnormal close are errors.
+* As in Python, an answer ends with `[DONE]`, a closed connection or 3 s of silence, because the server
+  keeps the connection open. The wait for the start of an answer is at most 120 s. A binary frame and an abnormal close are errors.
 * No notebook display.
 * The real server was not contacted in the tests: recorded conversations of Python's agent are replayed,
   and the WebSocket client is tested against servers the tests start on this computer.

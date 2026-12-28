@@ -15,9 +15,9 @@ Model Functions
 
 	Creates a GEKKO model `m`.
 
-	If `remote` is `True`, the problem is sent to `self.server` to be solved. If `False`, GEKKO looks for local binaries of APMonitor.
-	
-	Certain solver options are not available for local solve because of distribution restrictions and the requirement for solver licenses.
+	If `remote` is `True`, the problem is sent to `self.server` to be solved. If `False`, GEKKO solves it on the local computer with the APMonitor executable that is included for Windows, Linux, MacOS and Linux ARM.
+
+	The default solver is CPOPT for a local solve and IPOPT for a remote solve. CPOPT and EOPT are available only for a local solve. A few model features need a remote solve, such as some ``gekko.chemical`` objects and ``vsum``. See the ``SOLVER`` option in the global options.
 
 	Remote solves use ``https://byu.apmonitor.com`` by default. To select a
 	different server, pass its full URL, for example

@@ -180,8 +180,8 @@ EOPT for Embedded Systems
     EOPT solves a GEKKO model inside the Python process. It does not start the
     APMonitor executable, write model files or contact a server. This suits embedded systems
     where a separate executable is not available or where process start-up is too slow for
-    the control cycle. It is an option: the APMonitor executables remain part of
-    GEKKO and are the default.
+    the control cycle. It is an option: the APMonitor executable remains part of
+    GEKKO and is the default.
 
     EOPT is based on `GEKKO-RS <https://github.com/abe-mart/gekko-rust>`_, created by
     `Abe Martin <https://github.com/abe-mart>`_, one of the original authors of the GEKKO

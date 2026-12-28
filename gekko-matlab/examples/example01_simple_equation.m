@@ -6,7 +6,7 @@ addpath('../src')
 
 m = Gekko();
 m.remote = true;       % Solve on remote server
-m.solver = 'APOPT';    % choose solver ('APOPT','IPOPT','BPOPT')
+m.solver = 'APOPT';    % choose solver ('APOPT','BPOPT','CPOPT','IPOPT')
 y = m.Var(2);
 m.Equation(@() y()^2 - 1);
 m.solve();

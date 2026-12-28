@@ -34,10 +34,14 @@ Version 2.0.0 follows version 1.3.3. It includes the changes of versions 1.4.0 t
 - The Linux and MacOS executables are made executable at the first solve when the install did not keep the permission
 - A failed local solve reports `@error: Solution Not Found` in place of a missing `results.json`
 - `gekko-rust` and `gekko-matlab` use the same solver numbers and default. EOPT is not part of them
+- `gekko.support` uses the chat service of [Clara](https://apmonitor.com/clara). A short Gekko reference is sent with each question. `gekko-rust` has the same change
+- The documentation no longer links to the OpenAI GPT for Gekko, which was removed. All of the major LLM providers now support Gekko help
+- The documentation, `gekko-skill.zip`, the example notebooks and the question and answer data in `docs/llm` use the new solver numbers
 ### Fixed
 - `m.sysid` returns the gains `K` in the units of `u` and `y`. With the default `scale=True` they were the gains of the scaled data. The model parameters and predictions were correct
 - `arx`, `axb`, `delay`, `bspline` and `Connection` accept the documented forms of their inputs. `axb` no longer prints its matrices
 - Results left by an earlier solve are not loaded after a failed solve
+- `support.agent().ask()` failed because the earlier service address is no longer available
 - Corrections in `ML`, `chemical`, `gk_mcp` and the debug checks
 - `gk_mcp.run_python_script` reports a script that exceeds its time limit. It raised a `TypeError` when the script had printed output
 
