@@ -18,7 +18,7 @@ The [most recent version is listed on PyPi](https://pypi.org/project/gekko/). Yo
 pip install --upgrade gekko
 ```
 
-GEKKO runs in remote mode (solved on high performance server) or on a local CPU when option ```remote=False``` such as ```m=GEKKO(remote=False)```. The pip package includes the APMonitor executable for Windows (apm_rust.exe), Linux (apm_rust), MacOS on Intel and Apple silicon (apm_rust_mac), and Linux ARM processors such as a Raspberry Pi (apm_rust_arm and apm_rust_aarch64). One executable runs all solvers. The earlier executables (apm.exe, apm, apm_mac, apm_arm and apm_aarch64) are no longer distributed. Gekko can be used with remote server access (default option) for all operating systems.
+GEKKO solves on the local computer by default. ```m=GEKKO()``` is the same as ```m=GEKKO(remote=False)```. Use ```m=GEKKO(remote=True)``` to solve on a public server. The pip package includes the APMonitor executable for Windows (apm_rust.exe), Linux (apm_rust), MacOS on Intel and Apple silicon (apm_rust_mac), and Linux ARM processors such as a Raspberry Pi (apm_rust_arm and apm_rust_aarch64). One executable runs all solvers. The earlier executables (apm.exe, apm, apm_mac, apm_arm and apm_aarch64) are no longer distributed. A remote solve is available for all operating systems.
 
 ### Solvers
 
@@ -30,7 +30,7 @@ GEKKO runs in remote mode (solved on high performance server) or on a local CPU 
 | 4 | EOPT (`remote=False` only) | LP, QP, NLP, MILP, MIQP, MINLP |
 | 5 | IPOPT | LP, QP, NLP |
 
-The numbers changed in Gekko 2.0.0. Earlier versions used 3 for IPOPT and 4 for CPOPT, and IPOPT was the default. A script that sets `m.options.SOLVER=3` to select IPOPT now needs `m.options.SOLVER=5` or `m.options.SOLVER='IPOPT'`. A remote solve (`m=GEKKO()`) uses IPOPT until a solver is selected, because CPOPT and EOPT run only with `remote=False`.
+The numbers changed in Gekko 2.0.0. Earlier versions used 3 for IPOPT and 4 for CPOPT, and IPOPT was the default. A script that sets `m.options.SOLVER=3` to select IPOPT now needs `m.options.SOLVER=5` or `m.options.SOLVER='IPOPT'`. A remote solve (`m=GEKKO(remote=True)`) uses IPOPT until a solver is selected, because CPOPT and EOPT run only with `remote=False`.
 
 ### EOPT for embedded systems
 

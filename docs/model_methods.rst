@@ -11,11 +11,11 @@ Model Building
 Model Functions
 --------------
 
-.. py:class::	m = GEKKO(remote=True, [server], [name]):
+.. py:class::	m = GEKKO([remote=False], [server], [name]):
 
 	Creates a GEKKO model `m`.
 
-	If `remote` is `True`, the problem is sent to `self.server` to be solved. If `False`, GEKKO solves it on the local computer with the APMonitor executable that is included for Windows, Linux, MacOS and Linux ARM.
+	If `remote` is `True`, the problem is sent to `self.server` to be solved. If `False` (default), GEKKO solves it on the local computer with the APMonitor executable that is included for Windows, Linux, MacOS and Linux ARM.
 
 	The default solver is CPOPT for a local solve and IPOPT for a remote solve. CPOPT and EOPT are available only for a local solve. A few model features need a remote solve, such as some ``gekko.chemical`` objects and ``vsum``. See the ``SOLVER`` option in the global options.
 
@@ -1089,7 +1089,7 @@ Clean Up an Application
 --------------------    
     
 Gekko creates a temporary folder `m.path` for each model instance that is created with
-`m.GEKKO()`. With a local solution `m.GEKKO(remote=False)`, all processing is done in
+`m = GEKKO()`. With a local solution (default), all processing is done in
 the local folder with input and output files. The folder is viewable with `m.open_folder()`.
 Linux, MacOS, and Windows manage the temporary folder differently. Windows does not automatically
 delete temporary folder files while Linux and MacOS remove the files on reboot or after a certain

@@ -26,7 +26,7 @@ Deep Learning Properties
    empirical modeling, or for other predictive modeling and 
    optimization applications that warrant a different solution strategy.
 
-.. py:class::	b = brain.Brain(m=[],remote=True,bfgs=True,explicit=True):
+.. py:class::	b = brain.Brain(m=[],remote=False,bfgs=True,explicit=True):
 
    Creates a new `brain` object as a GEKKO model `m`. Option `remote`
    specifies if the problem is solved locally or remotely, `bfgs` uses

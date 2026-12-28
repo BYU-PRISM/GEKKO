@@ -7,7 +7,7 @@ Chemical Library
     module extends GEKKO with chemical compounds, thermodynamic 
     properties, and flowsheet objects.
 
-    The examples on this page use a remote solve, ``m = GEKKO()``. The local
+    The examples on this page use a remote solve, ``m = GEKKO(remote=True)``. The local
     executable of Gekko 2.0.0 has some of the properties, such as ``mw`` and
     ``lvp``. It does not yet have other properties, such as ``tc``, or most
     flowsheet objects. A local solve of such a model raises an error that
@@ -32,7 +32,7 @@ Thermodynamic Properties
     thermodynamic and flowsheet objects.::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
 
 .. py:classmethod::    c.compound(name)
@@ -50,7 +50,7 @@ Thermodynamic Properties
     be created to communicate the available compounds.::
     
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('water')
        c.compound('hexane')
@@ -62,7 +62,7 @@ Thermodynamic Properties
        # usage: thermo('mw') for constants
        # thermo('lvp',T) for temperature dependent
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        # add compounds
        c.compound('water')
@@ -165,7 +165,7 @@ Flowsheet Objects
     A code example shows the use of a `Flowsheet` object::
       
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -184,7 +184,7 @@ Flowsheet Objects
     A code example shows the use of the `connect` function::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -204,7 +204,7 @@ Flowsheet Objects
     demonstrates the `set_phase` method::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -229,7 +229,7 @@ Flowsheet Objects
     A code example demonstrates the creation of a `reserve` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -253,7 +253,7 @@ Flowsheet Objects
     A code example demonstrates the creation of a `stream` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -280,7 +280,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `flash` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -308,7 +308,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `flash_column` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -336,7 +336,7 @@ Flowsheet Objects
     a reserve object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -367,7 +367,7 @@ Flowsheet Objects
     to a stream object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -398,7 +398,7 @@ Flowsheet Objects
     to a stream object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -426,7 +426,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `mixer` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -456,7 +456,7 @@ Flowsheet Objects
     linked to a stream object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -507,7 +507,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `pid` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        f = chemical.Flowsheet(m)
        p = f.pid()
        m.solve()
@@ -525,7 +525,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `pump` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -560,7 +560,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `reactor` object with two inlet streams::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -586,7 +586,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `recovery` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -616,7 +616,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `splitter` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -651,7 +651,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `stage` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -676,7 +676,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `stream_lag` object::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
@@ -707,7 +707,7 @@ Flowsheet Objects
     A code example demonstrates the creation and solution of a `vessel` object with three inlet streams::
 
        from gekko import GEKKO, chemical
-       m = GEKKO()
+       m = GEKKO(remote=True)
        c = chemical.Properties(m)
        c.compound('propane')
        c.compound('water')
