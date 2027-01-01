@@ -1,7 +1,7 @@
 """Build per-platform wheels from GEKKO's complete wheel.
 
 Run after building the complete distribution, for example
-    python tools/platform_wheels.py dist/gekko-2.0.0-py3-none-any.whl
+    python tools/platform_wheels.py dist/gekko-2.0.1-py3-none-any.whl
 Requires wheel. All source modules and notices remain in each distribution.
 Each wheel stays under the 100 MB file limit of PyPI; the complete wheel does not,
 so upload only the sdist and the platform wheels. The Linux binaries need glibc 2.17.

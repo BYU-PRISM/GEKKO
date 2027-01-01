@@ -230,6 +230,21 @@ EOPT Example
 
     Results are written back to the GEKKO variables and options as with any other solve.
     EOPT chooses a method automatically. With ``m.options.SOLVER_EXTENSION = "EOPT"`` it ignores ``m.options.SOLVER``.
+    EOPT solves in memory by default. Explicitly set ``m.options.CSV_WRITE = 1``
+    to save ``results.csv``, ``results.json`` and ``options.json`` in ``m.path``.
+    A value of 2 also saves ``results_all.csv`` and ``results_all.json`` with
+    interior collocation points. EOPT evaluates Intermediates only on the public
+    time grid, so those columns appear only in the grid files when there are
+    interior nodes. With ``DIAGLEVEL >= 2``, EOPT writes ``apm_lam.txt`` when
+    the solver supplies constraint multipliers.
+
+    Discrete state-space models require ``NODES = 2`` for dynamic solves and a
+    nonsingular descriptor matrix if E is supplied. A steady-state ARX solve
+    initializes all input and output lags for the following dynamic solve.
+    Later dynamic solves keep the history and move it by ``TIME_SHIFT`` steps.
+    Recognized IPOPT options can stay in ``m.solver_options`` when switching
+    to EOPT. EOPT ignores those options and checks its own settings.
+
     The continuous minimizer below is 1.7. The integer minimizer is 2::
 
         m = GEKKO(remote=False)

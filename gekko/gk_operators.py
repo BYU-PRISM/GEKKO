@@ -173,10 +173,10 @@ class GK_Value(list):
 
     def __iter__(self):
         try:
-            for v in self.value:
-                yield v
-        except:
-            yield self.value
+            return iter(self.value)
+        except TypeError:
+            # Before a solve the initial value can still be a scalar.
+            return iter((self.value,))
                   
     #%%Operator overloading for building functions
     #comparisons

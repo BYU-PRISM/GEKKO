@@ -2,8 +2,21 @@
 All notable changes to the GEKKO project are documented in this file.
 
 ## [Unreleased]
+
+## [v2.0.1]
+Version 2.0.1 corrects dynamic and steady-state problems in version 2.0.0 that were found with the examples of the textbooks.
 ### Added
+- EOPT supports steady-state ARX and discrete state-space models. Explicitly set `CSV_WRITE=1` for result files or `CSV_WRITE=2` to include collocation points. The default remains an in-memory solve.
+- EOPT keeps the input and output history of an ARX model with more than one lag between dynamic solves. The terms before the first time point were dropped in version 2.0.0.
 ### Changed
+- Estimation reports the current state and estimated MV at the end of the horizon. Control keeps its first planned move. A fixed initial measurement can lie outside the limits applied to future states.
+- Local simulations report their objective, retain steady-state ARX history and accept a resized time grid. Failed MPC solves preserve the last successful restart.
+- Local steady-state fits and designs accept differential equations with zero derivatives. Repeated Intermediate expressions share work across a chain.
+- Improved initialization and convergence for stiff simulations, masked terminal conditions, large control horizons, badly scaled equations, integer quadratics and nonlinear regression. Local `sysid` checks that the fitted recurrence reproduces the reported trajectory.
+- Restored dynamic model counts, control defaults and `results_all` files. Diagnostic multiplier files are written only when multipliers are available.
+- Local refusals respect `disp=False` and `debug=0`. A comparison that Python evaluates to a Boolean now identifies the invalid equation.
+
+When upgrading from 1.3.3, select IPOPT by name or with `SOLVER=5`. The default `SOLVER=3` selects CPOPT. CPOPT enforces integer variables and BPOPT enforces them in steady-state optimization. IPOPT solves the continuous relaxation. Check move timing when using `NODES=3`. The local executable still requires an optimization mode for `max2` when its complementarity equations introduce a degree of freedom.
 
 ## [v2.0.0]
 Version 2.0.0 follows version 1.3.3. It includes the changes of versions 1.4.0 to 1.4.2.
@@ -358,7 +371,8 @@ Version 2.0.0 follows version 1.3.3. It includes the changes of versions 1.4.0 t
 ## 0.0.1a1 - Version 0.0.1 Alpha 1, Date: 2018-01-05
 ### Initial GEKKO public release, alpha version
 
-[Unreleased]: https://github.com/BYU-PRISM/GEKKO/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/BYU-PRISM/GEKKO/compare/v2.0.1...HEAD
+[v2.0.1]: https://github.com/BYU-PRISM/GEKKO/compare/v2.0.0...v2.0.1
 [v2.0.0]: https://github.com/BYU-PRISM/GEKKO/compare/v1.3.3...v2.0.0
 [v1.3.3]: https://github.com/BYU-PRISM/GEKKO/compare/v1.3.2...v1.3.3
 [v1.3.2]: https://github.com/BYU-PRISM/GEKKO/compare/v1.3.0...v1.3.2

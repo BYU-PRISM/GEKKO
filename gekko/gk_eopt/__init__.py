@@ -35,7 +35,7 @@ from ._native import (
     ParseError,
     UnsupportedFeatureError,
 )
-from .model_adapter import UnsupportedGekkoVersion, extract, set_cspline
+from .model_adapter import UnsupportedGekkoVersion, extract, prepare, set_cspline
 from .solve import (
     EoptResult,
     SolveError,
@@ -82,7 +82,7 @@ def check(m: Any, purpose: str = "evaluate") -> list:
     problem was found. Each item is a dict with ``kind``, ``message``, ``entity``, ``source``,
     ``span``, ``feature``, ``remediation`` and a formatted ``text``.
     """
-    return _native.check_raw(extract(m), purpose)
+    return _native.check_raw(prepare(m), purpose)
 
 
 def compile_model(m: Any) -> CompiledModel:
@@ -96,4 +96,4 @@ def compile_model(m: Any) -> CompiledModel:
     Raises :class:`ModelError` (or a subclass) listing every problem found, before any
     evaluation. Never invokes APMonitor.
     """
-    return _native.compile_raw(extract(m), "evaluate")
+    return _native.compile_raw(prepare(m), "evaluate")

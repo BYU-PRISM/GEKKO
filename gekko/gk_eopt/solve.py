@@ -1,29 +1,30 @@
 """Solve a GEKKO model with the Rust backend and write the results back into it.
 
 The result write-back mirrors GEKKO's own ``load_results`` + ``load_JSON`` (integration
-contracts §9) without touching any file or any part of GEKKO's APMonitor path:
+contracts §9) without running APMonitor:
 
 * every parameter, variable and intermediate gets ``VALUE`` as a Python list (length 1 in the
   steady-state modes, one value per ``m.time`` point in IMODE 4) and ``value.change = False``;
 * the global outputs ``APPSTATUS``, ``SOLVESTATUS``, ``OBJFCNVAL``, ``ITERATIONS`` and
   ``SOLVETIME`` are written, and ``CYCLECOUNT`` is incremented, on success;
 * on failure ``APPSTATUS`` and ``SOLVESTATUS`` are set to ``0`` (GEKKO's defaults read as
-  success, so they are never left in place), entity values are left untouched, and
+  success, so they are never left in place), input values are retained, and
   :class:`SolveError` is raised when ``debug >= 1`` (GEKKO raises on ``@error`` the same way);
-* ``m._eopt_result`` always holds a :class:`EoptResult` with the full diagnostics.
+* ``m._eopt_result`` holds the diagnostics, or None when compilation failed.
 """
 
 from __future__ import annotations
 
 import math
+import numbers
 import warnings
 from time import perf_counter
 from typing import Any
 
-from . import _native
+from . import _native, _reports
 from ..gk_solver_extension import is_eopt
 from ._native import GekkoRustError, ModelError
-from .model_adapter import CV_SET_POINTS_ATTR, MEAS_WINDOWS_ATTR, REF_STARTS_ATTR, extract
+from .model_adapter import CV_SET_POINTS_ATTR, MEAS_WINDOWS_ATTR, REF_STARTS_ATTR, prepare
 
 #: Iteration log columns (in the order the Rust solver reports them).
 LOG_COLUMNS = (
@@ -176,6 +177,12 @@ def _print_log(res: EoptResult, compiled: Any) -> None:
     print("-" * 74)
     print(f" EOPT: {res.model_class or 'dynamic'} with {res.solver_engine} ({res.termination})")
     print(f" Variables: {n_free}   Constraints: {compiled.num_constraints}")
+    if res.time is not None:
+        states = sum(lo != hi for lo, hi in compiled.variable_bounds)
+        equalities = sum(lo == hi for lo, hi in compiled.constraint_bounds)
+        print(f" Number of state variables: {states}")
+        print(f" Number of total equations: {equalities}")
+        print(f" Degrees of freedom       : {states - equalities}")
     print(f" Options: tol={res.options['tol']:g} max_iter={res.options['max_iter']}")
     cold = getattr(compiled, "cold_start", None)
     if cold is not None:
@@ -305,10 +312,21 @@ def _clear_dropped_meas(m: Any) -> None:
 
 def _control_outputs(m: Any, biases: dict | None = None) -> None:
     """Clear the previous plan before solving or publish a successful one."""
-    if int(m.options.IMODE) not in (6, 9):
+    mode = int(m.options.IMODE)
+    if mode not in (5, 6, 8, 9):
         return
     for v in list(m._parameters) + list(m._variables):
         kind = v.__dict__.get("type")
+        if mode in (5, 8):
+            # The estimation horizon ends at the present time. Use the
+            # entire trajectory, even when it exceeds the PRED limit.
+            if kind in ("MV", "FV"):
+                v.__dict__["NEWVAL"] = v.value[-1] if biases is not None else None
+                if kind == "MV":
+                    v.__dict__.update(NXTVAL=None, PRED=None, DPRED=None)
+            elif kind in ("CV", "SV"):
+                v.__dict__.update(MODEL=v.value[-1] if biases is not None else None, PRED=None)
+            continue
         if kind not in ("MV", "CV", "SV"):
             continue
         # APMonitor exposes at most the first 11 public grid points.
@@ -339,6 +357,19 @@ def _write_cycle_state(m: Any, compiled: Any, res: EoptResult) -> None:
         if name in biases:
             v.__dict__["BIAS"] = biases[name]
     _control_outputs(m, biases)
+    if any(o.endswith(" = arx") for o in m._objects):
+        # Inputs and outputs before the next horizon, for the lags of an ARX model.
+        from ._discrete import next_history
+        signals = m._parameters + m._variables
+        if res.time is None:
+            m._eopt_arx_history = {e.name: ((), float(e.value[0])) for e in signals}
+        else:
+            old, n = m.__dict__.get("_eopt_arx_history", {}), len(res.time)
+            m._eopt_arx_history = {
+                e.name: next_history(old.get(e.name), v if len(v) > 1 else v * n, m.options.TIME_SHIFT)
+                for e in signals for v in [list(e.value)]}
+    else:
+        m.__dict__.pop("_eopt_arx_history", None)
     windows = {
         name: {
             "measurements": list(meas),
@@ -504,22 +535,30 @@ def _controller_model(m: Any, raw: dict):
 
 
 
+def _retain_values(m: Any) -> None:
+    """Keep original inputs indexable after a failure handled by debug=0."""
+    for e in m._parameters + m._variables + m._intermediates:
+        if isinstance(e.value.value, numbers.Real):
+            # Do not mark the initial guess as a new measurement.
+            e.value.__dict__["value"] = [e.value.value]
+
+
 def solve(
     m: Any,
     disp: bool = True,
     debug: int = 1,
     algorithm: str = "filter",
     linear_solver: str = "auto",
-) -> EoptResult:
+) -> EoptResult | None:
     """Solve the GEKKO model ``m`` with EOPT (IMODE 1 to 9) and write the results back.
 
     Equivalent in effect to ``m.solve(disp, debug)`` with ``m.options.SOLVER_EXTENSION =
     "EOPT"`` once :func:`install_extension` (or the GEKKO patch) is in place. Never runs
-    APMonitor and never contacts a server; the only files it writes are the sensitivity files
-    that ``SENSITIVITY=1`` asks for (IMODE 1 and 3, A-44), in ``m.path``.
+    APMonitor and never contacts a server. Explicit CSV_WRITE, DIAGLEVEL and
+    SENSITIVITY settings can request files in ``m.path``.
 
-    Raises :class:`ModelError` (or a subclass) before solving when the model uses anything
-    unsupported, and :class:`SolveError` when the solver does not converge and ``debug >= 1``.
+    With ``debug >= 1``, raises :class:`ModelError` before solving for unsupported
+    features and :class:`SolveError` when the solver does not converge.
 
     The default ``"filter"`` with automatic linear algebra enables structural
     dispatch. ``"interim"`` requests the original GEKKO-RS interim method.
@@ -531,9 +570,21 @@ def solve(
     m._eopt_result = None
     _set_output(m, "APPSTATUS", 0)
     _set_output(m, "SOLVESTATUS", 0)
+    _reports.clear(m)
     _control_outputs(m)
-    raw = extract(m)
-    compiled = _controller_model(m, raw)
+    try:
+        error = m._equation_error() if hasattr(m, "_equation_error") else None
+        if error:
+            raise ModelError(error)
+        raw = prepare(m)
+        compiled = _controller_model(m, raw)
+    except ModelError as exc:
+        if disp:
+            print(exc)
+        if debug >= 1:
+            raise
+        _retain_values(m)
+        return None
     _clear_dropped_meas(m)
     options = solver_options(m)
     options["algorithm"] = algorithm
@@ -617,6 +668,7 @@ def solve(
         # APMonitor resets COLDSTART to 0 after a successful cold start (global.rst; A-25).
         if (m.options.__dict__.get("COLDSTART") or 0) >= 1:
             _set_output(m, "COLDSTART", 0)
+        _reports.write(m, res)
         if disp:
             print(" Successful solution (EOPT)")
     else:
@@ -629,6 +681,7 @@ def solve(
                 f"{after}",
                 res,
             )
+        _retain_values(m)
     return res
 
 

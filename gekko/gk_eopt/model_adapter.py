@@ -12,7 +12,8 @@ This is the only Python module that knows GEKKO's private in-memory layout (see
 * reads from ``m._path`` only the data files that GEKKO's own object methods wrote there and
   listed in ``m._extra_files`` (``state_space`` matrices, ADR-0009), by plain file name.
 
-All semantics (what is supported, how relations are normalized, ...) live in Rust.
+The solver adapter prepares discrete objects and filters options for other
+solvers in a separate step, leaving the raw capture intact for inspection.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from typing import Any
 
 RAW_SCHEMA_VERSION = "raw-gekko/0"
 ADAPTER_VERSION = "0.0.1"
-TESTED_GEKKO_VERSIONS = ("1.3.3", "1.4.0", "1.4.1", "2.0.0")
+TESTED_GEKKO_VERSIONS = ("1.3.3", "1.4.0", "1.4.1", "2.0.0", "2.0.1")
 ALLOW_UNTESTED_ENV = "GEKKO_RUST_ALLOW_UNTESTED_GEKKO"
 
 
@@ -226,6 +227,21 @@ def extract(m: Any) -> dict:
         **_cv_set_points(m),
         **_cspline(m),
     }
+
+
+def prepare(m: Any) -> dict:
+    """Adapt a fresh capture for both EOPT's diagnostics and its solver."""
+    raw = extract(m)
+    if raw["solver_options"]:
+        from ._ipopt_options import IPOPT_OPTIONS
+        raw["solver_options"] = [
+            s for s in raw["solver_options"]
+            if not s.strip() or s.split()[0].lower() not in IPOPT_OPTIONS
+        ]
+    if raw["objects"]:
+        from ._discrete import prepare_objects
+        prepare_objects(raw, m.__dict__.get("_eopt_arx_history", {}))
+    return raw
 
 
 def _cspline(m: Any) -> dict:

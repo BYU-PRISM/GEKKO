@@ -65,7 +65,7 @@ engine_files = ['bin/*.pyd','bin/*.so','LICENSE-MIT','LICENSE-APACHE','THIRD-PAR
 # versions: a (alpha), b (beta), rc (release candidate)
 # update version here, __init__.py, and create a GitHub release
 setup(name='gekko',
-    version='2.0.0',
+    version='2.0.1',
     description='Machine learning and optimization for dynamic systems',
     long_description=long_description,
     long_description_content_type = 'text/markdown',

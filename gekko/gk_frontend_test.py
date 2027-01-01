@@ -637,6 +637,36 @@ class CpoptRunTests(FrontEndTestCase):
                 gains = self.model().sysid(np.arange(40.), u, y, pred='meas', scale=scale)[2]
             np.testing.assert_allclose(gains, [[1.5, .5], [20, -5]], rtol=1e-6)
 
+    def test_sysid_checks_a_diverging_output_error_fit_by_replay(self):
+        u = np.tile([0., 1., -.5, 1.5], 10)
+        for pole in (.8, 1.03):
+            with self.subTest(pole=pole):
+                y = np.zeros(len(u))
+                for i in range(1, len(y)):
+                    y[i] = pole*y[i-1] + u[i-1]
+                calls = []
+
+                def solve_id(s, **kwargs):
+                    if not calls:
+                        self.addCleanup(s.cleanup)
+                    calls.append(s)
+                    # One transcription has a small reported residual but
+                    # cannot reproduce its own trajectory from the coefficients.
+                    a = 2. if pole < 1 else pole
+                    data = {'a[1][1]': [a], 'b[1][1][1]': [1.],
+                            'c[1]': [0.], 'k[1][1]': [1./(1-a)]}
+                    data.update({'y[%d][1]' % (i+1): [v] for i, v in enumerate(y)})
+                    with open(os.path.join(s.path, 'results.json'), 'w') as f:
+                        json.dump(data, f)
+
+                with patch.object(GEKKO, 'solve', solve_id):
+                    yp, p, gain = self.model().sysid(np.arange(len(u)), u, y, scale=False)
+                self.assertEqual(len(calls), 1)
+                self.assertAlmostEqual(p['a'][0, 0], pole)
+                self.assertAlmostEqual(gain[0, 0], 1./(1-pole), places=4)
+                np.testing.assert_allclose(gain[0, 0], p['b'][0,0,0]/(1-p['a'][0,0]))
+                np.testing.assert_allclose(yp[:, 0], y, atol=1e-5)
+
     def test_refused_model_is_not_solved_again(self):
         m, x, fake = self.simple()
         used = []
@@ -669,9 +699,43 @@ class CpoptRunTests(FrontEndTestCase):
                     solve(m, refused)
         self.assertIn('@refuse: object type lti is not ported', str(raised.exception))
         self.assertNotIn('more detail', str(raised.exception))
+        self.assertEqual(shown.getvalue(), '')
+
+    def test_refusal_without_debug_keeps_the_last_solution_and_clears_files(self):
+        m, x, fake = self.simple()
+        solve(m, fake)
+        before = list(x.value)
+        for name in ('apm_lam.txt', 'results_all.json', 'results_all.csv'):
+            with open(os.path.join(m.path, name), 'w') as f:
+                f.write('previous result')
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown), contextlib.redirect_stderr(shown):
+            solve(m, FakeApm(err='@refuse: unsupported model'), debug=0)
+        self.assertEqual(shown.getvalue(), '')
+        self.assertEqual((m.options.APPSTATUS, m.options.SOLVESTATUS), (0, 0))
+        self.assertEqual(list(x.value), before)
+        for name in ('apm_lam.txt', 'results_all.json', 'results_all.csv', 'results.json', 'options.json'):
+            self.assertFalse(os.path.exists(os.path.join(m.path, name)))
+
+    def test_boolean_equation_identifies_the_row_before_solving(self):
+        m, x, fake = self.simple()
+        m.Equation(2.0 == 3.0)
+        with self.assertRaisesRegex(ValueError, '@error: Equation Definition\\nEquation 2 evaluated to False'):
+            solve(m, fake)
+        self.assertIsNone(fake.command)
+        self.assertEqual(m.options.APPSTATUS, 0)
 
 
 class ExpressionTests(FrontEndTestCase):
+    def test_scalar_and_short_circuit_iteration(self):
+        x = self.model().Var(1)
+        self.assertEqual(next(iter(x.value)), 1)
+        x.value = [0, 1, 2]
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            self.assertEqual(next(v for v in x.value if v > 0), 1)
+        self.assertEqual(errors.getvalue(), '')
+
     def test_atanh_stays_together_inside_an_expression(self):
         m = self.model()
         x = m.Var(0.5, name='x')

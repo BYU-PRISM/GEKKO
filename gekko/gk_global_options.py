@@ -155,6 +155,9 @@ class GKGlobalOptions():
             #only allow user to set input or input/output options:
             if name in global_options_inputs+global_options_inout:
                 self.__dict__[name] = value
+                if name == 'CSV_WRITE':
+                    # EOPT normally runs in memory. An explicit 1 requests files.
+                    self.__dict__['_csv_write_requested'] = True
                     
             #don't allow writing to output properties by default
             elif name in global_options_outputs:

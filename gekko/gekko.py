@@ -43,6 +43,47 @@ def _try(o):
         return str(o)
 
 
+def _arx_replay_error(a, b, c, y, u):
+    """Norm of open-loop predictions from the reported ARX coefficients."""
+    na, nb = len(a), len(b)
+    prediction = y.astype(float, copy=True)
+    m = max(na, nb)
+    with np.errstate(over='ignore', invalid='ignore'):
+        for i in range(m, len(y)):
+            prediction[i] = (a @ prediction[i-na:i][::-1] +
+                             np.sum(b*u[i-nb:i][::-1]) + c)
+            if not np.isfinite(prediction[i]):
+                return np.inf
+        return np.linalg.norm(prediction[m:]-y[m:])
+
+
+def _arx_refit_inputs(a, b, y, u, nk, bias, objf):
+    """Solve the output-error least squares problem at fixed AR poles."""
+    na, nb = len(a), len(b)
+    m = max(na, nb)
+    # With fixed poles the trajectory is affine in the input coefficients
+    # and offset. Propagate the initial conditions and the response of each
+    # free coefficient through the same recurrence, including fixed delays.
+    base = y.astype(float, copy=True)
+    nfree = b[nk:].size
+    cols = nfree + int(bias)
+    response = np.zeros((len(y), cols))
+    for i in range(m, len(y)):
+        inputs = u[i-nb:i][::-1]
+        base[i] = a @ base[i-na:i][::-1] + np.sum(b[:nk]*inputs[:nk])
+        response[i] = a @ response[i-na:i][::-1]
+        response[i, :nfree] += inputs[nk:].ravel()
+        if bias:
+            response[i, -1] += 1
+    # Retain the coefficient penalty in the original sysid objective.
+    matrix = np.vstack((response[m:], np.sqrt(1e-3/objf)*np.eye(cols)))
+    target = np.r_[y[m:]-base[m:], np.zeros(cols)]
+    values = np.linalg.lstsq(matrix, target, rcond=None)[0]
+    fitted = b.copy()
+    fitted[nk:] = values[:nfree].reshape(b[nk:].shape)
+    return base + response @ values, fitted, values[-1] if bias else 0.
+
+
 #%% Equation Object Class, to allow referencing equation later
 class EquationObj(object):
     def __init__(self, value):
@@ -2053,6 +2094,7 @@ class GEKKO(object):
             with open(syid.path+'//results.json') as f:
                 sol = json.load(f)
 
+            first_alpha = alpha.copy()
             for j in range(ny):
                 for i in range(n):
                     yn = 'y['+str(i+1)+']['+str(j+1)+']'
@@ -2073,6 +2115,24 @@ class GEKKO(object):
                 for i in range(1,nu+1):
                     name = 'k['+str(j)+']['+str(i)+']'
                     K[j-1][i-1] = sol[name][0];
+
+            # A simultaneous fit may hide a diverging recurrence in tiny
+            # per-row errors. Keep genuinely unstable fits that reproduce
+            # their trajectory. Recover only an output whose independent
+            # replay is worse and for which a stable starting fit exists.
+            if not self._remote and na > 0 and objf > 0:
+                for j in range(ny):
+                    a0 = first_alpha[:,j]
+                    if (np.max(np.abs(np.roots(np.r_[1., -alpha[:,j]]))) <= 1 or
+                            np.max(np.abs(np.roots(np.r_[1., -a0]))) >= 1):
+                        continue
+                    err = _arx_replay_error(alpha[:,j], beta[j], gamma[j], y[:,j], u)
+                    fitted = np.linalg.norm(ypred[m:,j]-y[m:,j])
+                    if err <= fitted + 1e-6*max(1., np.linalg.norm(y[m:,j])):
+                        continue
+                    trial, b, c = _arx_refit_inputs(a0, beta[j], y[:,j], u, nk, shift=='calc', objf)
+                    if np.linalg.norm(trial[m:]-y[m:,j]) < err:
+                        alpha[:,j], beta[j], gamma[j], ypred[:,j] = a0, b, c, trial
 
         if shift=='init' or shift=='mean':
             for i in range(ny):
@@ -2452,6 +2512,16 @@ class GEKKO(object):
             raise Exception('Platform '+sys.platform+' not supported for local solve, set remote=True')
         return os.path.join(folder,name)
 
+    def _equation_error(self):
+        # Python evaluates a comparison of two numbers before Equation
+        # sees it. Report the malformed equation before starting a solver.
+        for index, equation in enumerate(self._equations, 1):
+            if str(equation) in ('False', 'True'):
+                return ('@error: Equation Definition\nEquation %d evaluated to %s. '
+                        'Use a GEKKO expression on at least one side of the comparison.'
+                        % (index, equation))
+        return None
+
     def solve(self,disp=True,debug=1,GUI=False,**kwargs):
         """Solve the optimization problem.
 
@@ -2687,7 +2757,8 @@ class GEKKO(object):
             # a run that is refused, crashes or is stopped writes nothing:
             # remove the previous solve's answer files first so they cannot be
             # read back as this solve's result
-            for _f in ('options.json', 'results.json', 'results.csv'):
+            for _f in ('options.json', 'results.json', 'results.csv',
+                       'results_all.json', 'results_all.csv', 'apm_lam.txt'):
                 try:
                     os.remove(os.path.join(self._path, _f))
                 except FileNotFoundError:
@@ -2743,6 +2814,14 @@ class GEKKO(object):
             bundled_rust = rust_only = not os.environ.get('GEKKO_APM_EXE')
             rust_apm = True
             clear_local_result(rust_apm)
+            message = self._equation_error()
+            if message:
+                restore_control_edits()
+                if disp:
+                    print(message)
+                if debug >= 1:
+                    raise ValueError(message)
+                return
             if bundled_rust:
                 apm_exe = self._local_exe()
                 if not os.path.isfile(apm_exe):
@@ -2849,13 +2928,13 @@ class GEKKO(object):
                 print('solve', time.time() - t)
             if disp == True:
                 print(outs)
-            if errs and bundled_rust:
+            if disp and errs and bundled_rust:
                 # The Rust executable writes diagnostics to stderr on every solve.
                 # Show them for debugging or when the solve did not succeed.
                 if (debug > 1 or '@refuse' in errs or penv.get('CPOPT_APM_PROFILE') == '1'
                         or (record_error and disp and self._apm_solver() != 0)):
                     print('APMonitor:', errs)
-            elif errs:
+            elif disp and errs:
                 print('Error:', errs)
             if rust_apm and errs and '@refuse' in errs:
                 # the Rust apm reports a model or option it does not port as
@@ -2881,9 +2960,15 @@ class GEKKO(object):
                         apm_error += ('\n' + line.strip()[:300]
                                       + '\nThe local executable does not have this feature. A remote solve may have it.')
                         break
-            if (debug >= 1) and record_error:
+            if record_error and debug >= 1:
                 restore_control_edits()
                 raise Exception(apm_error)
+            if debug < 1 and not all(os.path.isfile(os.path.join(self._path, filename))
+                                     for filename in ('results.json', 'options.json')):
+                # A refusal has no solution files. Keep the failure flags
+                # set by clear_local_result and preserve the previous values.
+                restore_control_edits()
+                return
         else: #solve on APM server
             def send_if_exists(extension):
                 path = os.path.join(self._path,self._model_name + '.' + extension)
